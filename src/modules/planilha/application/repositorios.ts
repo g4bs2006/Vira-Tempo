@@ -1,6 +1,7 @@
 import type { Dia } from '@/shared/lib/datas'
 import type { Ouvinte } from '@/shared/lib/avisador'
 import type { Campo, Entrada, Espaco, Folga, Grupo, Id, Meta, Periodo } from '../domain/tipos'
+import type { Modelo } from '../domain/modelos'
 
 /**
  * As telas falam só com estas interfaces (decisão 0006). Hoje um adaptador de
@@ -52,8 +53,16 @@ export interface RepositorioEntradas extends Assinavel {
   restaurar(id: Id): Promise<void>
 }
 
+export interface RepositorioModelos extends Assinavel {
+  modelos(): Promise<Modelo[]>
+  salvarModelo(modelo: Modelo): Promise<void>
+  excluirModelo(id: Id): Promise<void>
+  restaurarModelo(id: Id): Promise<void>
+}
+
 export interface RepositoriosPlanilha {
   biblioteca: RepositorioBiblioteca
   periodos: RepositorioPeriodos
   entradas: RepositorioEntradas
+  modelos: RepositorioModelos
 }

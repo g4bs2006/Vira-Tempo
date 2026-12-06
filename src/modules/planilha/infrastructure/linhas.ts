@@ -1,5 +1,6 @@
 import type { Linha } from '@/shared/infra/nuvem'
 import type { Campo, Entrada, Folga, Grupo, Meta, Periodo } from '../domain/tipos'
+import type { BlocoDeModelo, Modelo } from '../domain/modelos'
 
 /** Colunas do banco (snake_case) ↔ tipos do domínio. */
 
@@ -158,5 +159,24 @@ export const entradas = {
     excluida: e.excluida,
     criado_em: new Date(e.criadaEm || Date.now()).toISOString(),
     cronometro_inicio: e.cronometroDesde ? new Date(e.cronometroDesde).toISOString() : null,
+  }),
+}
+
+export const modelos = {
+  deLinha: (l: Linha): ComLapide<Modelo> => ({
+    id: String(l.id),
+    espacoId: String(l.espaco_id),
+    nome: String(l.nome),
+    tipo: l.tipo as Modelo['tipo'],
+    blocos: (l.blocos as BlocoDeModelo[] | null) ?? [],
+    excluida: Boolean(l.excluida),
+  }),
+  paraLinha: (m: ComLapide<Modelo>): Linha => ({
+    id: m.id,
+    espaco_id: m.espacoId,
+    nome: m.nome,
+    tipo: m.tipo,
+    blocos: m.blocos,
+    excluida: m.excluida,
   }),
 }

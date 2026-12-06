@@ -206,3 +206,22 @@ o que foi escolhido (a opção mais simples) e por quê. O Gabriel responde depo
 
 49. **Assistente: receita repetida** *Escolhi:* esconde da lista as receitas cujo
     nome já existe como grupo; ainda dá para criar pelo texto livre.
+
+---
+
+# Dúvidas — Fase 4: planejamento
+
+50. **Arrastar só com o mouse.** No toque, arrastar é rolar a agenda; no
+    celular, mudar o horário continua pela Folha (Editar). Arrastar com o dedo
+    (toque longo) pode vir depois.
+
+51. **Arrastar muda dia e horário, não a duração.** Redimensionar o bloco pela
+    borda fica para depois.
+
+52. **Modelos guardam planejados e feitos.** O que foi feito vira o plano do
+    modelo; "não fiz" fica de fora. Aplicar a semana pula os dias que já
+    passaram. Aplicar não apaga o que já estava planejado (soma).
+
+53. **Aviso de cobertura** só para metas de atividades (grupos de várias
+    vezes por dia): água e dieta não se planejam em blocos. Nos dias futuros
+    conta a meta base; a dívida é cobrada na próxima vez (hoje).

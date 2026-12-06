@@ -21,6 +21,8 @@ import {
 import { formatarHorario } from '@/shared/lib/horario'
 import {
   BotoesFecharBloco,
+  formatarQuantidade,
+  type Cobertura,
   IconeGrupo,
   ValorExibido,
   textoHorario,
@@ -32,9 +34,8 @@ import {
 } from '@/modules/planilha'
 import { alternarFeita, useRepositorioTarefas, type Tarefa } from '@/modules/tarefas'
 import { arrumarNaGrade } from '../domain/grade'
+import { alvoNoPonto, HORA, useArraste, useArrastavel } from './arraste'
 import type { Evento } from '../domain/evento'
-
-const HORA = 52
 
 export interface DadosDaAgenda {
   eventos: Evento[]
@@ -87,12 +88,15 @@ export function GradeDeHoras({
   hoje,
   aoTocarVazio,
   aoAbrirEvento,
+  cobertura,
 }: {
   dias: Dia[]
   dados: DadosDaAgenda
   hoje: Dia
   aoTocarVazio: (dia: Dia, minutos: number) => void
   aoAbrirEvento: (e: Evento) => void
+  /** Metas que os blocos não cobrem, por dia ("Estudar −2h"). */
+  cobertura?: Map<Dia, Cobertura[]>
 }) {
   const rolagem = useRef<HTMLDivElement>(null)
   const agora = useAgoraEmMinutos()
@@ -135,6 +139,16 @@ export function GradeDeHoras({
             >
               {formatarDia(d, 'd')}
             </span>
+            {(cobertura?.get(d) ?? []).map((c) => (
+              <span
+                key={c.meta.id}
+                data-cobertura={c.meta.nome}
+                title={`${c.meta.nome}: meta ${formatarQuantidade(c.campo, c.pedido, c.meta.agregacao)}, planejado ${formatarQuantidade(c.campo, c.planejado + c.feito, c.meta.agregacao)}`}
+                className="max-w-full truncate px-1 text-[10px] text-atencao tabular-nums"
+              >
+                {c.meta.nome} −{formatarQuantidade(c.campo, c.falta, c.meta.agregacao)}
+              </span>
+            ))}
           </Link>
         ))}
         <div className="flex items-start justify-end px-1.5 pt-1.5 text-[10px] text-texto-4">
@@ -225,6 +239,7 @@ function ColunaDoDia({
     <div
       className="relative cursor-cell border-l border-linha"
       data-dia={dia}
+      data-coluna-dia={dia}
       onClick={(ev) => {
         if (ev.target !== ev.currentTarget) return
         const y = ev.nativeEvent.offsetY
@@ -304,6 +319,13 @@ function BlocoNaGrade({
 }) {
   const { editar } = useFecharBloco()
   const [aberto, setAberto] = useState(false)
+  const arraste = useArraste()
+  const agarre = useRef(0)
+  const { desloc, eventos, acabouDeArrastar } = useArrastavel((x, y) => {
+    // o ponto agarrado continua no mesmo lugar do bloco
+    const alvo = alvoNoPonto(x, y - agarre.current)
+    if (alvo && arraste) arraste.mover(e.id, alvo.dia, alvo.minutos)
+  })
   const valores = e.estado === 'realizada' ? e.realizado : e.planejado
   const lista = grupo.campoIds.map((id) => campos.get(id)).filter((c): c is Campo => !!c)
   const destaque = lista.find((c) => c.config.tipo === 'selecao')
@@ -318,6 +340,23 @@ function BlocoNaGrade({
           type="button"
           data-tipo="bloco"
           data-estado={e.estado}
+          {...(arraste ? eventos : {})}
+          onPointerDownCapture={(ev) => {
+            agarre.current = ev.clientY - ev.currentTarget.getBoundingClientRect().top
+          }}
+          onClick={(ev) => {
+            if (acabouDeArrastar.current) ev.preventDefault()
+          }}
+          style={
+            desloc
+              ? {
+                  transform: `translate(${desloc.x}px, ${desloc.y}px)`,
+                  zIndex: 30,
+                  boxShadow: '0 10px 24px -8px rgb(0 0 0 / 0.35)',
+                  cursor: 'grabbing',
+                }
+              : undefined
+          }
           aria-label={`${grupo.nome} ${textoHorario(e.inicio, e.fim)}`}
           className={cn(
             'flex size-full cursor-pointer flex-col overflow-hidden rounded-md px-1.5 py-1 text-left transition-colors',

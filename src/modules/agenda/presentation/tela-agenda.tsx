@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useMemo, useState } from 'react'
 import { AnimatePresence, motion } from 'motion/react'
 import {
   CalendarPlusIcon,
@@ -6,6 +6,7 @@ import {
   ChevronRightIcon,
   ClockIcon,
   LayersIcon,
+  LayoutTemplateIcon,
 } from 'lucide-react'
 import { useSearchParams } from 'react-router'
 import {
@@ -34,7 +35,20 @@ import {
 import { formatarHorario } from '@/shared/lib/horario'
 import { useConsulta } from '@/shared/lib/use-consulta'
 import { useEhCelular } from '@/shared/lib/use-eh-celular'
-import { lerIntervalo, useAssinaturasPlanilha, usePlanilha, useRegistrar } from '@/modules/planilha'
+import { toast } from 'sonner'
+import {
+  formatarQuantidade,
+  lerCobertura,
+  lerIntervalo,
+  moverBloco,
+  planejarNoHorario,
+  useAssinaturasPlanilha,
+  usePlanilha,
+  useRegistrar,
+} from '@/modules/planilha'
+import { ArrasteProvider } from './arraste'
+import { FolhaModelos } from './modelos'
+import { PaletaDeGrupos } from './paleta'
 import { useRepositorioTarefas } from '@/modules/tarefas'
 import type { Visao } from '../domain/grade'
 import type { Evento } from '../domain/evento'
@@ -109,14 +123,15 @@ export function TelaAgenda() {
   const registrar = useRegistrar()
   const { dados, carregando } = useConsulta(
     async () => {
-      const [ev, planilha, ts] = await Promise.all([
+      const [ev, planilha, ts, cobertura] = await Promise.all([
         eventos.eventos(de, ate),
         lerIntervalo(r, de, ate),
         tarefas.listar(),
+        visao === 'mes' ? null : lerCobertura(r, dias, hoje),
       ])
-      return { eventos: ev, planilha, tarefas: ts }
+      return { eventos: ev, planilha, tarefas: ts, cobertura }
     },
-    [de, ate],
+    [de, ate, visao],
     [...assinaturas, eventos.assinar, tarefas.assinar],
   )
 
@@ -129,179 +144,247 @@ export function TelaAgenda() {
   const [eventoAberto, setEventoAberto] = useState(false)
   const [vazio, setVazio] = useState<{ dia: Dia; minutos: number } | null>(null)
   const [vazioAberto, setVazioAberto] = useState(false)
+  const [modelosAbertos, setModelosAbertos] = useState(false)
   const abrirEvento = (e: { evento?: Evento; dia: Dia; inicio?: number }) => {
     setFolhaEvento({ chave: Date.now(), ...e })
     setEventoAberto(true)
   }
 
+  // arrastar: mover blocos (mesma duração) e soltar grupos da paleta, sempre com Desfazer
+  const arraste = useMemo(
+    () => ({
+      mover: (id: string, dia: Dia, inicio: number) =>
+        void moverBloco(r, id, { dia, inicio }).then((antes) => {
+          if (!antes) return
+          toast(`Movido para ${formatarDia(dia, 'EEE')} às ${formatarHorario(inicio)}`, {
+            action: {
+              label: 'Desfazer',
+              onClick: () =>
+                void moverBloco(r, id, { dia: antes.dia, inicio: antes.inicio ?? inicio }),
+            },
+          })
+        }),
+      soltarGrupo: (grupoId: string, dia: Dia, inicio: number) =>
+        void planejarNoHorario(r, grupoId, dia, inicio).then((e) => {
+          if (e)
+            toast('Bloco planejado', {
+              action: { label: 'Desfazer', onClick: () => void r.entradas.excluir(e.id) },
+            })
+        }),
+    }),
+    [r],
+  )
+
   return (
-    <div className="flex h-[calc(100dvh-124px-env(safe-area-inset-top)-env(safe-area-inset-bottom))] flex-col gap-3 md:h-[calc(100dvh-4rem)] md:gap-4">
-      <header className="flex flex-wrap items-center gap-2">
-        <div className="flex min-w-0 flex-1 items-center gap-1 max-md:basis-full">
-          <Button
-            variant="ghost"
-            size="icon"
-            aria-label="Anterior"
-            onClick={() => mudar(visao, andar(visao, ref, -1, celular))}
-          >
-            <ChevronLeftIcon />
-          </Button>
-          <Button
-            variant="ghost"
-            size="icon"
-            aria-label="Próximo"
-            onClick={() => mudar(visao, andar(visao, ref, 1, celular))}
-          >
-            <ChevronRightIcon />
-          </Button>
-          <AnimatePresence mode="popLayout" initial={false}>
-            <motion.h1
-              key={chave}
-              initial={{ opacity: 0, y: 6 * navegacao.direcao }}
-              animate={{ opacity: 1, y: 0, transition: SUAVE }}
-              exit={{
-                opacity: 0,
-                y: -6 * navegacao.direcao,
-                transition: { duration: DURACAO.saida },
-              }}
-              className="truncate pl-1 text-xl md:text-2xl"
+    <ArrasteProvider value={arraste}>
+      <div className="flex h-[calc(100dvh-124px-env(safe-area-inset-top)-env(safe-area-inset-bottom))] flex-col gap-3 md:h-[calc(100dvh-4rem)] md:gap-4">
+        <header className="flex flex-wrap items-center gap-2">
+          <div className="flex min-w-0 flex-1 items-center gap-1 max-md:basis-full">
+            <Button
+              variant="ghost"
+              size="icon"
+              aria-label="Anterior"
+              onClick={() => mudar(visao, andar(visao, ref, -1, celular))}
             >
-              {tituloDaVisao(visao, dias, ref)}
-            </motion.h1>
-          </AnimatePresence>
-        </div>
-        <div className="flex items-center gap-2">
-          {!dias.includes(hoje) && (
-            <Button variant="outline" size="sm" onClick={() => mudar(visao, hoje)}>
-              Hoje
+              <ChevronLeftIcon />
             </Button>
-          )}
-          <ToggleGroup
-            type="single"
-            value={visao}
-            onValueChange={(v) => v && mudar(v as Visao, ref)}
-            aria-label="Visão"
-          >
-            {opcoes.map((o) => (
-              <ToggleGroupItem key={o.valor} value={o.valor} className="px-2.5 md:px-3">
-                {visao === o.valor && (
-                  <motion.span
-                    layoutId="visao-agenda"
-                    transition={MOLA}
-                    className="absolute inset-0 rounded-md bg-cartao shadow-[0_1px_2px_rgb(0_0_0/0.08),0_0_0_1px_var(--linha)]"
+            <Button
+              variant="ghost"
+              size="icon"
+              aria-label="Próximo"
+              onClick={() => mudar(visao, andar(visao, ref, 1, celular))}
+            >
+              <ChevronRightIcon />
+            </Button>
+            <AnimatePresence mode="popLayout" initial={false}>
+              <motion.h1
+                key={chave}
+                initial={{ opacity: 0, y: 6 * navegacao.direcao }}
+                animate={{ opacity: 1, y: 0, transition: SUAVE }}
+                exit={{
+                  opacity: 0,
+                  y: -6 * navegacao.direcao,
+                  transition: { duration: DURACAO.saida },
+                }}
+                className="truncate pl-1 text-xl md:text-2xl"
+              >
+                {tituloDaVisao(visao, dias, ref)}
+              </motion.h1>
+            </AnimatePresence>
+          </div>
+          <div className="flex items-center gap-2">
+            {!dias.includes(hoje) && (
+              <Button variant="outline" size="sm" onClick={() => mudar(visao, hoje)}>
+                Hoje
+              </Button>
+            )}
+            <ToggleGroup
+              type="single"
+              value={visao}
+              onValueChange={(v) => v && mudar(v as Visao, ref)}
+              aria-label="Visão"
+            >
+              {opcoes.map((o) => (
+                <ToggleGroupItem key={o.valor} value={o.valor} className="px-2.5 md:px-3">
+                  {visao === o.valor && (
+                    <motion.span
+                      layoutId="visao-agenda"
+                      transition={MOLA}
+                      className="absolute inset-0 rounded-md bg-cartao shadow-[0_1px_2px_rgb(0_0_0/0.08),0_0_0_1px_var(--linha)]"
+                    />
+                  )}
+                  <span className="relative">{o.rotulo}</span>
+                </ToggleGroupItem>
+              ))}
+            </ToggleGroup>
+            <Button
+              variant="outline"
+              size={celular ? 'icon' : 'default'}
+              onClick={() => setModelosAbertos(true)}
+              aria-label="Modelos"
+            >
+              <LayoutTemplateIcon />
+              {!celular && 'Modelos'}
+            </Button>
+            <Button
+              size={celular ? 'icon' : 'default'}
+              onClick={() => abrirEvento({ dia: visao === 'mes' ? hoje : ref })}
+              aria-label="Novo evento"
+            >
+              <CalendarPlusIcon />
+              {!celular && 'Evento'}
+            </Button>
+          </div>
+        </header>
+
+        {dados && visao !== 'mes' && (
+          <div className="flex flex-col gap-2">
+            {!celular && (
+              <PaletaDeGrupos
+                grupos={dados.planilha.grupos.filter((g) => g.tipo === 'repetivel')}
+                aoTocar={(grupoId) => registrar({ grupoId, dia: ref, planejar: true })}
+              />
+            )}
+            {dados.cobertura && dados.cobertura.semana.length > 0 && (
+              <p
+                className="flex flex-wrap gap-x-3 gap-y-1 text-[12px] text-texto-3"
+                data-cobertura-semana
+              >
+                <span className="text-texto-4">Na semana, falta planejar:</span>
+                {dados.cobertura.semana.map((c) => (
+                  <span key={c.meta.id} className="text-atencao tabular-nums">
+                    {c.meta.nome} {formatarQuantidade(c.campo, c.falta, c.meta.agregacao)}
+                    {c.meta.agregacao === 'contagem' ? (c.falta === 1 ? ' vez' : ' vezes') : ''}
+                  </span>
+                ))}
+              </p>
+            )}
+          </div>
+        )}
+
+        <div className="relative flex min-h-0 flex-1 flex-col">
+          <AnimatePresence mode="wait" initial={false}>
+            {carregando || !dados ? (
+              <motion.div
+                key="esqueleto"
+                exit={{ opacity: 0, transition: { duration: DURACAO.saida } }}
+                className="flex flex-1 flex-col gap-2 rounded-xl border border-linha bg-cartao p-3"
+                aria-busy
+              >
+                <Skeleton className="h-10" />
+                {Array.from({ length: 6 }, (_, i) => (
+                  <Skeleton key={i} className={cn('h-12', i % 2 && 'w-2/3')} />
+                ))}
+              </motion.div>
+            ) : (
+              <motion.div
+                key={chave}
+                initial={{ opacity: 0, x: 20 * navegacao.direcao }}
+                animate={{ opacity: 1, x: 0, transition: SUAVE }}
+                exit={{ opacity: 0, transition: { duration: DURACAO.saida } }}
+                className="flex min-h-0 flex-1 flex-col"
+              >
+                {visao === 'mes' ? (
+                  <VisaoMes
+                    dias={dias}
+                    mes={ref.slice(0, 7)}
+                    dados={dados}
+                    hoje={hoje}
+                    celular={celular}
+                  />
+                ) : (
+                  <GradeDeHoras
+                    dias={dias}
+                    dados={dados}
+                    hoje={hoje}
+                    cobertura={dados.cobertura?.porDia}
+                    aoAbrirEvento={(evento) => abrirEvento({ evento, dia: evento.dia })}
+                    aoTocarVazio={(dia, minutos) => {
+                      setVazio({ dia, minutos })
+                      setVazioAberto(true)
+                    }}
                   />
                 )}
-                <span className="relative">{o.rotulo}</span>
-              </ToggleGroupItem>
-            ))}
-          </ToggleGroup>
-          <Button
-            size={celular ? 'icon' : 'default'}
-            onClick={() => abrirEvento({ dia: visao === 'mes' ? hoje : ref })}
-            aria-label="Novo evento"
-          >
-            <CalendarPlusIcon />
-            {!celular && 'Evento'}
-          </Button>
+              </motion.div>
+            )}
+          </AnimatePresence>
         </div>
-      </header>
 
-      <div className="relative flex min-h-0 flex-1 flex-col">
-        <AnimatePresence mode="wait" initial={false}>
-          {carregando || !dados ? (
-            <motion.div
-              key="esqueleto"
-              exit={{ opacity: 0, transition: { duration: DURACAO.saida } }}
-              className="flex flex-1 flex-col gap-2 rounded-xl border border-linha bg-cartao p-3"
-              aria-busy
-            >
-              <Skeleton className="h-10" />
-              {Array.from({ length: 6 }, (_, i) => (
-                <Skeleton key={i} className={cn('h-12', i % 2 && 'w-2/3')} />
-              ))}
-            </motion.div>
-          ) : (
-            <motion.div
-              key={chave}
-              initial={{ opacity: 0, x: 20 * navegacao.direcao }}
-              animate={{ opacity: 1, x: 0, transition: SUAVE }}
-              exit={{ opacity: 0, transition: { duration: DURACAO.saida } }}
-              className="flex min-h-0 flex-1 flex-col"
-            >
-              {visao === 'mes' ? (
-                <VisaoMes
-                  dias={dias}
-                  mes={ref.slice(0, 7)}
-                  dados={dados}
-                  hoje={hoje}
-                  celular={celular}
-                />
-              ) : (
-                <GradeDeHoras
-                  dias={dias}
-                  dados={dados}
-                  hoje={hoje}
-                  aoAbrirEvento={(evento) => abrirEvento({ evento, dia: evento.dia })}
-                  aoTocarVazio={(dia, minutos) => {
-                    setVazio({ dia, minutos })
-                    setVazioAberto(true)
-                  }}
-                />
-              )}
-            </motion.div>
-          )}
-        </AnimatePresence>
-      </div>
-
-      {folhaEvento && (
-        <FolhaEvento
-          key={folhaEvento.chave}
-          aberta={eventoAberto}
-          aoMudarAberta={setEventoAberto}
-          evento={folhaEvento.evento}
-          dia={folhaEvento.dia}
-          inicio={folhaEvento.inicio}
+        <FolhaModelos
+          aberta={modelosAbertos}
+          aoMudarAberta={setModelosAbertos}
+          dia={visao === 'mes' ? hoje : ref}
         />
-      )}
-      {vazio && (
-        <Folha
-          aberta={vazioAberto}
-          aoMudarAberta={setVazioAberto}
-          titulo={`${primeiraMaiuscula(formatarDia(vazio.dia, "EEEE, d 'de' MMM"))} às ${formatarHorario(vazio.minutos)}`}
-          className="md:max-w-sm"
-        >
-          <div className="grid grid-cols-2 gap-2 pb-2">
-            {[
-              {
-                rotulo: 'Planejar um bloco',
-                desc: 'estudo, treino…',
-                icone: LayersIcon,
-                acao: () => registrar({ dia: vazio.dia, inicio: vazio.minutos, planejar: true }),
-              },
-              {
-                rotulo: 'Novo evento',
-                desc: 'compromisso',
-                icone: ClockIcon,
-                acao: () => abrirEvento({ dia: vazio.dia, inicio: vazio.minutos }),
-              },
-            ].map((o) => (
-              <button
-                key={o.rotulo}
-                type="button"
-                onClick={() => {
-                  setVazioAberto(false)
-                  o.acao()
-                }}
-                className="flex cursor-pointer flex-col items-start gap-2 rounded-lg border border-linha p-3 text-left transition-colors hover:bg-hover"
-              >
-                <o.icone className="size-4 text-texto-3" />
-                <span className="text-sm">{o.rotulo}</span>
-                <span className="text-[12px] text-texto-4">{o.desc}</span>
-              </button>
-            ))}
-          </div>
-        </Folha>
-      )}
-    </div>
+        {folhaEvento && (
+          <FolhaEvento
+            key={folhaEvento.chave}
+            aberta={eventoAberto}
+            aoMudarAberta={setEventoAberto}
+            evento={folhaEvento.evento}
+            dia={folhaEvento.dia}
+            inicio={folhaEvento.inicio}
+          />
+        )}
+        {vazio && (
+          <Folha
+            aberta={vazioAberto}
+            aoMudarAberta={setVazioAberto}
+            titulo={`${primeiraMaiuscula(formatarDia(vazio.dia, "EEEE, d 'de' MMM"))} às ${formatarHorario(vazio.minutos)}`}
+            className="md:max-w-sm"
+          >
+            <div className="grid grid-cols-2 gap-2 pb-2">
+              {[
+                {
+                  rotulo: 'Planejar um bloco',
+                  desc: 'estudo, treino…',
+                  icone: LayersIcon,
+                  acao: () => registrar({ dia: vazio.dia, inicio: vazio.minutos, planejar: true }),
+                },
+                {
+                  rotulo: 'Novo evento',
+                  desc: 'compromisso',
+                  icone: ClockIcon,
+                  acao: () => abrirEvento({ dia: vazio.dia, inicio: vazio.minutos }),
+                },
+              ].map((o) => (
+                <button
+                  key={o.rotulo}
+                  type="button"
+                  onClick={() => {
+                    setVazioAberto(false)
+                    o.acao()
+                  }}
+                  className="flex cursor-pointer flex-col items-start gap-2 rounded-lg border border-linha p-3 text-left transition-colors hover:bg-hover"
+                >
+                  <o.icone className="size-4 text-texto-3" />
+                  <span className="text-sm">{o.rotulo}</span>
+                  <span className="text-[12px] text-texto-4">{o.desc}</span>
+                </button>
+              ))}
+            </div>
+          </Folha>
+        )}
+      </div>
+    </ArrasteProvider>
   )
 }

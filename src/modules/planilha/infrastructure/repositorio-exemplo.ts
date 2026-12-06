@@ -1,6 +1,7 @@
 import { criarAvisador } from '@/shared/lib/avisador'
 import { esperarLeitura, marcarEscrita } from '@/shared/lib/atraso-simulado'
-import { hoje as hojeSP, type Dia } from '@/shared/lib/datas'
+import { diaDaSemana, hoje as hojeSP, somarDias, type Dia } from '@/shared/lib/datas'
+import { blocosParaModelo, type Modelo } from '../domain/modelos'
 import type { RepositoriosPlanilha } from '../application/repositorios'
 import type { Entrada } from '../domain/tipos'
 import { criarDadosExemplo } from './dados-exemplo'
@@ -22,6 +23,21 @@ export function criarRepositoriosPlanilhaExemplo(hoje: Dia = hojeSP()): Reposito
     f()
     avisador.avisar()
   }
+  // Um modelo de exemplo: o dia de amanhã (ou o próximo dia útil) com blocos.
+  const repetiveis = new Set(dados.grupos.filter((g) => g.tipo === 'repetivel').map((g) => g.id))
+  const diaDoModelo =
+    [1, 2, 3]
+      .map((n) => somarDias(hoje, n))
+      .find((d) => diaDaSemana(d) >= 1 && diaDaSemana(d) <= 5) ?? somarDias(hoje, 1)
+  const modelos: Modelo[] = [
+    {
+      id: 'modelo-dia-de-estudo',
+      espacoId: dados.espaco.id,
+      nome: 'Dia de estudo',
+      tipo: 'dia',
+      blocos: blocosParaModelo(dados.entradas, repetiveis, 'dia', diaDoModelo),
+    },
+  ]
   // Lápides de grupos, campos, períodos, metas e folgas (os tipos do domínio não as carregam).
   const excluidos = new Set<string>()
   const vivos = <T extends { id: string }>(l: T[]) => l.filter((x) => !excluidos.has(x.id))
@@ -70,6 +86,13 @@ export function criarRepositoriosPlanilhaExemplo(hoje: Dia = hojeSP()): Reposito
       restaurarMeta: (id) => lapide(id, false),
       salvarFolga: (f) => gravar(dados.folgas, f),
       excluirFolga: (id) => lapide(id, true),
+    },
+    modelos: {
+      assinar: avisador.assinar,
+      modelos: () => ler(() => vivos(modelos)),
+      salvarModelo: (m) => gravar(modelos, m),
+      excluirModelo: (id) => lapide(id, true),
+      restaurarModelo: (id) => lapide(id, false),
     },
     entradas: {
       assinar: avisador.assinar,

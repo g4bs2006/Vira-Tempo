@@ -74,11 +74,13 @@ export function BarraLateral() {
           )
         })}
       </nav>
-      <IndicadorDeSincronizacao className="mt-auto" />
-      <Button onClick={() => registrar()} className="w-full justify-start gap-2">
-        <PlusIcon />
-        Registrar
-      </Button>
+      <div className="mt-auto flex flex-col gap-3">
+        <IndicadorDeSincronizacao />
+        <Button onClick={() => registrar()} className="w-full justify-start gap-2">
+          <PlusIcon />
+          Registrar
+        </Button>
+      </div>
     </aside>
   )
 }

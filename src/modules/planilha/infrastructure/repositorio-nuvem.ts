@@ -24,6 +24,7 @@ export async function criarRepositoriosPlanilhaNuvem(
     metas: criarTabelaSincronizada({ tabela: 'metas', ...base, ...linhas.metas }),
     folgas: criarTabelaSincronizada({ tabela: 'folgas', ...base, ...linhas.folgas }),
     entradas: criarTabelaSincronizada({ tabela: 'entradas', ...base, ...linhas.entradas }),
+    modelos: criarTabelaSincronizada({ tabela: 'modelos', ...base, ...linhas.modelos }),
   }
   await Promise.all(Object.values(t).map((x) => x.carregar()))
 
@@ -108,6 +109,18 @@ export async function criarRepositoriosPlanilhaNuvem(
       restaurarMeta: async (id) => lapide(t.metas, id, false),
       salvarFolga: async (f) => t.folgas.salvar({ ...f, espacoId: espaco.id, excluida: false }),
       excluirFolga: async (id) => lapide(t.folgas, id, true),
+    },
+    modelos: {
+      assinar,
+      modelos: async () => vivos(t.modelos.todos()).map(semLapide),
+      salvarModelo: async (m) =>
+        t.modelos.salvar({
+          ...m,
+          espacoId: espaco.id,
+          excluida: t.modelos.obter(m.id)?.excluida ?? false,
+        }),
+      excluirModelo: async (id) => lapide(t.modelos, id, true),
+      restaurarModelo: async (id) => lapide(t.modelos, id, false),
     },
     entradas: {
       assinar,
