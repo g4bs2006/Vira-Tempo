@@ -1,0 +1,99 @@
+# Dúvidas — Fase 1, leva 1
+
+Dúvidas de experiência que o plano não respondia. Em cada uma: o que, onde,
+o que foi escolhido (a opção mais simples) e por quê. O Gabriel responde depois.
+
+## Navegação e telas
+
+1. **Como se chega ao Dia?** (navegação)
+   A navegação tem Hoje, Agenda, Tarefas e Mais; o Dia não está nela.
+   *Escolhi:* botão "Abrir a planilha" no Hoje, e a Agenda fica marcada como
+   ativa quando o Dia está aberto (no plano, "clicar no dia da agenda abre a
+   planilha dele"). *Por quê:* não acrescenta um quinto item à barra.
+
+2. **Quais metas aparecem no Hoje?** (Hoje)
+   *Escolhi:* só as que valem no dia (Estudos seg–sex não aparece no domingo),
+   mais as semanais (Treino 3×, Dieta 6 de 7) com o acumulado da semana.
+   *Por quê:* é o que o saldo considera. Talvez valha mostrar as que não valem
+   hoje de forma apagada.
+
+3. **De onde veio a dívida** (Hoje, cartão da meta)
+   *Escolhi:* "30 pág. + 15 pág. que ficou de ontem"; se a última ocorrência não
+   foi ontem, "de sexta"; em metas semanais, "da semana passada".
+
+4. **O checklist inclui o que já foi feito?** (Hoje)
+   *Escolhi:* sim; os itens feitos descem para o fim da lista, marcados. Blocos
+   registrados sem planejamento (direto pelo + Registrar) não entram, porque o
+   checklist é de "blocos planejados". Metas entram com marcação automática
+   (não dá para marcar uma meta à mão).
+
+5. **Planilha do dia: grupos lado a lado** (Dia, computador)
+   Como o grupo abre e fecha com animação de largura, os grupos repetíveis
+   ficam lado a lado, cada um com a sua tabela, com rolagem horizontal.
+   *Escolhi:* o primeiro grupo começa aberto e os outros fechados; o estado não
+   é lembrado entre visitas. A ficha do dia fica numa faixa única no topo.
+   Fechado, o grupo mostra o resumo de cada campo; aberto, há uma linha "Total"
+   com o mesmo resumo.
+
+6. **O resumo conta o planejado?** (Dia)
+   *Escolhi:* não; só entradas realizadas. O fechado mostra "N planejadas" à parte.
+
+7. **Editar célula de entrada planejada** (Dia)
+   *Escolhi:* muda o valor planejado (a entrada continua planejada). Para
+   registrar o que foi feito, usa-se Feito ou Ajustar.
+
+8. **No celular, tocar numa entrada** (Dia, cartões)
+   *Escolhi:* abre a Folha de edição (com Excluir). Blocos planejados mostram
+   Feito / Ajustar / Não fiz direto no cartão. Só um cartão de grupo aberto por vez.
+
+## Registrar
+
+9. **Horário ao registrar** (+ Registrar)
+   *Escolhi:* opcional e vazio por padrão; sem horário a entrada não vira bloco.
+   O fim é calculado pela duração.
+
+10. **Valor padrão "último usado"** (+ Registrar)
+    *Escolhi:* vem só de entradas **realizadas** (o planejado de amanhã não conta).
+    O Tempo de Estudos tem padrão fixo de 1h, para registrar em 3 toques.
+
+11. **Ficha registrada duas vezes no mesmo dia** (+ Registrar)
+    *Escolhi:* completa a mesma entrada (a ficha tem uma por dia).
+
+12. **Número puro numa duração** (editor de duração)
+    *Escolhi:* "45" = 45 minutos; "1,5" = 1h30. Há atalhos 30min / 1h / 1h30 / 2h.
+
+13. **Seleção no formulário** (+ Registrar)
+    *Escolhi:* todas as opções à vista como chips (um toque), em vez de abrir
+    uma lista. Na célula da planilha continua a lista pesquisável.
+
+## Metas e saldo
+
+14. **Política das metas de exemplo**
+    O plano só diz "saldo ligado" em Estudos. *Escolhi:* Estudos só dívida, teto
+    +2h; Leitura só dívida, teto +15 páginas (o padrão da decisão 0002 é só
+    dívida); Água sem saldo; Treino e Dieta (semanais, contagem) sem saldo.
+
+15. **Folga em meta semanal**
+    *Escolhi:* a folga só vale para metas diárias; a meta semanal não diminui.
+    Precisa de regra (descontar dias? ignorar?).
+
+16. **Banco de horas** — o crédito também respeita o teto por ocorrência e não
+    deixa a meta do dia abaixo de zero.
+
+## Tarefas
+
+17. **Concluir tarefa tem Desfazer?** *Escolhi:* sim, como no excluir.
+18. **Tarefa repetida** — o modelo do plano prevê, mas ficou fora desta leva
+    (sem tela para criar). Feitas ficam numa seção recolhida no fim.
+19. **Prazo padrão de uma tarefa nova** — *Escolhi:* hoje, com atalhos Hoje /
+    Amanhã e o calendário; dá para tirar a data.
+
+## Técnicas (para conferir)
+
+20. **shadcn sem a CLI** — o registro do shadcn estava bloqueado na rede desta
+    sessão; os componentes foram escritos à mão seguindo o código do shadcn
+    (Tailwind v4, pacote `radix-ui`). Dá para trocá-los pelos da CLI depois.
+21. **Atraso simulado** — leituras levam 300–800 ms para os skeletons
+    aparecerem, mas logo depois de uma escrita não há atraso, para a resposta
+    ao toque ser imediata (como será com o banco local).
+22. **Ícone** — ampulheta de traço, branca sobre fundo `#0e0e0e`, provisória.

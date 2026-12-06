@@ -1,0 +1,7 @@
+// Interface pública do módulo tarefas.
+export type { Tarefa, Subitem, TarefasAgrupadas } from './domain/tarefa'
+export { agruparTarefas, tarefasDoDia } from './domain/tarefa'
+export type { RepositorioTarefas } from './application/repositorio'
+export * from './application/casos'
+export { criarRepositorioTarefasExemplo } from './infrastructure/repositorio-exemplo'
+export * from './presentation'

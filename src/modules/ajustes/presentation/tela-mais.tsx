@@ -1,0 +1,134 @@
+import { motion } from 'motion/react'
+import {
+  ChevronRightIcon,
+  LibraryIcon,
+  MonitorIcon,
+  MoonIcon,
+  SunIcon,
+  CalendarRangeIcon,
+  UserIcon,
+} from 'lucide-react'
+import {
+  Ampulheta,
+  Badge,
+  ToggleGroup,
+  ToggleGroupItem,
+  useTema,
+  CASCATA,
+  FILHO_DA_CASCATA,
+  MOLA,
+  type Tema,
+} from '@/shared/design-system'
+
+const TEMAS: { valor: Tema; rotulo: string; icone: React.ReactNode }[] = [
+  { valor: 'claro', rotulo: 'Claro', icone: <SunIcon /> },
+  { valor: 'escuro', rotulo: 'Escuro', icone: <MoonIcon /> },
+  { valor: 'sistema', rotulo: 'Do sistema', icone: <MonitorIcon /> },
+]
+
+const CONFIGURACOES = [
+  {
+    rotulo: 'Períodos',
+    descricao: 'Férias, semestre e o período padrão',
+    icone: CalendarRangeIcon,
+  },
+  {
+    rotulo: 'Biblioteca de campos',
+    descricao: 'Grupos e campos que já existiram',
+    icone: LibraryIcon,
+  },
+  { rotulo: 'Conta', descricao: 'Login e sincronização', icone: UserIcon },
+]
+
+/** Mais: tema e um espaço reservado para Configurações. */
+export function TelaMais() {
+  const { tema, mudarTema } = useTema()
+  return (
+    <motion.div
+      variants={CASCATA}
+      initial="initial"
+      animate="animate"
+      className="flex max-w-2xl flex-col gap-6"
+    >
+      <header className="flex flex-col gap-1.5">
+        <p className="text-[13px] text-texto-4">Mais</p>
+        <h1 className="text-2xl leading-tight md:text-[28px]">Ajustes</h1>
+      </header>
+
+      <motion.section
+        variants={FILHO_DA_CASCATA}
+        aria-labelledby="titulo-tema"
+        className="flex flex-col gap-3 rounded-xl border border-linha bg-cartao p-4"
+      >
+        <div className="flex flex-col gap-0.5">
+          <h2 id="titulo-tema" className="text-[15px]">
+            Aparência
+          </h2>
+          <p className="text-[13px] text-texto-3">Claro, escuro ou igual ao do aparelho.</p>
+        </div>
+        <ToggleGroup
+          type="single"
+          value={tema}
+          onValueChange={(v) => v && mudarTema(v as Tema)}
+          aria-label="Tema"
+          className="w-full sm:w-fit"
+        >
+          {TEMAS.map((t) => (
+            <ToggleGroupItem
+              key={t.valor}
+              value={t.valor}
+              aria-label={t.rotulo}
+              className="flex-1 sm:flex-none"
+            >
+              {tema === t.valor && (
+                <motion.span
+                  layoutId="tema-ativo"
+                  transition={MOLA}
+                  className="absolute inset-0 rounded-md bg-cartao shadow-[0_1px_2px_rgb(0_0_0/0.08),0_0_0_1px_var(--linha)]"
+                />
+              )}
+              <span className="relative flex items-center gap-2">
+                {t.icone}
+                {t.rotulo}
+              </span>
+            </ToggleGroupItem>
+          ))}
+        </ToggleGroup>
+      </motion.section>
+
+      <motion.section
+        variants={FILHO_DA_CASCATA}
+        aria-labelledby="titulo-config"
+        className="flex flex-col gap-2"
+      >
+        <h2 id="titulo-config" className="flex items-center gap-2 px-1 text-[15px]">
+          Configurações <Badge variant="outline">em breve</Badge>
+        </h2>
+        <ul className="flex flex-col rounded-xl border border-linha bg-cartao">
+          {CONFIGURACOES.map((c) => (
+            <li
+              key={c.rotulo}
+              className="flex min-h-14 items-center gap-3 border-b border-linha px-4 py-2 text-texto-3 last:border-b-0"
+              aria-disabled
+            >
+              <c.icone className="size-4 text-texto-4" />
+              <div className="flex flex-1 flex-col">
+                <span className="text-sm text-texto-2">{c.rotulo}</span>
+                <span className="text-[13px] text-texto-4">{c.descricao}</span>
+              </div>
+              <ChevronRightIcon className="size-4 text-texto-4" />
+            </li>
+          ))}
+        </ul>
+      </motion.section>
+
+      <motion.p
+        variants={FILHO_DA_CASCATA}
+        className="flex items-center gap-2 px-1 text-[13px] text-texto-4"
+      >
+        <Ampulheta className="size-4" />
+        Vira-Tempo · protótipo com dados de exemplo
+      </motion.p>
+    </motion.div>
+  )
+}
