@@ -37,7 +37,23 @@ export default defineConfig({
       workbox: { globPatterns: ['**/*.{js,css,html,svg,png,woff2}'] },
     }),
   ],
-  build: { chunkSizeWarningLimit: 1200 },
+  build: {
+    rolldownOptions: {
+      output: {
+        // bibliotecas em pacotes próprios: mudam pouco e ficam no cache entre deploys
+        codeSplitting: {
+          groups: [
+            { name: 'react', test: /node_modules[\\/](react|react-dom|react-router|scheduler)[\\/]/ },
+            { name: 'supabase', test: /node_modules[\\/]@supabase[\\/]/ },
+            { name: 'interface', test: /node_modules[\\/](radix-ui|@radix-ui|cmdk|vaul|sonner|react-day-picker|@tanstack)[\\/]/ },
+            { name: 'movimento', test: /node_modules[\\/](motion|motion-dom|motion-utils|framer-motion)[\\/]/ },
+            { name: 'datas', test: /node_modules[\\/](date-fns|@date-fns)[\\/]/ },
+            { name: 'icones', test: /node_modules[\\/]lucide-react[\\/]/ },
+          ],
+        },
+      },
+    },
+  },
   resolve: { alias: { '@': path.resolve(import.meta.dirname, './src') } },
   test: {
     include: ['src/**/*.test.{ts,tsx}'],
