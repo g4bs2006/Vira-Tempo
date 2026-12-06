@@ -82,7 +82,7 @@ export function TelaHoje() {
               >
                 <Badge variant="outline">{periodo.padrao ? 'Período padrão' : periodo.nome}</Badge>
                 {!periodo.padrao && periodo.inicio && periodo.fim && (
-                  <span className="numeros">
+                  <span className="tabular-nums">
                     dia {diferencaEmDias(periodo.inicio, hoje) + 1} de{' '}
                     {diferencaEmDias(periodo.inicio, periodo.fim) + 1}
                   </span>

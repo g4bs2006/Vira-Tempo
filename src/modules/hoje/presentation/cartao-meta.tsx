@@ -3,6 +3,7 @@ import { motion } from 'motion/react'
 import { AnelProgresso, NumeroAnimado, FILHO_DA_CASCATA } from '@/shared/design-system'
 import { cn } from '@/shared/lib/cn'
 import { diferencaEmDias, formatarDia, type Dia } from '@/shared/lib/datas'
+import { formatarNumero } from '@/shared/lib/numero'
 import { formatarQuantidade, IconeGrupo, type MetaDoDia } from '@/modules/planilha'
 
 /** De onde veio a dívida: "de ontem", "de sexta", "de antes". */
@@ -19,7 +20,17 @@ function origemDaDivida(m: MetaDoDia, dia: Dia): string {
 /** Uma meta do dia: progresso, feito × meta já com a dívida, e de onde veio a dívida. */
 export function CartaoMeta({ meta: m, dia }: { meta: MetaDoDia; dia: Dia }) {
   const { campo, ocorrencia: o, meta } = m
-  const fmt = (n: number) => formatarQuantidade(campo, n, meta.agregacao)
+  // Número em mono; a unidade ("pág.", "copos") fica no texto normal.
+  const unidade =
+    meta.agregacao === 'soma' && campo.config.tipo === 'numero' ? campo.config.unidade : undefined
+  const fmt = (n: number) =>
+    unidade ? formatarNumero(n, 0) : formatarQuantidade(campo, n, meta.agregacao)
+  const comUnidade = (no: React.ReactNode) => (
+    <>
+      {no}
+      {unidade && <span className="font-sans text-[0.92em] text-texto-3"> {unidade}</span>}
+    </>
+  )
   const semanal = meta.frequencia === 'semana'
   return (
     <motion.article
@@ -47,18 +58,22 @@ export function CartaoMeta({ meta: m, dia }: { meta: MetaDoDia; dia: Dia }) {
           {semanal && <span className="shrink-0 text-xs text-texto-4">na semana</span>}
         </div>
         <p className="numeros text-[15px] text-texto-2">
-          <NumeroAnimado
-            valor={o.feito}
-            formatar={fmt}
-            className={cn(m.atingida ? 'text-ok' : 'text-texto')}
-          />
-          <span className="text-texto-4"> de </span>
-          <NumeroAnimado valor={o.metaDoDia} formatar={fmt} />
+          {comUnidade(
+            <NumeroAnimado
+              valor={o.feito}
+              formatar={fmt}
+              className={cn(m.atingida ? 'text-ok' : 'text-texto')}
+            />,
+          )}
+          <span className="font-sans text-texto-4"> de </span>
+          {comUnidade(<NumeroAnimado valor={o.metaDoDia} formatar={fmt} />)}
         </p>
         {m.divida > 0 && (
           <p className="truncate text-[13px] text-texto-3" data-divida>
-            <span className="numeros">{fmt(o.base)}</span> +{' '}
-            <span className="numeros text-atencao">{fmt(m.divida)}</span> que ficou{' '}
+            <span className="numeros">{fmt(o.base)}</span>
+            {unidade && ` ${unidade}`} +{' '}
+            <span className="numeros text-atencao">{fmt(m.divida)}</span>
+            {unidade && <span className="text-atencao"> {unidade}</span>} que ficou{' '}
             {origemDaDivida(m, dia)}
           </p>
         )}
