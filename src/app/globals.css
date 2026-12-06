@@ -1,0 +1,175 @@
+@import 'tailwindcss';
+@import 'tw-animate-css';
+@import '@fontsource-variable/geist';
+@import '@fontsource-variable/geist-mono';
+
+@custom-variant dark (&:is(.dark *));
+
+/*
+ * Linguagem Lightfield: três cinzas de superfície, texto em preto (ou branco)
+ * com opacidade, cor só onde informa. Os nomes do shadcn apontam para estes.
+ */
+:root {
+  --pagina: #f5f5f5;
+  --painel: #f9f9f9;
+  --cartao: #ffffff;
+  --texto: rgb(0 0 0 / 0.85);
+  --texto-2: rgb(0 0 0 / 0.72);
+  --texto-3: rgb(0 0 0 / 0.56);
+  --texto-4: rgb(0 0 0 / 0.42);
+  --linha: rgb(0 0 0 / 0.06);
+  --linha-2: rgb(0 0 0 / 0.12);
+  --hover: rgb(0 0 0 / 0.03);
+  --selecao: rgb(0 0 0 / 0.045);
+  --acao: #0e0e0e;
+  --acao-texto: #ffffff;
+  --ok: #45b866;
+  --atencao: #e2b23b;
+  --risco: #e5534b;
+  --sobreposicao: rgb(0 0 0 / 0.32);
+
+  /* Paleta fixa das opções de seleção, igual nos dois temas. */
+  --opcao-azul: #4c8df6;
+  --opcao-verde: #45b866;
+  --opcao-amarelo: #e2b23b;
+  --opcao-roxo: #9b6cf0;
+  --opcao-rosa: #e46aa8;
+  --opcao-laranja: #ec8a3c;
+  --opcao-menta: #3fbfa8;
+  --opcao-cinza: #8e8e93;
+
+  --raio-p: 5px;
+  --raio-m: 8px;
+  --raio-g: 12px;
+
+  /* shadcn */
+  --background: var(--pagina);
+  --foreground: var(--texto);
+  --card: var(--cartao);
+  --card-foreground: var(--texto);
+  --popover: var(--cartao);
+  --popover-foreground: var(--texto);
+  --primary: var(--acao);
+  --primary-foreground: var(--acao-texto);
+  --secondary: var(--selecao);
+  --secondary-foreground: var(--texto);
+  --muted: var(--painel);
+  --muted-foreground: var(--texto-3);
+  --accent: var(--selecao);
+  --accent-foreground: var(--texto);
+  --destructive: var(--risco);
+  --border: var(--linha);
+  --input: var(--linha-2);
+  --ring: var(--linha-2);
+  --radius: var(--raio-m);
+}
+
+.dark {
+  --pagina: #151515;
+  --painel: #1a1a1a;
+  --cartao: #202020;
+  --texto: rgb(255 255 255 / 0.92);
+  --texto-2: rgb(255 255 255 / 0.76);
+  --texto-3: rgb(255 255 255 / 0.58);
+  --texto-4: rgb(255 255 255 / 0.42);
+  --linha: rgb(255 255 255 / 0.07);
+  --linha-2: rgb(255 255 255 / 0.12);
+  --hover: rgb(255 255 255 / 0.04);
+  --selecao: rgb(255 255 255 / 0.07);
+  --acao: #f2f2f2;
+  --acao-texto: #111111;
+  --sobreposicao: rgb(0 0 0 / 0.56);
+}
+
+@theme inline {
+  --font-sans: 'Geist Variable', ui-sans-serif, system-ui, sans-serif;
+  --font-mono: 'Geist Mono Variable', ui-monospace, monospace;
+
+  --color-pagina: var(--pagina);
+  --color-painel: var(--painel);
+  --color-cartao: var(--cartao);
+  --color-texto: var(--texto);
+  --color-texto-2: var(--texto-2);
+  --color-texto-3: var(--texto-3);
+  --color-texto-4: var(--texto-4);
+  --color-linha: var(--linha);
+  --color-linha-2: var(--linha-2);
+  --color-hover: var(--hover);
+  --color-selecao: var(--selecao);
+  --color-acao: var(--acao);
+  --color-acao-texto: var(--acao-texto);
+  --color-ok: var(--ok);
+  --color-atencao: var(--atencao);
+  --color-risco: var(--risco);
+  --color-sobreposicao: var(--sobreposicao);
+  --color-opcao-azul: var(--opcao-azul);
+  --color-opcao-verde: var(--opcao-verde);
+  --color-opcao-amarelo: var(--opcao-amarelo);
+  --color-opcao-roxo: var(--opcao-roxo);
+  --color-opcao-rosa: var(--opcao-rosa);
+  --color-opcao-laranja: var(--opcao-laranja);
+  --color-opcao-menta: var(--opcao-menta);
+  --color-opcao-cinza: var(--opcao-cinza);
+
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+
+  --radius-sm: var(--raio-p);
+  --radius-md: var(--raio-m);
+  --radius-lg: var(--raio-g);
+  --radius-xl: var(--raio-g);
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  html {
+    -webkit-tap-highlight-color: transparent;
+  }
+  body {
+    @apply bg-background text-foreground font-sans antialiased;
+    font-weight: 400;
+    font-feature-settings: 'ss01';
+  }
+  h1,
+  h2,
+  h3 {
+    font-weight: 500;
+  }
+}
+
+@utility numeros {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.01em;
+}
+
+@utility pb-seguro {
+  padding-bottom: env(safe-area-inset-bottom);
+}
+
+@utility pt-seguro {
+  padding-top: env(safe-area-inset-top);
+}
+
+@utility barra-rolagem-fina {
+  scrollbar-width: thin;
+  scrollbar-color: var(--linha-2) transparent;
+}

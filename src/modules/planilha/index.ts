@@ -1,0 +1,12 @@
+// Interface pública do módulo planilha. Outros módulos importam só daqui.
+export type * from './domain/tipos'
+export type { Ocorrencia } from './domain/saldo'
+export type { Resumo } from './domain/resumo'
+export type { ProgressoDaMeta } from './domain/metas'
+export { formatarValor, formatarQuantidade, opcoesDoCampo, vazio } from './domain/valores'
+export { resumirCampo, textoDoResumo } from './domain/resumo'
+export { proximoBloco } from './domain/padroes'
+export type * from './application/repositorios'
+export * from './application/casos'
+export { criarRepositoriosPlanilhaExemplo } from './infrastructure/repositorio-exemplo'
+export * from './presentation'
