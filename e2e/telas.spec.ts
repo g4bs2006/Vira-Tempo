@@ -62,7 +62,12 @@ for (const tema of ['claro', 'escuro'] as const) {
     test('cronometro', async ({ page }, info) => {
       await page.goto('/dia')
       await esperarCalmo(page)
-      if (info.project.name === 'celular') await page.getByRole('region', { name: 'Estudos' }).getByRole('button', { name: /Estudos/ }).first().click()
+      if (info.project.name === 'celular')
+        await page
+          .getByRole('region', { name: 'Estudos' })
+          .getByRole('button', { name: /Estudos/ })
+          .first()
+          .click()
       await page.getByRole('button', { name: 'Começar Estudos' }).click()
       await page.waitForTimeout(2600)
       await page.screenshot({ path: `${DESTINO}/cronometro-${info.project.name}-${tema}.png` })

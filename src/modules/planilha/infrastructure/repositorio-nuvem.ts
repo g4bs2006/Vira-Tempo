@@ -6,7 +6,6 @@ import { hoje as hojeSP } from '@/shared/lib/datas'
 import type { RepositoriosPlanilha } from '../application/repositorios'
 import type { Espaco, Grupo } from '../domain/tipos'
 import * as linhas from './linhas'
-import { receitasIniciais } from './receitas'
 
 /**
  * Adaptador da nuvem (Supabase, decisão 0007), local-first (0001): lê da cópia
@@ -28,13 +27,7 @@ export async function criarRepositoriosPlanilhaNuvem(
   }
   await Promise.all(Object.values(t).map((x) => x.carregar()))
 
-  // Primeiro uso: semeia as receitas (precisa de internet, como criar a conta).
-  if (t.grupos.todos().length === 0) {
-    const r = receitasIniciais(espaco.id, hojeSP())
-    for (const tabela of ['grupos', 'campos', 'periodos', 'metas'] as const)
-      await cliente.gravar(tabela, r[tabela])
-    await Promise.all([t.grupos, t.campos, t.periodos, t.metas].map((x) => x.carregar()))
-  }
+  // Primeiro uso: o espaço começa vazio e o app abre o onboarding (jornada 4.1).
 
   const avisador = criarAvisador()
   for (const x of Object.values(t)) x.assinar(avisador.avisar)

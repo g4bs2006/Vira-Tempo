@@ -54,16 +54,35 @@ test('excluir meta e desfazer', async ({ page }) => {
   await expect(page.locator('[data-meta="Beber água"]')).toBeVisible()
 })
 
-test('novo grupo aparece na planilha com uma coluna pronta', async ({ page }) => {
+test('assistente: achar uma receita, ajustar a proposta e criar', async ({ page }) => {
   await page.goto('/dia')
   await page.getByRole('button', { name: 'Grupo', exact: true }).click()
   const folha = page.getByRole('dialog')
-  await folha.getByLabel('O que você quer acompanhar?').fill('Violão')
-  await folha.getByRole('radio', { name: 'musica' }).click()
-  await folha.getByRole('button', { name: 'Criar grupo' }).click()
-  await expect(folha.getByRole('heading', { name: 'Editar Violão' })).toBeVisible()
+  await folha.getByLabel('O que você quer acompanhar?').fill('quero meditar')
+  await folha.getByRole('button', { name: 'Meditação' }).click()
+  // a proposta em linguagem natural, editável no lugar
+  await expect(folha.getByText('Vou criar o grupo')).toBeVisible()
+  await folha.getByLabel('Nome do grupo').fill('Respirar')
+  await folha.getByLabel('Quanto: Meditar').fill('15min')
+  await folha.getByLabel('Quanto: Meditar').blur()
+  await folha.getByRole('radio', { name: 'Sempre' }).click()
+  await folha.getByRole('button', { name: 'Criar Respirar' }).click()
+  await expect(folha.getByRole('heading', { name: 'Editar Respirar' })).toBeVisible()
   await page.keyboard.press('Escape')
-  await expect(page.getByRole('region', { name: 'Violão' })).toBeVisible()
+  await expect(page.getByRole('region', { name: 'Respirar' })).toBeVisible()
+  await page.getByRole('link', { name: 'Hoje' }).click()
+  await expect(page.locator('[data-meta="Meditar"]')).toContainText('de 15min')
+})
+
+test('assistente: texto livre vira grupo do seu jeito', async ({ page }) => {
+  await page.goto('/dia')
+  await page.getByRole('button', { name: 'Grupo', exact: true }).click()
+  const folha = page.getByRole('dialog')
+  await folha.getByLabel('O que você quer acompanhar?').fill('tricô')
+  await folha.getByRole('button', { name: 'Tricô' }).click()
+  await folha.getByRole('button', { name: 'Criar Tricô' }).click()
+  await page.keyboard.press('Escape')
+  await expect(page.getByRole('region', { name: 'Tricô' })).toBeVisible()
 })
 
 test('folga no dia, com Desfazer', async ({ page }) => {

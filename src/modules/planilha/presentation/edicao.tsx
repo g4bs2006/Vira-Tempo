@@ -9,9 +9,11 @@ import { useAssinaturasPlanilha, usePlanilha } from './contexto'
 import { EditarColuna, NovaColuna } from './editar-campo'
 import { EditarGrupo, NovoGrupo } from './editar-grupo'
 import { FormularioMeta } from './editar-meta'
+import { Assistente } from './assistente'
 
 type Tela =
   | { tipo: 'novo-grupo'; dia: Dia }
+  | { tipo: 'grupo-em-branco'; dia: Dia }
   | { tipo: 'grupo'; grupoId: Id; dia: Dia }
   | { tipo: 'nova-coluna'; grupoId: Id; dia: Dia; voltar?: Tela }
   | { tipo: 'coluna'; campoId: Id; grupoId: Id; dia: Dia; voltar?: Tela }
@@ -110,7 +112,8 @@ function FolhaDeEdicao({
   const voltar = 'voltar' in tela ? tela.voltar : undefined
 
   const titulo = {
-    'novo-grupo': 'Novo grupo',
+    'novo-grupo': 'O que você quer acompanhar?',
+    'grupo-em-branco': 'Novo grupo',
     grupo: `Editar ${grupo?.nome ?? 'grupo'}`,
     'nova-coluna': `Nova coluna${grupo ? ` em ${grupo.nome}` : ''}`,
     coluna: `Coluna ${campo?.nome ?? ''}`,
@@ -122,6 +125,14 @@ function FolhaDeEdicao({
     if (!dados) return <Skeleton className="h-64" />
     switch (tela.tipo) {
       case 'novo-grupo':
+        return (
+          <Assistente
+            dia={tela.dia}
+            aoCriar={(g) => ir({ tipo: 'grupo', grupoId: g.id, dia: tela.dia })}
+            aoEmBranco={() => ir({ tipo: 'grupo-em-branco', dia: tela.dia })}
+          />
+        )
+      case 'grupo-em-branco':
         return (
           <NovoGrupo
             dia={tela.dia}

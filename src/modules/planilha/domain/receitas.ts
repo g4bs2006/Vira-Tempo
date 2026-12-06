@@ -1,0 +1,448 @@
+import type { ConfigCampo, Opcao, PoliticaSaldo, TipoGrupo, ValorPadrao } from './tipos'
+
+/**
+ * Receitas (plano, seção 6): pacotes prontos de grupo + campos + meta
+ * sugerida. O onboarding e o assistente partem daqui; ninguém começa do zero.
+ */
+export interface CampoDeReceita {
+  nome: string
+  config: ConfigCampo
+  obrigatorio?: boolean
+  padrao?: ValorPadrao
+}
+
+export interface MetaDeReceita {
+  nome: string
+  /** Índice do campo que a meta conta. */
+  campo: number
+  agregacao: 'soma' | 'contagem'
+  valor: number
+  frequencia: 'dia' | 'semana'
+  diasDaSemana: number[]
+  politica: PoliticaSaldo
+}
+
+export interface Receita {
+  id: string
+  nome: string
+  icone: string
+  tipo: TipoGrupo
+  /** Uma linha, na língua do usuário. */
+  descricao: string
+  /** Palavras para o assistente achar a receita sem internet. */
+  palavras: string[]
+  campos: CampoDeReceita[]
+  meta?: MetaDeReceita
+}
+
+const op = (...nomes: [string, Opcao['cor']][]): Opcao[] =>
+  nomes.map(([nome, cor], i) => ({ id: `op${i + 1}`, nome, cor }))
+const TODOS = [0, 1, 2, 3, 4, 5, 6]
+const UTEIS = [1, 2, 3, 4, 5]
+const ULTIMO: ValorPadrao = { tipo: 'ultimo' }
+
+export const RECEITAS: Receita[] = [
+  {
+    id: 'estudos',
+    nome: 'Estudos',
+    icone: 'livro',
+    tipo: 'repetivel',
+    descricao: 'Quanto tempo estudou e de quê',
+    palavras: [
+      'estudar',
+      'estudo',
+      'faculdade',
+      'escola',
+      'prova',
+      'concurso',
+      'vestibular',
+      'enem',
+      'aula',
+      'matéria',
+    ],
+    campos: [
+      {
+        nome: 'Tempo',
+        config: { tipo: 'duracao' },
+        obrigatorio: true,
+        padrao: { tipo: 'fixo', valor: 60 },
+      },
+      {
+        nome: 'Matéria',
+        config: {
+          tipo: 'selecao',
+          opcoes: op(['Matemática', 'azul'], ['Português', 'roxo'], ['Inglês', 'verde']),
+        },
+        padrao: ULTIMO,
+      },
+      { nome: 'Conteúdo', config: { tipo: 'texto' } },
+    ],
+    meta: {
+      nome: 'Estudar',
+      campo: 0,
+      agregacao: 'soma',
+      valor: 240,
+      frequencia: 'dia',
+      diasDaSemana: UTEIS,
+      politica: { tipo: 'divida', tetoPorOcorrencia: 120 },
+    },
+  },
+  {
+    id: 'treino',
+    nome: 'Treino',
+    icone: 'haltere',
+    tipo: 'repetivel',
+    descricao: 'Academia, corrida, natação',
+    palavras: [
+      'treinar',
+      'academia',
+      'musculação',
+      'exercício',
+      'malhar',
+      'esporte',
+      'natação',
+      'crossfit',
+      'pilates',
+    ],
+    campos: [
+      { nome: 'Tempo', config: { tipo: 'duracao' }, obrigatorio: true, padrao: ULTIMO },
+      {
+        nome: 'Tipo',
+        config: {
+          tipo: 'selecao',
+          opcoes: op(['Musculação', 'rosa'], ['Corrida', 'menta'], ['Natação', 'azul']),
+        },
+        padrao: ULTIMO,
+      },
+      { nome: 'Intensidade', config: { tipo: 'avaliacao', escala: 5 } },
+    ],
+    meta: {
+      nome: 'Treinar',
+      campo: 0,
+      agregacao: 'contagem',
+      valor: 3,
+      frequencia: 'semana',
+      diasDaSemana: [],
+      politica: { tipo: 'sem' },
+    },
+  },
+  {
+    id: 'leitura',
+    nome: 'Leitura',
+    icone: 'marcador',
+    tipo: 'repetivel',
+    descricao: 'Páginas lidas e de qual livro',
+    palavras: ['ler', 'livro', 'livros', 'leitura', 'páginas', 'romance'],
+    campos: [
+      {
+        nome: 'Páginas',
+        config: { tipo: 'numero', minimo: 0, unidade: 'pág.' },
+        obrigatorio: true,
+        padrao: { tipo: 'fixo', valor: 20 },
+      },
+      { nome: 'Livro', config: { tipo: 'selecao', opcoes: [] }, padrao: ULTIMO },
+    ],
+    meta: {
+      nome: 'Ler',
+      campo: 0,
+      agregacao: 'soma',
+      valor: 30,
+      frequencia: 'dia',
+      diasDaSemana: TODOS,
+      politica: { tipo: 'divida', tetoPorOcorrencia: 15 },
+    },
+  },
+  {
+    id: 'dieta',
+    nome: 'Dieta',
+    icone: 'salada',
+    tipo: 'ficha',
+    descricao: 'Cumpriu a dieta hoje?',
+    palavras: ['dieta', 'comer', 'alimentação', 'comida', 'emagrecer', 'nutrição', 'açúcar'],
+    campos: [{ nome: 'Cumpriu?', config: { tipo: 'simnao' } }],
+    meta: {
+      nome: 'Cumprir a dieta',
+      campo: 0,
+      agregacao: 'contagem',
+      valor: 6,
+      frequencia: 'semana',
+      diasDaSemana: [],
+      politica: { tipo: 'sem' },
+    },
+  },
+  {
+    id: 'sono',
+    nome: 'Sono',
+    icone: 'lua',
+    tipo: 'ficha',
+    descricao: 'Que horas dormiu e acordou',
+    palavras: ['sono', 'dormir', 'acordar', 'cama', 'descanso'],
+    campos: [
+      { nome: 'Dormi', config: { tipo: 'horario' } },
+      { nome: 'Acordei', config: { tipo: 'horario' } },
+      { nome: 'Qualidade', config: { tipo: 'avaliacao', escala: 5 } },
+    ],
+  },
+  {
+    id: 'agua',
+    nome: 'Água',
+    icone: 'copo',
+    tipo: 'ficha',
+    descricao: 'Copos de água no dia',
+    palavras: ['água', 'agua', 'beber', 'hidratação', 'copos'],
+    campos: [{ nome: 'Copos', config: { tipo: 'numero', minimo: 0, unidade: 'copos' } }],
+    meta: {
+      nome: 'Beber água',
+      campo: 0,
+      agregacao: 'soma',
+      valor: 8,
+      frequencia: 'dia',
+      diasDaSemana: TODOS,
+      politica: { tipo: 'sem' },
+    },
+  },
+  {
+    id: 'humor',
+    nome: 'Humor',
+    icone: 'sorriso',
+    tipo: 'ficha',
+    descricao: 'Como foi o dia, em uma nota',
+    palavras: ['humor', 'sentimento', 'emoção', 'diário', 'ansiedade', 'feliz', 'triste'],
+    campos: [
+      { nome: 'Humor', config: { tipo: 'avaliacao', escala: 5 } },
+      { nome: 'Nota', config: { tipo: 'texto', longo: true } },
+    ],
+  },
+  {
+    id: 'casa',
+    nome: 'Tarefas de casa',
+    icone: 'casa',
+    tipo: 'repetivel',
+    descricao: 'Limpeza e arrumação',
+    palavras: ['casa', 'limpeza', 'faxina', 'arrumar', 'lavar', 'louça', 'roupa'],
+    campos: [
+      { nome: 'Tempo', config: { tipo: 'duracao' }, padrao: { tipo: 'fixo', valor: 30 } },
+      {
+        nome: 'O quê',
+        config: {
+          tipo: 'selecao',
+          opcoes: op(['Louça', 'azul'], ['Roupa', 'roxo'], ['Faxina', 'menta']),
+        },
+        padrao: ULTIMO,
+      },
+    ],
+  },
+  {
+    id: 'meditacao',
+    nome: 'Meditação',
+    icone: 'brilho',
+    tipo: 'repetivel',
+    descricao: 'Minutos de meditação',
+    palavras: ['meditar', 'meditação', 'respiração', 'mindfulness', 'oração', 'rezar'],
+    campos: [
+      {
+        nome: 'Tempo',
+        config: { tipo: 'duracao' },
+        obrigatorio: true,
+        padrao: { tipo: 'fixo', valor: 10 },
+      },
+    ],
+    meta: {
+      nome: 'Meditar',
+      campo: 0,
+      agregacao: 'soma',
+      valor: 10,
+      frequencia: 'dia',
+      diasDaSemana: TODOS,
+      politica: { tipo: 'sem' },
+    },
+  },
+  {
+    id: 'idioma',
+    nome: 'Idioma',
+    icone: 'idioma',
+    tipo: 'repetivel',
+    descricao: 'Prática de um idioma',
+    palavras: ['inglês', 'ingles', 'espanhol', 'francês', 'alemão', 'idioma', 'língua', 'duolingo'],
+    campos: [
+      {
+        nome: 'Tempo',
+        config: { tipo: 'duracao' },
+        obrigatorio: true,
+        padrao: { tipo: 'fixo', valor: 20 },
+      },
+      {
+        nome: 'Atividade',
+        config: {
+          tipo: 'selecao',
+          opcoes: op(
+            ['Aplicativo', 'verde'],
+            ['Aula', 'azul'],
+            ['Série', 'laranja'],
+            ['Conversa', 'rosa'],
+          ),
+        },
+        padrao: ULTIMO,
+      },
+    ],
+    meta: {
+      nome: 'Praticar o idioma',
+      campo: 0,
+      agregacao: 'soma',
+      valor: 20,
+      frequencia: 'dia',
+      diasDaSemana: TODOS,
+      politica: { tipo: 'divida', tetoPorOcorrencia: 20 },
+    },
+  },
+  {
+    id: 'corrida',
+    nome: 'Corrida',
+    icone: 'corrida',
+    tipo: 'repetivel',
+    descricao: 'Distância e tempo de cada corrida',
+    palavras: ['correr', 'corrida', 'caminhada', 'caminhar', 'km', 'pedalar', 'bicicleta'],
+    campos: [
+      {
+        nome: 'Distância',
+        config: { tipo: 'numero', minimo: 0, casas: 1, unidade: 'km' },
+        obrigatorio: true,
+      },
+      { nome: 'Tempo', config: { tipo: 'duracao' } },
+    ],
+    meta: {
+      nome: 'Correr',
+      campo: 0,
+      agregacao: 'soma',
+      valor: 15,
+      frequencia: 'semana',
+      diasDaSemana: [],
+      politica: { tipo: 'sem' },
+    },
+  },
+  {
+    id: 'musica',
+    nome: 'Instrumento',
+    icone: 'musica',
+    tipo: 'repetivel',
+    descricao: 'Prática de violão, piano…',
+    palavras: [
+      'violão',
+      'violao',
+      'guitarra',
+      'piano',
+      'música',
+      'tocar',
+      'instrumento',
+      'bateria',
+      'cantar',
+    ],
+    campos: [
+      {
+        nome: 'Tempo',
+        config: { tipo: 'duracao' },
+        obrigatorio: true,
+        padrao: { tipo: 'fixo', valor: 30 },
+      },
+      { nome: 'Música', config: { tipo: 'selecao', opcoes: [] }, padrao: ULTIMO },
+    ],
+    meta: {
+      nome: 'Praticar',
+      campo: 0,
+      agregacao: 'soma',
+      valor: 30,
+      frequencia: 'dia',
+      diasDaSemana: TODOS,
+      politica: { tipo: 'divida', tetoPorOcorrencia: 30 },
+    },
+  },
+  {
+    id: 'remedios',
+    nome: 'Remédios',
+    icone: 'remedio',
+    tipo: 'ficha',
+    descricao: 'Tomou os remédios hoje?',
+    palavras: ['remédio', 'remedio', 'medicamento', 'vitamina', 'suplemento', 'pílula'],
+    campos: [{ nome: 'Tomei?', config: { tipo: 'simnao' } }],
+    meta: {
+      nome: 'Tomar os remédios',
+      campo: 0,
+      agregacao: 'contagem',
+      valor: 7,
+      frequencia: 'semana',
+      diasDaSemana: [],
+      politica: { tipo: 'sem' },
+    },
+  },
+  {
+    id: 'gastos',
+    nome: 'Gastos',
+    icone: 'dinheiro',
+    tipo: 'repetivel',
+    descricao: 'Quanto gastou e com quê',
+    palavras: ['gasto', 'gastos', 'dinheiro', 'finanças', 'compras', 'economizar', 'orçamento'],
+    campos: [
+      {
+        nome: 'Valor',
+        config: { tipo: 'numero', minimo: 0, casas: 2, unidade: 'R$' },
+        obrigatorio: true,
+      },
+      {
+        nome: 'Categoria',
+        config: {
+          tipo: 'selecao',
+          opcoes: op(
+            ['Mercado', 'verde'],
+            ['Transporte', 'azul'],
+            ['Lazer', 'rosa'],
+            ['Contas', 'cinza'],
+          ),
+        },
+        padrao: ULTIMO,
+      },
+    ],
+  },
+]
+
+function normalizar(t: string): string {
+  return t.toLocaleLowerCase('pt-BR').normalize('NFD').replace(/[̀-ͯ]/g, '').trim()
+}
+
+/**
+ * O assistente sem internet: acha receitas pelo nome e pelas palavras.
+ * "quero ler mais livros" → Leitura.
+ */
+export function buscarReceitas(texto: string, receitas: Receita[] = RECEITAS): Receita[] {
+  const termos = normalizar(texto)
+    .split(/[^a-z0-9]+/)
+    .filter((t) => t.length >= 3)
+  if (!termos.length) return []
+  const pontos = receitas.map((r) => {
+    const alvo = [r.nome, ...r.palavras].map(normalizar)
+    let p = 0
+    for (const t of termos) {
+      if (alvo.some((a) => a === t)) p += 3
+      else if (alvo.some((a) => a.startsWith(t) || t.startsWith(a))) p += 2
+    }
+    return { r, p }
+  })
+  return pontos
+    .filter((x) => x.p > 0)
+    .sort((a, b) => b.p - a.p)
+    .map((x) => x.r)
+}
+
+/** Grupo em branco a partir de um texto livre: "meditar" → "Meditar", com Tempo. */
+export function receitaEmBranco(texto: string): Receita {
+  const limpo = texto.trim().replace(/^(quero |queria |acompanhar |registrar |fazer )+/i, '')
+  const nome = limpo ? limpo.charAt(0).toUpperCase() + limpo.slice(1, 40) : 'Novo grupo'
+  return {
+    id: 'em-branco',
+    nome,
+    icone: 'circulo',
+    tipo: 'repetivel',
+    descricao: 'Do seu jeito',
+    palavras: [],
+    campos: [{ nome: 'Tempo', config: { tipo: 'duracao' }, obrigatorio: true, padrao: ULTIMO }],
+  }
+}

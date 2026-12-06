@@ -180,3 +180,29 @@ o que foi escolhido (a opção mais simples) e por quê. O Gabriel responde depo
 43. **Cor dos eventos** *Escolhi:* azul da paleta, com barra lateral, para
     separar eventos (compromissos) de blocos (planejado contorno, realizado
     preenchido, que ficam em cinza).
+
+---
+
+# Dúvidas — Fase 2: onboarding e assistente
+
+44. **Conta nova começa vazia** *Escolhi:* não semeia mais as 7 receitas; o app
+    abre as boas-vindas quando o espaço não tem nenhum grupo. Contas que já
+    existem (com as receitas semeadas antes) não veem o onboarding.
+
+45. **Onboarding: período especial** *Escolhi:* se preenchido, cria o período e
+    os grupos e metas valem nele **e** no padrão (fora dele a vida continua).
+
+46. **Onboarding: "E se faltar?" desligado** *Escolhi:* todas as metas ficam
+    "sem saldo"; dá para ligar depois em cada uma.
+
+47. **Assistente: "Vale só para as Férias ou para sempre?"** só aparece quando
+    hoje está num período nomeado. "Sempre" liga o grupo e a meta em todos os
+    períodos, inclusive o padrão.
+
+48. **Assistente sem internet** busca por nome e palavras das receitas
+    (14 receitas). Texto que não acha nada vira "Outra coisa": um grupo com
+    Tempo, que se ajusta na proposta. IA para pedidos livres continua guardada
+    (plano, seção 13).
+
+49. **Assistente: receita repetida** *Escolhi:* esconde da lista as receitas cujo
+    nome já existe como grupo; ainda dá para criar pelo texto livre.

@@ -1,8 +1,8 @@
 import { AnimatePresence, motion } from 'motion/react'
-import { useLocation, useOutlet } from 'react-router'
-import { useState } from 'react'
+import { useLocation, useNavigate, useOutlet } from 'react-router'
+import { useEffect, useState } from 'react'
 import { DURACAO, SUAVE } from '@/shared/design-system'
-import { BarraDoCronometro } from '@/modules/planilha'
+import { BarraDoCronometro, usePlanilha } from '@/modules/planilha'
 import { BarraInferior, BarraLateral, BotaoFlutuanteRegistrar } from './navegacao'
 
 /** Congela a rota que está saindo durante a animação de saída. */
@@ -17,8 +17,27 @@ function secao(caminho: string) {
   return caminho.startsWith('/dia') ? '/dia' : caminho
 }
 
+/** Espaço vazio (conta nova): vai para as boas-vindas. */
+function useBoasVindasNaPrimeiraVez(pathname: string) {
+  const r = usePlanilha()
+  const navegar = useNavigate()
+  useEffect(() => {
+    if (pathname === '/boas-vindas') return
+    let vivo = true
+    void r.biblioteca.grupos().then((g) => {
+      if (vivo && g.length === 0) navegar('/boas-vindas', { replace: true })
+    })
+    return () => {
+      vivo = false
+    }
+    // só ao abrir o app
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [r])
+}
+
 export function Layout() {
   const { pathname } = useLocation()
+  useBoasVindasNaPrimeiraVez(pathname)
   const chave = secao(pathname)
   const comRegistrar = chave === '/' || chave === '/dia'
   return (

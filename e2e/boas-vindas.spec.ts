@@ -1,0 +1,21 @@
+import { expect, test } from '@playwright/test'
+
+test('primeira vez: receitas, quanto, se faltar, período e pronto', async ({ page }) => {
+  await page.goto('/boas-vindas')
+  await page.getByRole('button', { name: 'Começar' }).click()
+  await expect(page.getByRole('heading', { name: 'O que você quer acompanhar?' })).toBeVisible()
+  await page.getByRole('button', { name: 'Meditação' }).click()
+  await page.getByRole('button', { name: 'Remédios' }).click()
+  await page.getByRole('button', { name: 'Continuar' }).click()
+  await expect(page.getByRole('heading', { name: 'Quanto?' })).toBeVisible()
+  await page.getByLabel('Quanto: Meditar').fill('20min')
+  await page.getByLabel('Quanto: Meditar').blur()
+  await page.getByRole('button', { name: 'Continuar' }).click()
+  await page.getByRole('radio', { name: /cada dia começa do zero/ }).click()
+  await page.getByRole('button', { name: 'Continuar' }).click()
+  await expect(page.getByRole('heading', { name: 'É um período especial?' })).toBeVisible()
+  await page.getByRole('button', { name: 'Pular e concluir' }).click()
+  await expect(page.getByRole('heading', { name: 'Pronto' })).toBeVisible()
+  await page.getByRole('button', { name: 'Ir para o Hoje' }).click()
+  await expect(page.locator('[data-meta="Meditar"]')).toContainText('de 20min')
+})

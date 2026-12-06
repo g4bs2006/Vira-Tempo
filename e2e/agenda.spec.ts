@@ -23,7 +23,11 @@ test('criar evento pelo botão e excluir com Desfazer', async ({ page }) => {
   await evento.click()
   await page.getByRole('button', { name: 'Excluir' }).click()
   await expect(evento).toHaveCount(0)
-  await page.getByRole('listitem').filter({ hasText: 'Evento excluído' }).getByRole('button', { name: 'Desfazer' }).click()
+  await page
+    .getByRole('listitem')
+    .filter({ hasText: 'Evento excluído' })
+    .getByRole('button', { name: 'Desfazer' })
+    .click()
   await expect(evento).toBeVisible()
 })
 

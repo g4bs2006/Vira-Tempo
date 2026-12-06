@@ -11,6 +11,8 @@ import {
   salvarMetaEditada,
 } from '../application/edicao'
 import { criarRepositoriosPlanilhaNuvem } from './repositorio-nuvem'
+import { ajustarReceita, comecarEspaco } from '../application/receitas'
+import { RECEITAS } from '../domain/receitas'
 
 function memoriaLocal() {
   const m = new Map<string, string>()
@@ -43,30 +45,14 @@ function servidorFalso(): ClienteNuvem & { tabelas: Record<string, Linha[]> } {
 beforeEach(() => vi.stubGlobal('localStorage', memoriaLocal()))
 
 describe('planilha na nuvem', () => {
-  it('no primeiro uso, semeia as receitas com as metas num período padrão', async () => {
+  it('no primeiro uso, o espaço começa vazio (o onboarding escolhe as receitas)', async () => {
     const s = servidorFalso()
     const r = await criarRepositoriosPlanilhaNuvem(
       s,
       { id: 'e1', nome: 'Pessoal' },
       criarFila(s, 'f'),
     )
-    const grupos = await r.biblioteca.grupos()
-    expect(grupos.map((g) => g.nome)).toEqual([
-      'Estudos',
-      'Treino',
-      'Leitura',
-      'Dieta',
-      'Sono',
-      'Água',
-      'Humor',
-    ])
-    expect(grupos[0]!.campoIds).toHaveLength(3)
-    expect(await r.periodos.periodos()).toMatchObject([{ nome: 'Padrão', padrao: true }])
-    expect((await r.periodos.metas()).map((m) => m.nome)).toContain('Estudar')
-    expect(s.tabelas.entradas ?? []).toHaveLength(0)
-    // não semeia de novo
-    await criarRepositoriosPlanilhaNuvem(s, { id: 'e1', nome: 'Pessoal' }, criarFila(s, 'f'))
-    expect(s.tabelas.grupos).toHaveLength(7)
+    expect(await r.biblioteca.grupos()).toHaveLength(0)
   })
 
   it('registrar e fechar bloco valem na hora e sobem para o servidor', async () => {
@@ -76,6 +62,11 @@ describe('planilha na nuvem', () => {
       { id: 'e1', nome: 'Pessoal' },
       criarFila(s, 'f'),
     )
+    await comecarEspaco(r, {
+      receitas: RECEITAS.slice(0, 7).map(ajustarReceita),
+      saldoLigado: true,
+      dia: '2026-12-06',
+    })
     const leitura = (await r.biblioteca.grupos()).find((g) => g.nome === 'Leitura')!
     const paginas = leitura.campoIds[0]!
     const hoje = '2026-12-06'
@@ -105,6 +96,11 @@ describe('planilha na nuvem', () => {
       { id: 'e1', nome: 'Pessoal' },
       criarFila(s, 'f'),
     )
+    await comecarEspaco(r, {
+      receitas: RECEITAS.slice(0, 7).map(ajustarReceita),
+      saldoLigado: true,
+      dia: '2026-12-06',
+    })
     const hoje = '2026-12-06'
     const g = await criarGrupo(r, { nome: 'Violão', icone: 'musica', tipo: 'repetivel', dia: hoje })
     const musica = await criarCampo(r, g, { nome: 'Música', tipo: 'texto' })

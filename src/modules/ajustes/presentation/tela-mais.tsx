@@ -11,10 +11,13 @@ import {
   CloudCheckIcon,
   CloudUploadIcon,
   LogOutIcon,
+  PlusIcon,
 } from 'lucide-react'
 import { armazenamento } from '@/shared/infra/armazenamento'
 import { usePendentes } from '@/shared/infra/sincronizacao'
 import { useConta } from '@/modules/conta'
+import { useEdicao } from '@/modules/planilha'
+import { hoje as hojeSP } from '@/shared/lib/datas'
 import {
   Ampulheta,
   Badge,
@@ -53,6 +56,7 @@ const CONFIGURACOES = [
 export function TelaMais() {
   const { tema, mudarTema } = useTema()
   const conta = useConta()
+  const { novoGrupo } = useEdicao()
   return (
     <motion.div
       variants={CASCATA}
@@ -104,6 +108,25 @@ export function TelaMais() {
             </ToggleGroupItem>
           ))}
         </ToggleGroup>
+      </motion.section>
+
+      <motion.section variants={FILHO_DA_CASCATA}>
+        <button
+          type="button"
+          onClick={() => novoGrupo(hojeSP())}
+          className="flex w-full cursor-pointer items-center gap-3 rounded-xl border border-linha bg-cartao p-4 text-left transition-colors hover:border-linha-2"
+        >
+          <span className="grid size-9 place-items-center rounded-lg bg-acao text-acao-texto">
+            <PlusIcon className="size-4" />
+          </span>
+          <span className="flex flex-1 flex-col">
+            <span className="text-[15px]">Acompanhar algo novo</span>
+            <span className="text-[13px] text-texto-3">
+              Leitura, meditação, violão… a partir de uma receita
+            </span>
+          </span>
+          <ChevronRightIcon className="size-4 text-texto-4" />
+        </button>
       </motion.section>
 
       <Conta />

@@ -14,6 +14,7 @@ import { EventosProvider, TelaAgenda } from '@/modules/agenda'
 import { TelaMais } from '@/modules/ajustes'
 import { ContaProvider, criarContaSupabase, TelaEntrar, useConta } from '@/modules/conta'
 import { TelaHoje, TelaVirar } from '@/modules/hoje'
+import { TelaBoasVindas } from '@/modules/boas-vindas'
 import {
   CronometroProvider,
   EdicaoProvider,
@@ -56,6 +57,7 @@ function Aplicativo({ repositorios }: { repositorios: Repositorios }) {
             { path: '/dia/:dia?', element: <TelaDia /> },
             { path: '/agenda', element: <TelaAgenda /> },
             { path: '/virar', element: <TelaVirar /> },
+            { path: '/boas-vindas', element: <TelaBoasVindas /> },
             { path: '/tarefas', element: <TelaTarefas /> },
             { path: '/mais', element: <TelaMais /> },
             { path: '/mais/periodos', element: <TelaPeriodos /> },
