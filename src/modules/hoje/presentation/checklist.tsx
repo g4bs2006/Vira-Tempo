@@ -281,7 +281,8 @@ function LinhaMeta({ meta: m }: { meta: MetaDoDia }) {
       }
     >
       <Titulo feito={m.atingida}>
-        {m.meta.nome} <span className="text-texto-3 tabular-nums">{fmt(m.ocorrencia.metaDoDia)}</span>
+        {m.meta.nome}{' '}
+        <span className="text-texto-3 tabular-nums">{fmt(m.ocorrencia.metaDoDia)}</span>
       </Titulo>
       <span className="text-[13px] text-texto-3">
         Meta{m.meta.frequencia === 'semana' ? ' da semana' : ''} ·{' '}

@@ -7,10 +7,17 @@ import {
   SunIcon,
   CalendarRangeIcon,
   UserIcon,
+  CloudCheckIcon,
+  CloudUploadIcon,
+  LogOutIcon,
 } from 'lucide-react'
+import { armazenamento } from '@/shared/infra/armazenamento'
+import { usePendentes } from '@/shared/infra/sincronizacao'
+import { useConta } from '@/modules/conta'
 import {
   Ampulheta,
   Badge,
+  Button,
   ToggleGroup,
   ToggleGroupItem,
   useTema,
@@ -43,6 +50,7 @@ const CONFIGURACOES = [
 /** Mais: tema e um espaço reservado para Configurações. */
 export function TelaMais() {
   const { tema, mudarTema } = useTema()
+  const conta = useConta()
   return (
     <motion.div
       variants={CASCATA}
@@ -96,6 +104,8 @@ export function TelaMais() {
         </ToggleGroup>
       </motion.section>
 
+      <Conta />
+
       <motion.section
         variants={FILHO_DA_CASCATA}
         aria-labelledby="titulo-config"
@@ -127,8 +137,54 @@ export function TelaMais() {
         className="flex items-center gap-2 px-1 text-[13px] text-texto-4"
       >
         <Ampulheta className="size-4" />
-        Vira-Tempo · protótipo com dados de exemplo
+        {conta ? 'Vira-Tempo' : 'Vira-Tempo · protótipo com dados de exemplo'}
       </motion.p>
     </motion.div>
+  )
+}
+
+/** Quem entrou, se tudo já subiu para a nuvem, e sair. */
+function Conta() {
+  const conta = useConta()
+  const pendentes = usePendentes()
+  if (!conta?.sessao) return null
+  async function sair() {
+    // Só apaga a cópia do aparelho se tudo já subiu; senão, ela espera a próxima entrada.
+    if (pendentes === 0) armazenamento.apagarCopiasLocais()
+    await conta!.repositorio.sair()
+  }
+  return (
+    <motion.section
+      variants={FILHO_DA_CASCATA}
+      aria-labelledby="titulo-conta"
+      className="flex flex-col gap-3 rounded-xl border border-linha bg-cartao p-4"
+    >
+      <div className="flex items-start gap-3">
+        <div className="flex min-w-0 flex-1 flex-col gap-0.5">
+          <h2 id="titulo-conta" className="text-[15px]">
+            Conta
+          </h2>
+          <p className="truncate text-[13px] text-texto-3">{conta.sessao.email}</p>
+        </div>
+        <Button variant="outline" size="sm" onClick={() => void sair()}>
+          <LogOutIcon />
+          Sair
+        </Button>
+      </div>
+      <p className="flex items-center gap-2 text-[13px] text-texto-3" data-sincronizacao>
+        {pendentes ? (
+          <>
+            <CloudUploadIcon className="size-4 text-atencao" />
+            {pendentes} {pendentes === 1 ? 'mudança esperando' : 'mudanças esperando'} a internet
+            para subir
+          </>
+        ) : (
+          <>
+            <CloudCheckIcon className="size-4 text-ok" />
+            Tudo salvo na nuvem
+          </>
+        )}
+      </p>
+    </motion.section>
   )
 }

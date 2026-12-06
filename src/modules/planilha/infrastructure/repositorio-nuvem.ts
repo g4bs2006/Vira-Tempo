@@ -1,0 +1,94 @@
+import type { Fila } from '@/shared/infra/fila'
+import type { ClienteNuvem } from '@/shared/infra/nuvem'
+import { criarTabelaSincronizada } from '@/shared/infra/tabela-sincronizada'
+import { criarAvisador } from '@/shared/lib/avisador'
+import { hoje as hojeSP } from '@/shared/lib/datas'
+import type { RepositoriosPlanilha } from '../application/repositorios'
+import type { Espaco, Grupo } from '../domain/tipos'
+import * as linhas from './linhas'
+import { receitasIniciais } from './receitas'
+
+/**
+ * Adaptador da nuvem (Supabase, decisão 0007), local-first (0001): lê da cópia
+ * local, grava nela na hora e a fila sobe as mudanças em segundo plano.
+ */
+export async function criarRepositoriosPlanilhaNuvem(
+  cliente: ClienteNuvem,
+  espaco: Espaco,
+  fila: Fila,
+): Promise<RepositoriosPlanilha> {
+  const base = { espacoId: espaco.id, cliente, fila }
+  const t = {
+    grupos: criarTabelaSincronizada({ tabela: 'grupos', ...base, ...linhas.grupos }),
+    campos: criarTabelaSincronizada({ tabela: 'campos', ...base, ...linhas.campos }),
+    periodos: criarTabelaSincronizada({ tabela: 'periodos', ...base, ...linhas.periodos }),
+    metas: criarTabelaSincronizada({ tabela: 'metas', ...base, ...linhas.metas }),
+    folgas: criarTabelaSincronizada({ tabela: 'folgas', ...base, ...linhas.folgas }),
+    entradas: criarTabelaSincronizada({ tabela: 'entradas', ...base, ...linhas.entradas }),
+  }
+  await Promise.all(Object.values(t).map((x) => x.carregar()))
+
+  // Primeiro uso: semeia as receitas (precisa de internet, como criar a conta).
+  if (t.grupos.todos().length === 0) {
+    const r = receitasIniciais(espaco.id, hojeSP())
+    for (const tabela of ['grupos', 'campos', 'periodos', 'metas'] as const)
+      await cliente.gravar(tabela, r[tabela])
+    await Promise.all([t.grupos, t.campos, t.periodos, t.metas].map((x) => x.carregar()))
+  }
+
+  const avisador = criarAvisador()
+  for (const x of Object.values(t)) x.assinar(avisador.avisar)
+  const assinar = avisador.assinar
+  const vivos = <T extends { excluida: boolean }>(l: T[]) => l.filter((x) => !x.excluida)
+  const semLapide = <T extends { excluida: boolean }>({ excluida: _, ...resto }: T) => resto
+
+  return {
+    biblioteca: {
+      assinar,
+      espaco: async () => espaco,
+      grupos: async (): Promise<Grupo[]> => {
+        const campos = vivos(t.campos.todos()).sort((a, b) => a.ordem - b.ordem)
+        return vivos(t.grupos.todos())
+          .sort((a, b) => a.ordem - b.ordem)
+          .map(({ ordem: _o, excluida: _e, ...g }) => ({
+            ...g,
+            campoIds: campos.filter((c) => c.grupoId === g.id).map((c) => c.id),
+          }))
+      },
+      campos: async () => vivos(t.campos.todos()).map(({ ordem: _o, ...c }) => semLapide(c)),
+    },
+    periodos: {
+      assinar,
+      periodos: async () => vivos(t.periodos.todos()).map(semLapide),
+      metas: async () => vivos(t.metas.todos()).map(semLapide),
+      folgas: async () => vivos(t.folgas.todos()).map(semLapide),
+      inicioDoHistorico: async () => {
+        const dias = t.entradas
+          .todos()
+          .filter((e) => !e.excluida)
+          .map((e) => e.dia)
+        return dias.length ? dias.reduce((a, b) => (a < b ? a : b)) : hojeSP()
+      },
+    },
+    entradas: {
+      assinar,
+      entradas: async (de, ate) =>
+        t.entradas.todos().filter((e) => !e.excluida && e.dia >= de && e.dia <= ate),
+      recentes: async (grupoId, quantas) =>
+        t.entradas
+          .todos()
+          .filter((e) => !e.excluida && e.grupoId === grupoId && e.dia <= hojeSP())
+          .sort((a, b) => (a.dia === b.dia ? b.criadaEm - a.criadaEm : a.dia < b.dia ? 1 : -1))
+          .slice(0, quantas),
+      salvar: async (e) => t.entradas.salvar({ ...e, espacoId: espaco.id }),
+      excluir: async (id) => {
+        const e = t.entradas.obter(id)
+        if (e) t.entradas.salvar({ ...e, excluida: true })
+      },
+      restaurar: async (id) => {
+        const e = t.entradas.obter(id)
+        if (e) t.entradas.salvar({ ...e, excluida: false })
+      },
+    },
+  }
+}
