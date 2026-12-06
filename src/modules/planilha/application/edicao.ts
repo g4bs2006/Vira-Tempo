@@ -21,6 +21,7 @@ import type {
   TipoCampo,
   TipoGrupo,
 } from '../domain/tipos'
+import { garantirPeriodoPadrao } from './receitas'
 import type { RepositoriosPlanilha } from './repositorios'
 
 /**
@@ -236,8 +237,11 @@ export async function criarPeriodo(
     padrao: false,
   })
   if (problema) return { ok: false, problema }
-  const origem = periodos.find((p) => p.id === dados.copiarDe) ?? periodos.find((p) => p.padrao)
-  if (!origem) return { ok: false, problema: 'sem-nome' }
+  // sem nenhum período ainda (conta vazia): o padrão nasce agora, sem grupos
+  const origem =
+    periodos.find((p) => p.id === dados.copiarDe) ??
+    periodos.find((p) => p.padrao) ??
+    (await garantirPeriodoPadrao(r))
   const novo = duplicarPeriodo(origem, metas, dados, novoId)
   await r.periodos.salvarPeriodo(novo.periodo)
   for (const m of novo.metas) await r.periodos.salvarMeta(m)

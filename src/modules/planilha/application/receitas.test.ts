@@ -5,6 +5,7 @@ import { RECEITAS } from '../domain/receitas'
 import { criarRepositoriosPlanilhaExemplo } from '../infrastructure/repositorio-exemplo'
 import { criarRepositoriosPlanilhaNuvem } from '../infrastructure/repositorio-nuvem'
 import { lerDia, lerMetasDoDia } from './casos'
+import { criarPeriodo } from './edicao'
 import { ajustarReceita, aplicarReceita, comecarEspaco } from './receitas'
 
 const HOJE = '2026-12-09'
@@ -74,5 +75,24 @@ describe('receitas aplicadas', () => {
     const metas = await r.periodos.metas()
     expect(metas.filter((m) => m.nome === 'Estudar')).toHaveLength(2)
     expect(metas.every((m) => m.politica.tipo === 'sem')).toBe(true)
+  })
+
+  it('conta sem nenhum período: criar um período faz nascer o padrão', async () => {
+    const s = servidorVazio()
+    const r = await criarRepositoriosPlanilhaNuvem(
+      s,
+      { id: 'e1', nome: 'Pessoal' },
+      criarFila(s, 'f'),
+    )
+    expect(await r.periodos.periodos()).toHaveLength(0)
+    const res = await criarPeriodo(r, {
+      nome: 'Férias',
+      inicio: '2026-12-07',
+      fim: '2027-03-01',
+      copiarDe: '',
+    })
+    expect(res.ok).toBe(true)
+    const periodos = await r.periodos.periodos()
+    expect(periodos.map((p) => p.nome).sort()).toEqual(['Férias', 'Padrão'])
   })
 })

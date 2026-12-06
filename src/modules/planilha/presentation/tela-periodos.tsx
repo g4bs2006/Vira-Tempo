@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { AnimatePresence, motion } from 'motion/react'
 import { ArrowLeftIcon, CalendarRangeIcon, PlusIcon } from 'lucide-react'
 import { Link } from 'react-router'
@@ -28,6 +28,7 @@ import {
   restaurarPeriodo,
   textoDoProblema,
 } from '../application/edicao'
+import { garantirPeriodoPadrao } from '../application/receitas'
 import { periodoDoDia } from '../domain/metas'
 import type { Grupo, Meta, Periodo } from '../domain/tipos'
 import { useAssinaturasPlanilha, usePlanilha } from './contexto'
@@ -43,6 +44,10 @@ export function TelaPeriodos() {
   const r = usePlanilha()
   const assinaturas = useAssinaturasPlanilha()
   const hoje = hojeSP()
+  // o padrão sempre existe (0003); numa conta vazia ele nasce ao abrir a tela
+  useEffect(() => {
+    void garantirPeriodoPadrao(r)
+  }, [r])
   const { dados } = useConsulta(
     async () => {
       const [periodos, grupos, metas] = await Promise.all([
