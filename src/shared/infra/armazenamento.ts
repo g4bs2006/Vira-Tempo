@@ -1,3 +1,4 @@
+import { criarArmazemIndexedDB } from './armazem'
 /** localStorage que nunca quebra o app (aba anônima, cota cheia, bloqueado). */
 export const armazenamento = {
   ler<T>(chave: string): T | undefined {
@@ -17,6 +18,7 @@ export const armazenamento = {
   },
   /** Apaga as cópias locais e a fila (ao sair da conta). Mantém o tema. */
   apagarCopiasLocais() {
+    void criarArmazemIndexedDB().apagarComPrefixo('vira-tempo:')
     try {
       for (const k of Object.keys(localStorage))
         if (k.startsWith('vira-tempo:') && k !== 'vira-tempo:tema' && k !== 'vira-tempo:sessao')

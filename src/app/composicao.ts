@@ -13,7 +13,9 @@ import {
   criarRepositorioTarefasNuvem,
   type RepositorioTarefas,
 } from '@/modules/tarefas'
-import { criarFila, type Fila } from '@/shared/infra/fila'
+import { criarArmazemIndexedDB, type Armazem } from '@/shared/infra/armazem'
+import { criarFila, type Fila, type Pendente } from '@/shared/infra/fila'
+import type { Linha } from '@/shared/infra/nuvem'
 import { criarClienteSupabase } from '@/shared/infra/supabase'
 
 /**
@@ -44,7 +46,11 @@ export function repositoriosDeExemplo(): Repositorios {
 export async function repositoriosDaNuvem(): Promise<Repositorios> {
   const cliente = criarClienteSupabase()
   const espaco = await cliente.meuEspaco()
-  const fila = criarFila(cliente, `vira-tempo:fila:${espaco.id}`)
+  const armazem = criarArmazemIndexedDB()
+  const chaveDaFila = `vira-tempo:fila:${espaco.id}`
+  await trazerFilaAntiga(armazem, chaveDaFila)
+  const fila = criarFila(cliente, chaveDaFila, { armazem })
+  await fila.carregar()
   const [planilha, tarefas, eventos] = await Promise.all([
     criarRepositoriosPlanilhaNuvem(cliente, espaco, fila),
     criarRepositorioTarefasNuvem(cliente, espaco.id, fila),
@@ -52,4 +58,30 @@ export async function repositoriosDaNuvem(): Promise<Repositorios> {
   ])
   void fila.enviar()
   return { planilha, tarefas, eventos, fila }
+}
+
+/**
+ * Versões antigas guardavam a fila e as cópias no localStorage. A fila que
+ * ainda não subiu vem para o banco local (como linhas inteiras); as cópias são
+ * baixadas de novo do servidor.
+ */
+async function trazerFilaAntiga(armazem: Armazem, chave: string) {
+  try {
+    const antiga = localStorage.getItem(chave)
+    if (antiga && !(await armazem.ler(chave))) {
+      const itens = JSON.parse(antiga) as { tabela: string; linha: Linha }[]
+      const convertidos: Pendente[] = itens.map((p) => ({
+        tabela: p.tabela,
+        id: String(p.linha.id),
+        linha: p.linha,
+        novo: true,
+      }))
+      await armazem.gravar(chave, convertidos)
+    }
+    for (const k of Object.keys(localStorage))
+      if (k.startsWith('vira-tempo:') && k !== 'vira-tempo:tema' && k !== 'vira-tempo:sessao')
+        localStorage.removeItem(k)
+  } catch {
+    /* sem localStorage: nada a trazer */
+  }
 }

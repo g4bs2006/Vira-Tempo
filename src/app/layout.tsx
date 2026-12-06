@@ -3,7 +3,12 @@ import { useLocation, useNavigate, useOutlet } from 'react-router'
 import { useEffect, useState } from 'react'
 import { DURACAO, SUAVE } from '@/shared/design-system'
 import { BarraDoCronometro, usePlanilha } from '@/modules/planilha'
-import { BarraInferior, BarraLateral, BotaoFlutuanteRegistrar } from './navegacao'
+import {
+  BarraInferior,
+  BarraLateral,
+  BotaoFlutuanteRegistrar,
+  IndicadorDeSincronizacao,
+} from './navegacao'
 
 /** Congela a rota que está saindo durante a animação de saída. */
 function RotaCongelada() {
@@ -45,6 +50,7 @@ export function Layout() {
       <BarraLateral />
       <main className="min-w-0 flex-1 pt-seguro pb-[calc(96px+env(safe-area-inset-bottom))] md:pb-10">
         <div className="mx-auto w-full max-w-[1240px] px-4 pt-5 md:px-8 md:pt-8">
+          <IndicadorDeSincronizacao className="mb-4 md:hidden" />
           <AnimatePresence mode="wait" initial={false}>
             <motion.div
               key={chave}

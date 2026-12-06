@@ -1,5 +1,6 @@
-import { motion } from 'motion/react'
+import { AnimatePresence, motion } from 'motion/react'
 import {
+  CloudOffIcon,
   CalendarDaysIcon,
   EllipsisIcon,
   ListTodoIcon,
@@ -10,6 +11,7 @@ import {
 import { NavLink, useLocation } from 'react-router'
 import { Ampulheta, Button, MOLA } from '@/shared/design-system'
 import { cn } from '@/shared/lib/cn'
+import { useEstadoDaSincronizacao } from '@/shared/infra/sincronizacao'
 import { useCronometro, useRegistrar } from '@/modules/planilha'
 
 interface Item {
@@ -72,7 +74,8 @@ export function BarraLateral() {
           )
         })}
       </nav>
-      <Button onClick={() => registrar()} className="mt-auto w-full justify-start gap-2">
+      <IndicadorDeSincronizacao className="mt-auto" />
+      <Button onClick={() => registrar()} className="w-full justify-start gap-2">
         <PlusIcon />
         Registrar
       </Button>
@@ -151,5 +154,37 @@ export function BotaoFlutuanteRegistrar() {
         Registrar
       </Button>
     </motion.div>
+  )
+}
+
+/**
+ * Aparece só quando importa: sem internet ou com mudanças que não conseguiram
+ * subir. Tudo continua funcionando; é só um aviso (decisão 0001).
+ */
+export function IndicadorDeSincronizacao({ className }: { className?: string }) {
+  const { estado, pendentes } = useEstadoDaSincronizacao()
+  const visivel = estado === 'sem-internet' || estado === 'com-erro'
+  return (
+    <AnimatePresence>
+      {visivel && (
+        <motion.div
+          role="status"
+          initial={{ opacity: 0, y: -6 }}
+          animate={{ opacity: 1, y: 0 }}
+          exit={{ opacity: 0, y: -6 }}
+          className={cn(
+            'flex items-center gap-2 rounded-lg bg-atencao/15 px-3 py-2 text-[13px] text-texto-2',
+            className,
+          )}
+        >
+          <CloudOffIcon className="size-4 shrink-0 text-atencao" />
+          <span>
+            {estado === 'sem-internet' ? 'Sem internet' : 'Não deu para salvar na nuvem'}
+            {pendentes > 0 &&
+              ` · ${pendentes} ${pendentes === 1 ? 'mudança guardada' : 'mudanças guardadas'} no aparelho`}
+          </span>
+        </motion.div>
+      )}
+    </AnimatePresence>
   )
 }

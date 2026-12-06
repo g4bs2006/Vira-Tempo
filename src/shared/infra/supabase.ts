@@ -36,6 +36,28 @@ export function criarClienteSupabase(): ClienteNuvem {
       const { error } = await sb.from(tabela).upsert(linhas, { onConflict: 'id' })
       if (error) throw error
     },
+    async sincronizar(tabela, id, patch) {
+      const { error } = await sb.rpc('sincronizar', {
+        p_tabela: tabela,
+        p_id: id,
+        p_valores: patch,
+      })
+      if (error) throw error
+    },
+    ouvir(tabela, espacoId, aoMudar) {
+      const canal = sb
+        .channel(`vira-tempo:${tabela}:${espacoId}`)
+        .on(
+          'postgres_changes',
+          { event: '*', schema: 'vira_tempo', table: tabela, filter: `espaco_id=eq.${espacoId}` },
+          (m) => {
+            const linha = m.new as Linha | undefined
+            if (linha && 'id' in linha) aoMudar(linha)
+          },
+        )
+        .subscribe()
+      return () => void sb.removeChannel(canal)
+    },
     async meuEspaco() {
       const { data, error } = await sb.rpc('meu_espaco')
       if (error) throw error
