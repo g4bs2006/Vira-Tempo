@@ -11,5 +11,5 @@ export default defineConfig({
     { name: 'computador', use: { viewport: { width: 1440, height: 900 }, deviceScaleFactor: 2 } },
     { name: 'celular', use: { ...devices['iPhone 15'], defaultBrowserType: 'chromium', deviceScaleFactor: 2 } },
   ],
-  webServer: { command: 'npx vite --port 4317 --strictPort', url: 'http://localhost:4317', reuseExistingServer: true },
+  webServer: { command: 'VITE_DADOS=exemplo npx vite --port 4317 --strictPort --bypass-lock', url: 'http://localhost:4317', reuseExistingServer: true },
 })

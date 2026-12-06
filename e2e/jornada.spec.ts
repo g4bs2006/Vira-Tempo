@@ -1,6 +1,8 @@
 import { expect, test } from '@playwright/test'
 
-test('um dia comum: fechar bloco, ver a meta avançar, abrir o dia, registrar e concluir tarefa', async ({ page }) => {
+test('um dia comum: fechar bloco, ver a meta avançar, abrir o dia, registrar e concluir tarefa', async ({
+  page,
+}) => {
   // Abrir Hoje
   await page.goto('/')
   const metaLer = page.locator('[data-meta="Ler"]')
@@ -63,7 +65,11 @@ test('nenhum controle nativo de data, horário, número ou lista', async ({ page
   for (const rota of ['/', '/dia', '/tarefas', '/mais']) {
     await page.goto(rota)
     await page.waitForTimeout(1200)
-    await expect(page.locator('select, input[type=date], input[type=time], input[type=number], input[type=datetime-local]')).toHaveCount(0)
+    await expect(
+      page.locator(
+        'select, input[type=date], input[type=time], input[type=number], input[type=datetime-local]',
+      ),
+    ).toHaveCount(0)
   }
 })
 

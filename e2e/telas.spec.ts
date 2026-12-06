@@ -23,7 +23,11 @@ for (const tema of ['claro', 'escuro'] as const) {
       if (info.project.name === 'computador') {
         await page.getByRole('button', { name: 'Abrir Treino' }).click()
       } else {
-        await page.getByRole('region', { name: 'Estudos' }).getByRole('button', { name: /Estudos/ }).first().click()
+        await page
+          .getByRole('region', { name: 'Estudos' })
+          .getByRole('button', { name: /Estudos/ })
+          .first()
+          .click()
       }
       await page.waitForTimeout(800)
       await page.screenshot({ path: `${DESTINO}/dia-${info.project.name}-${tema}.png` })
@@ -32,7 +36,10 @@ for (const tema of ['claro', 'escuro'] as const) {
     test('tarefas', async ({ page }, info) => {
       await page.goto('/tarefas')
       await esperarCalmo(page)
-      await page.getByRole('button', { name: /subitens/ }).first().click()
+      await page
+        .getByRole('button', { name: /subitens/ })
+        .first()
+        .click()
       await page.waitForTimeout(600)
       await page.screenshot({ path: `${DESTINO}/tarefas-${info.project.name}-${tema}.png` })
     })

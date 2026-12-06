@@ -1,8 +1,18 @@
+import { useEffect, useMemo, useState } from 'react'
 import { MotionConfig } from 'motion/react'
 import { createBrowserRouter, RouterProvider } from 'react-router'
-import { TemaProvider, Toaster, TooltipProvider, useTema } from '@/shared/design-system'
+import {
+  Ampulheta,
+  Button,
+  TemaProvider,
+  Toaster,
+  TooltipProvider,
+  useTema,
+} from '@/shared/design-system'
+import { SincronizacaoProvider } from '@/shared/infra/sincronizacao'
 import { EventosProvider, TelaAgenda } from '@/modules/agenda'
 import { TelaMais } from '@/modules/ajustes'
+import { ContaProvider, criarContaSupabase, TelaEntrar, useConta } from '@/modules/conta'
 import { TelaHoje } from '@/modules/hoje'
 import {
   FecharBlocoProvider,
@@ -11,40 +21,102 @@ import {
   TelaDia,
 } from '@/modules/planilha'
 import { TarefasProvider, TelaTarefas } from '@/modules/tarefas'
-import { repositorios } from './composicao'
+import { MODO, repositoriosDaNuvem, repositoriosDeExemplo, type Repositorios } from './composicao'
 import { Layout } from './layout'
 
-function Provedores({ children }: { children: React.ReactNode }) {
+function Aplicativo({ repositorios }: { repositorios: Repositorios }) {
+  const rotas = useMemo(
+    () =>
+      createBrowserRouter([
+        {
+          element: (
+            <SincronizacaoProvider fila={repositorios.fila}>
+              <PlanilhaProvider repositorios={repositorios.planilha}>
+                <TarefasProvider repositorio={repositorios.tarefas}>
+                  <EventosProvider repositorio={repositorios.eventos}>
+                    <FecharBlocoProvider>
+                      <RegistrarProvider>
+                        <Layout />
+                      </RegistrarProvider>
+                    </FecharBlocoProvider>
+                  </EventosProvider>
+                </TarefasProvider>
+              </PlanilhaProvider>
+            </SincronizacaoProvider>
+          ),
+          children: [
+            { path: '/', element: <TelaHoje /> },
+            { path: '/dia/:dia?', element: <TelaDia /> },
+            { path: '/agenda', element: <TelaAgenda /> },
+            { path: '/tarefas', element: <TelaTarefas /> },
+            { path: '/mais', element: <TelaMais /> },
+            { path: '*', element: <TelaHoje /> },
+          ],
+        },
+      ]),
+    [repositorios],
+  )
+  return <RouterProvider router={rotas} />
+}
+
+/** Tela de espera: a ampulheta virando enquanto abre o espaço. */
+function Abrindo({ erro, tentarDeNovo }: { erro?: boolean; tentarDeNovo?: () => void }) {
   return (
-    <PlanilhaProvider repositorios={repositorios.planilha}>
-      <TarefasProvider repositorio={repositorios.tarefas}>
-        <EventosProvider repositorio={repositorios.eventos}>
-          <FecharBlocoProvider>
-            <RegistrarProvider>{children}</RegistrarProvider>
-          </FecharBlocoProvider>
-        </EventosProvider>
-      </TarefasProvider>
-    </PlanilhaProvider>
+    <div className="grid min-h-dvh place-items-center bg-pagina px-4" aria-busy={!erro}>
+      <div className="flex flex-col items-center gap-4 text-center">
+        <Ampulheta className="size-8 text-texto-2" virando={!erro} />
+        <p className="text-sm text-texto-3">
+          {erro ? 'Não deu para abrir o seu espaço. Confira a internet.' : 'Abrindo o seu espaço…'}
+        </p>
+        {erro && tentarDeNovo && (
+          <Button variant="outline" onClick={tentarDeNovo}>
+            Tentar de novo
+          </Button>
+        )}
+      </div>
+    </div>
   )
 }
 
-const rotas = createBrowserRouter([
-  {
-    element: (
-      <Provedores>
-        <Layout />
-      </Provedores>
-    ),
-    children: [
-      { path: '/', element: <TelaHoje /> },
-      { path: '/dia/:dia?', element: <TelaDia /> },
-      { path: '/agenda', element: <TelaAgenda /> },
-      { path: '/tarefas', element: <TelaTarefas /> },
-      { path: '/mais', element: <TelaMais /> },
-      { path: '*', element: <TelaHoje /> },
-    ],
-  },
-])
+function EspacoNaNuvem({ usuarioId }: { usuarioId: string }) {
+  const [estado, setEstado] = useState<{
+    usuarioId: string
+    tentativa: number
+    repositorios?: Repositorios
+    erro?: boolean
+  }>({
+    usuarioId,
+    tentativa: 0,
+  })
+  if (estado.usuarioId !== usuarioId) setEstado({ usuarioId, tentativa: 0 })
+  useEffect(() => {
+    let vivo = true
+    repositoriosDaNuvem().then(
+      (repositorios) => vivo && setEstado((e) => ({ ...e, repositorios, erro: false })),
+      () => vivo && setEstado((e) => ({ ...e, erro: true })),
+    )
+    return () => {
+      vivo = false
+    }
+  }, [usuarioId, estado.tentativa])
+  if (estado.repositorios) return <Aplicativo repositorios={estado.repositorios} />
+  return (
+    <Abrindo
+      erro={estado.erro}
+      tentarDeNovo={() => setEstado((e) => ({ ...e, erro: false, tentativa: e.tentativa + 1 }))}
+    />
+  )
+}
+
+function Portao() {
+  const conta = useConta()
+  if (!conta || conta.sessao === undefined) return <Abrindo />
+  if (!conta.sessao) return <TelaEntrar />
+  return <EspacoNaNuvem key={conta.sessao.usuarioId} usuarioId={conta.sessao.usuarioId} />
+}
+
+const contaSupabase = MODO === 'nuvem' ? criarContaSupabase() : null
+const exemplo = MODO === 'exemplo' ? repositoriosDeExemplo() : null
 
 function Notificacoes() {
   const { efetivo } = useTema()
@@ -64,7 +136,13 @@ export function App() {
       {/* prefers-reduced-motion: sem movimento, só opacidade */}
       <MotionConfig reducedMotion="user">
         <TooltipProvider>
-          <RouterProvider router={rotas} />
+          {exemplo ? (
+            <Aplicativo repositorios={exemplo} />
+          ) : (
+            <ContaProvider repositorio={contaSupabase!}>
+              <Portao />
+            </ContaProvider>
+          )}
           <Notificacoes />
         </TooltipProvider>
       </MotionConfig>

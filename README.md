@@ -9,9 +9,9 @@ planeja quanto e quando, registra o que fez, e o que faltou volta na próxima ve
 - Capturas de tela: [docs/telas/](docs/telas/)
 - Prompts dos agentes: [docs/agentes/](docs/agentes/)
 
-Situação: fase 1, protótipo visual com dados de exemplo (leva 1: Hoje, Dia,
-fechar bloco, + Registrar, Tarefas). Sem banco nem login: os dados vivem na
-memória e são recriados, relativos a hoje, a cada carregamento.
+Situação: fase 1 (leva 1: Hoje, Dia, fechar bloco, + Registrar, Tarefas),
+já com conta e dados de verdade no Supabase do PequiDev (schema `vira_tempo`,
+decisões 0007 e 0008). Funciona sem internet: grava no aparelho e sobe depois.
 
 ## Como rodar
 
@@ -19,8 +19,14 @@ Precisa de Node 22+.
 
 ```bash
 npm install
-npm run dev          # http://localhost:5173
+npm run dev          # http://localhost:5173 — entra com e-mail e senha
+VITE_DADOS=exemplo npm run dev   # sem login, com dados de exemplo em memória
 ```
+
+O app já aponta para o Supabase do PequiDev (a chave publicável fica no
+código; quem protege os dados é o RLS). Para outro projeto, defina
+`VITE_SUPABASE_URL` e `VITE_SUPABASE_PUBLISHABLE_KEY` num `.env.local`. O banco
+está em `supabase/migrations/`.
 
 | Script | O que faz |
 |---|---|
@@ -45,8 +51,10 @@ src/modules/planilha    grupos, campos, períodos, entradas, metas, saldo; telas
 src/modules/tarefas     tarefas e subitens; tela Tarefas
 src/modules/agenda      eventos; Agenda (em breve)
 src/modules/hoje        tela Hoje (compõe planilha, tarefas e agenda)
-src/modules/ajustes     tela Mais (tema)
+src/modules/ajustes     tela Mais (tema, conta)
+src/modules/conta       entrar e criar conta com e-mail e senha
 src/shared/design-system  componentes shadcn/ui, animações e tokens
+src/shared/infra        Supabase, cópia local e fila de envio
 src/shared/lib          datas (fuso de São Paulo), durações, horários, números
 ```
 
