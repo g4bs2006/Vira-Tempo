@@ -1,5 +1,5 @@
 import { criarAvisador } from '@/shared/lib/avisador'
-import { esperarLeitura } from '@/shared/lib/atraso-simulado'
+import { esperarLeitura, marcarEscrita } from '@/shared/lib/atraso-simulado'
 import { hoje as hojeSP, somarDias, type Dia } from '@/shared/lib/datas'
 import type { RepositorioEventos } from '../application/repositorio'
 import type { Evento } from '../domain/evento'
@@ -31,11 +31,30 @@ export function criarRepositorioEventosExemplo(
     ev('ev-4', 'Aniversário da Ana', 4, 20 * 60, 23 * 60),
   ]
   const avisador = criarAvisador()
+  const excluidos = new Set<string>()
+  const mudar = async (f: () => void) => {
+    marcarEscrita()
+    f()
+    avisador.avisar()
+  }
   return {
     assinar: avisador.assinar,
+    espacoId: async () => espacoId,
     eventos: async (de, ate) => {
       await esperarLeitura()
-      return eventos.filter((e) => e.dia >= de && e.dia <= ate).sort((a, b) => a.inicio - b.inicio)
+      return structuredClone(
+        eventos
+          .filter((e) => !excluidos.has(e.id) && e.dia >= de && e.dia <= ate)
+          .sort((a, b) => a.inicio - b.inicio),
+      )
     },
+    salvar: (evento) =>
+      mudar(() => {
+        const i = eventos.findIndex((e) => e.id === evento.id)
+        if (i >= 0) eventos[i] = structuredClone(evento)
+        else eventos.push(structuredClone(evento))
+      }),
+    excluir: (id) => mudar(() => void excluidos.add(id)),
+    restaurar: (id) => mudar(() => void excluidos.delete(id)),
   }
 }

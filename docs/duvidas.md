@@ -145,3 +145,38 @@ o que foi escolhido (a opção mais simples) e por quê. O Gabriel responde depo
 
 34. **Ordem das colunas** *Escolhi:* setas subir/descer na Folha do grupo.
     Arrastar o cabeçalho na planilha fica para depois.
+
+---
+
+# Dúvidas — Fase 1, leva 2: cronômetro, virar a ampulheta, agenda
+
+35. **Cronômetro: um por vez.** *Escolhi:* começar outro para e salva o que
+    estava rodando (sem perguntar).
+
+36. **Começar no grupo** (sem bloco planejado) *Escolhi:* cria uma sessão já com
+    os valores padrão (a última matéria usada) e o horário de agora. Descartar
+    apaga essa sessão; num bloco planejado, descartar só para o relógio.
+
+37. **Parar** *Escolhi:* o tempo vai para o primeiro campo de duração do grupo e
+    o horário real (início e fim) substitui o planejado. Grupos sem duração só
+    ganham o horário.
+
+38. **Feito com o cronômetro rodando** *Escolhi:* enquanto roda, o bloco só
+    mostra **Parar** com o tempo; Feito/Ajustar/Não fiz voltam depois.
+
+39. **Virar a ampulheta: quando aparece** *Escolhi:* botão sempre no cabeçalho
+    do Hoje e, depois das 18h, um convite no topo. O lembrete de verdade é da fase 6.
+
+40. **Virar: o que passa para amanhã** *Escolhi:* mostra as metas de amanhã que
+    terão dívida (meta base + o que ficou), calculado como se hoje já tivesse
+    terminado.
+
+41. **Agenda: blocos sem horário** *Escolhi:* não aparecem na grade; a faixa de
+    dia inteiro diz "N sem horário" com link para o dia.
+
+42. **Tarefas na agenda** *Escolhi:* na faixa de dia inteiro, com caixa para
+    concluir ali mesmo. As atrasadas aparecem no dia de hoje, em vermelho.
+
+43. **Cor dos eventos** *Escolhi:* azul da paleta, com barra lateral, para
+    separar eventos (compromissos) de blocos (planejado contorno, realizado
+    preenchido, que ficam em cinza).

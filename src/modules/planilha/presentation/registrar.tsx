@@ -14,6 +14,10 @@ import { IconeGrupo } from './icones'
 interface PedidoRegistrar {
   grupoId?: Id
   dia?: Dia
+  /** Planejar (bloco com contorno) em vez de registrar o que foi feito. */
+  planejar?: boolean
+  /** Horário de início já escolhido (por exemplo, tocando na agenda). */
+  inicio?: number
 }
 
 const Contexto = createContext<((p?: PedidoRegistrar) => void) | null>(null)
@@ -86,8 +90,10 @@ function FolhaRegistrar({
                 <ChevronLeftIcon />
               </Button>
             )}
-            Registrar {grupo.nome.toLowerCase()}
+            {pedido.planejar ? 'Planejar' : 'Registrar'} {grupo.nome.toLowerCase()}
           </span>
+        ) : pedido.planejar ? (
+          'O que planejar?'
         ) : (
           'O que você fez?'
         )
@@ -111,7 +117,11 @@ function FolhaRegistrar({
               exit={{ opacity: 0, x: -24, transition: { duration: DURACAO.saida } }}
             >
               <EscolherGrupo
-                grupos={dados.grupos}
+                grupos={
+                  pedido.planejar
+                    ? dados.grupos.filter((g) => g.tipo === 'repetivel')
+                    : dados.grupos
+                }
                 aoEscolher={(id) => {
                   setDirecao(1)
                   setGrupoId(id)
@@ -129,6 +139,8 @@ function FolhaRegistrar({
                 grupo={grupo}
                 campos={dados.campos}
                 diaInicial={pedido.dia ?? hojeSP()}
+                planejar={pedido.planejar}
+                inicio={pedido.inicio}
                 aoRegistrar={() => aoMudarAberta(false)}
               />
             </motion.div>
@@ -179,11 +191,15 @@ function FormularioRegistrar({
   campos,
   diaInicial,
   aoRegistrar,
+  planejar,
+  inicio,
 }: {
   grupo: Grupo
   campos: Map<string, Campo>
   diaInicial: Dia
   aoRegistrar: () => void
+  planejar?: boolean
+  inicio?: number
 }) {
   const r = usePlanilha()
   const { dados: padrao } = useConsulta(() => lerValoresPadrao(r, grupo.id), [grupo.id, 'padrao'])
@@ -205,6 +221,8 @@ function FormularioRegistrar({
       diaInicial={diaInicial}
       padrao={padrao}
       aoRegistrar={aoRegistrar}
+      planejar={planejar}
+      inicio={inicio}
     />
   )
 }
@@ -215,18 +233,22 @@ function FormularioPreenchido({
   diaInicial,
   padrao,
   aoRegistrar,
+  planejar = false,
+  inicio,
 }: {
   grupo: Grupo
   campos: Map<string, Campo>
   diaInicial: Dia
   padrao: Valores
   aoRegistrar: () => void
+  planejar?: boolean
+  inicio?: number
 }) {
   const r = usePlanilha()
   const [valores, setValores] = useState<Valores>(padrao)
   const [dia, setDia] = useState<Dia>(diaInicial)
   // Horário é opcional: sem ele, a entrada não vira bloco na agenda.
-  const [horario, setHorario] = useState<Horario>({ inicio: null, fim: null })
+  const [horario, setHorario] = useState<Horario>({ inicio: inicio ?? null, fim: null })
   const faltando = useMemo(
     () =>
       grupo.campoIds
@@ -237,9 +259,16 @@ function FormularioPreenchido({
 
   async function salvar() {
     const fim = fimPelaDuracao(grupo, campos, valores, horario.inicio)
-    const e = await registrar(r, { grupoId: grupo.id, dia, valores, inicio: horario.inicio, fim })
+    const e = await registrar(r, {
+      grupoId: grupo.id,
+      dia,
+      valores,
+      inicio: horario.inicio,
+      fim,
+      planejar,
+    })
     aoRegistrar()
-    toast(`${grupo.nome} registrado`, {
+    toast(`${grupo.nome} ${planejar ? 'planejado' : 'registrado'}`, {
       action: { label: 'Desfazer', onClick: () => void excluirEntrada(r, e.id) },
     })
   }
@@ -263,7 +292,7 @@ function FormularioPreenchido({
         aoMudarHorario={setHorario}
       />
       <Button type="submit" size="lg" disabled={faltando.length > 0} className="w-full">
-        Registrar
+        {planejar ? 'Planejar' : 'Registrar'}
       </Button>
     </form>
   )

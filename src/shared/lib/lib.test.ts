@@ -73,3 +73,13 @@ describe('número', () => {
     expect(lerNumero('x')).toBeNull()
   })
 })
+
+describe('meses', async () => {
+  const { inicioDoMes, somarMeses } = await import('./datas')
+  it('início do mês e somar meses (com fim de mês)', () => {
+    expect(inicioDoMes('2026-12-06')).toBe('2026-12-01')
+    expect(somarMeses('2026-12-06', 1)).toBe('2027-01-06')
+    expect(somarMeses('2027-01-31', 1)).toBe('2027-02-28')
+    expect(somarMeses('2027-01-15', -2)).toBe('2026-11-15')
+  })
+})

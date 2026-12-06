@@ -93,3 +93,18 @@ export function primeiraMaiuscula(texto: string): string {
 }
 
 export const NOMES_DIAS_CURTOS = ['dom', 'seg', 'ter', 'qua', 'qui', 'sex', 'sáb'] as const
+
+/** Primeiro dia do mês do dia. */
+export function inicioDoMes(dia: Dia): Dia {
+  return `${dia.slice(0, 8)}01`
+}
+
+/** Mesmo dia (ou o último possível) n meses depois. */
+export function somarMeses(dia: Dia, n: number): Dia {
+  const [a, m, d] = partes(dia)
+  const total = a * 12 + (m - 1) + n
+  const ano = Math.floor(total / 12)
+  const mes = total % 12
+  const ultimo = new Date(Date.UTC(ano, mes + 1, 0)).getUTCDate()
+  return deUTC(Date.UTC(ano, mes, Math.min(d, ultimo)))
+}

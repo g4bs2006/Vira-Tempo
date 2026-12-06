@@ -53,6 +53,33 @@ export async function lerDia(r: RepositoriosPlanilha, dia: Dia): Promise<DadosDo
   }
 }
 
+export interface DadosDoIntervalo {
+  grupos: Grupo[]
+  campos: Map<Id, Campo>
+  entradas: Entrada[]
+  folgas: Folga[]
+}
+
+/** Entradas de vários dias, para a agenda. */
+export async function lerIntervalo(
+  r: RepositoriosPlanilha,
+  de: Dia,
+  ate: Dia,
+): Promise<DadosDoIntervalo> {
+  const [grupos, campos, entradas, folgas] = await Promise.all([
+    r.biblioteca.grupos(),
+    r.biblioteca.campos(),
+    r.entradas.entradas(de, ate),
+    r.periodos.folgas(),
+  ])
+  return {
+    grupos,
+    campos: new Map(campos.map((c) => [c.id, c])),
+    entradas,
+    folgas: folgas.filter((f) => f.dia >= de && f.dia <= ate),
+  }
+}
+
 export interface MetaDoDia extends ProgressoDaMeta {
   grupo: Grupo
   campo: Campo

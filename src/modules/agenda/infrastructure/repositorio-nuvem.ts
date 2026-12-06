@@ -37,8 +37,16 @@ export async function criarRepositorioEventosNuvem(
 ): Promise<RepositorioEventos> {
   const t = criarTabelaSincronizada({ tabela: 'eventos', espacoId, cliente, fila, ...linhas })
   await t.carregar()
+  const marcar = (id: string, excluida: boolean) => {
+    const x = t.obter(id)
+    if (x) t.salvar({ ...x, excluida })
+  }
   return {
     assinar: t.assinar,
+    espacoId: async () => espacoId,
+    salvar: async (e) => t.salvar({ ...e, espacoId, excluida: t.obter(e.id)?.excluida ?? false }),
+    excluir: async (id) => marcar(id, true),
+    restaurar: async (id) => marcar(id, false),
     eventos: async (de, ate) =>
       t
         .todos()
