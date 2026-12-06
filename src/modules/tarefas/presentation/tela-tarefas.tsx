@@ -30,6 +30,7 @@ import { useEhCelular } from '@/shared/lib/use-eh-celular'
 import { alternarFeita, alternarSubitem, criarTarefa } from '../application/casos'
 import { agruparTarefas, type Tarefa } from '../domain/tarefa'
 import { useRepositorioTarefas } from './contexto'
+import { useCronometro } from '@/modules/planilha'
 
 function textoPrazo(prazo: Dia, hoje: Dia): string {
   const dif = diferencaEmDias(hoje, prazo)
@@ -44,6 +45,7 @@ export function TelaTarefas() {
   const hoje = hojeSP()
   const celular = useEhCelular()
   const [criando, setCriando] = useState(false)
+  const cronometroRodando = !!useCronometro().rodando
   const [chaveFolha, setChaveFolha] = useState(0)
   const { dados, carregando } = useConsulta(() => r.listar(), ['tarefas'], r.assinar)
   const g = dados ? agruparTarefas(dados, hoje) : null
@@ -111,7 +113,12 @@ export function TelaTarefas() {
             opacity: 1,
             transition: { type: 'spring', stiffness: 400, damping: 26, delay: 0.1 },
           }}
-          className="fixed right-4 bottom-[calc(76px+env(safe-area-inset-bottom))] z-30"
+          className={cn(
+            'fixed right-4 z-30 transition-[bottom] duration-300',
+            cronometroRodando
+              ? 'bottom-[calc(144px+env(safe-area-inset-bottom))]'
+              : 'bottom-[calc(76px+env(safe-area-inset-bottom))]',
+          )}
         >
           <Button
             size="lg"

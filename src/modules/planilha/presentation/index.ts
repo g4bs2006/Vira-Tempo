@@ -2,6 +2,7 @@ export { PlanilhaProvider, usePlanilha, useAssinaturasPlanilha } from './context
 export { FecharBlocoProvider, useFecharBloco } from './fechar-bloco'
 export { RegistrarProvider, useRegistrar } from './registrar'
 export { EdicaoProvider, useEdicao } from './edicao'
+export { CronometroProvider, useCronometro, BarraDoCronometro, BotaoComecar } from './cronometro'
 export { TelaDia } from './tela-dia'
 export { IconeGrupo, IconeTipoCampo } from './icones'
 export { MarcadorEstado, BotoesFecharBloco } from './estado-entrada'

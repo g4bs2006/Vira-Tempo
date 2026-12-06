@@ -143,6 +143,7 @@ export const entradas = {
     excluida: Boolean(l.excluida),
     criadaEm:
       typeof l.criado_em === 'number' ? l.criado_em : Date.parse(String(l.criado_em ?? '')) || 0,
+    cronometroDesde: l.cronometro_inicio ? Date.parse(String(l.cronometro_inicio)) || null : null,
   }),
   paraLinha: (e: Entrada): Linha => ({
     id: e.id,
@@ -156,5 +157,6 @@ export const entradas = {
     fim: e.fim,
     excluida: e.excluida,
     criado_em: new Date(e.criadaEm || Date.now()).toISOString(),
+    cronometro_inicio: e.cronometroDesde ? new Date(e.cronometroDesde).toISOString() : null,
   }),
 }

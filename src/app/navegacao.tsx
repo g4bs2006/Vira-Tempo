@@ -10,7 +10,7 @@ import {
 import { NavLink, useLocation } from 'react-router'
 import { Ampulheta, Button, MOLA } from '@/shared/design-system'
 import { cn } from '@/shared/lib/cn'
-import { useRegistrar } from '@/modules/planilha'
+import { useCronometro, useRegistrar } from '@/modules/planilha'
 
 interface Item {
   para: string
@@ -123,6 +123,8 @@ export function BarraInferior() {
 export function BotaoFlutuanteRegistrar() {
   const registrar = useRegistrar()
   const { pathname } = useLocation()
+  // com o cronômetro rodando, o botão sobe para não cobrir a barra dele
+  const rodando = !!useCronometro().rodando
   const dia = pathname.startsWith('/dia/') ? pathname.slice(5) : undefined
   return (
     <motion.div
@@ -133,7 +135,12 @@ export function BotaoFlutuanteRegistrar() {
         transition: { type: 'spring', stiffness: 400, damping: 26, delay: 0.1 },
       }}
       exit={{ scale: 0.6, opacity: 0, transition: { duration: 0.15 } }}
-      className="fixed right-4 bottom-[calc(76px+env(safe-area-inset-bottom))] z-30 md:hidden"
+      className={cn(
+        'fixed right-4 z-30 transition-[bottom] duration-300 md:hidden',
+        rodando
+          ? 'bottom-[calc(144px+env(safe-area-inset-bottom))]'
+          : 'bottom-[calc(76px+env(safe-area-inset-bottom))]',
+      )}
     >
       <Button
         size="lg"

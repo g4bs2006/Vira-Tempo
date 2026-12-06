@@ -19,6 +19,7 @@ import {
   IconeGrupo,
   textoHorario,
   useFecharBloco,
+  useCronometro,
   type Campo,
   type Entrada,
   type Grupo,
@@ -203,6 +204,7 @@ function LinhaTarefa({ tarefa, hoje }: { tarefa: Tarefa; hoje: Dia }) {
 
 function LinhaBloco({ item }: { item: Extract<ItemChecklist, { tipo: 'bloco' }> }) {
   const { feito, ajustar, naoFiz } = useFecharBloco()
+  const { comecar } = useCronometro()
   const [local, setLocal] = useState<boolean | null>(null)
   const e = item.entrada
   const marcado = local ?? e.estado !== 'planejada'
@@ -240,6 +242,13 @@ function LinhaBloco({ item }: { item: Extract<ItemChecklist, { tipo: 'bloco' }> 
               </Button>
             </PopoverTrigger>
             <PopoverContent align="end" className="flex w-44 flex-col gap-0.5 p-1">
+              <Button
+                variant="ghost"
+                className="justify-start"
+                onClick={() => comecar({ entrada: e })}
+              >
+                Começar
+              </Button>
               <Button variant="ghost" className="justify-start" onClick={() => ajustar(e)}>
                 Ajustar
               </Button>

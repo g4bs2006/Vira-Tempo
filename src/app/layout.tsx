@@ -2,6 +2,7 @@ import { AnimatePresence, motion } from 'motion/react'
 import { useLocation, useOutlet } from 'react-router'
 import { useState } from 'react'
 import { DURACAO, SUAVE } from '@/shared/design-system'
+import { BarraDoCronometro } from '@/modules/planilha'
 import { BarraInferior, BarraLateral, BotaoFlutuanteRegistrar } from './navegacao'
 
 /** Congela a rota que está saindo durante a animação de saída. */
@@ -38,6 +39,7 @@ export function Layout() {
         </div>
       </main>
       <AnimatePresence>{comRegistrar && <BotaoFlutuanteRegistrar key="fab" />}</AnimatePresence>
+      <BarraDoCronometro />
       <BarraInferior />
     </div>
   )

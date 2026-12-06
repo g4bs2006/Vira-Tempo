@@ -14,6 +14,7 @@ import { useFecharBloco } from './fechar-bloco'
 import { IconeGrupo, IconeTipoCampo } from './icones'
 import { useRegistrar } from './registrar'
 import { useEdicao } from './edicao'
+import { BotaoComecar } from './cronometro'
 
 function camposDoGrupo(grupo: Grupo, campos: Map<string, Campo>): Campo[] {
   return grupo.campoIds.map((id) => campos.get(id)).filter((c): c is Campo => !!c)
@@ -194,7 +195,12 @@ function CartaoGrupo({
               {entradas.length === 0 && (
                 <li className="px-2 py-3 text-sm text-texto-3">Nada por aqui ainda.</li>
               )}
-              <li>
+              <li className="flex flex-wrap items-center gap-1 pt-1">
+                <BotaoComecar
+                  rotulo={`Começar ${grupo.nome}`}
+                  alvo={{ grupoId: grupo.id }}
+                  className="h-10"
+                />
                 <EditarGrupoNoCartao grupo={grupo} dia={dia} />
               </li>
             </ul>

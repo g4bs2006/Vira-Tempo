@@ -94,6 +94,12 @@ export interface Entrada {
   /** Lápide: excluída, mas guardada por causa da sincronização. */
   excluida: boolean
   criadaEm: number
+  /**
+   * Cronômetro rodando nesta entrada: o instante (ms) em que começou. Guarda a
+   * hora de início, não um contador (decisão 0001), então sobrevive a fechar o
+   * app e aparece nos outros aparelhos.
+   */
+  cronometroDesde?: number | null
 }
 
 export type PoliticaSaldo =

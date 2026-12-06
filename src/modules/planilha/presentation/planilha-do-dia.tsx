@@ -24,6 +24,7 @@ import { useFecharBloco } from './fechar-bloco'
 import { IconeGrupo, IconeTipoCampo } from './icones'
 import { useRegistrar } from './registrar'
 import { useEdicao } from './edicao'
+import { BotaoComecar } from './cronometro'
 
 const LARGURA: Record<TipoCampo, number> = {
   simnao: 84,
@@ -37,7 +38,7 @@ const LARGURA: Record<TipoCampo, number> = {
 }
 const L_ESTADO = 40
 const L_HORARIO = 116
-const L_ACOES = 128
+const L_ACOES = 160
 const L_FECHADO = 240
 
 function camposDoGrupo(grupo: Grupo, campos: Map<string, Campo>): Campo[] {
@@ -252,6 +253,12 @@ function GrupoColapsavel({
           <span className="truncate font-medium">{grupo.nome}</span>
           <span className="ml-1 numeros text-xs text-texto-4">{entradas.length}</span>
         </button>
+        <BotaoComecar
+          rotulo={`Começar ${grupo.nome}`}
+          alvo={{ grupoId: grupo.id }}
+          variante="icone"
+          className="size-8"
+        />
         <Tooltip>
           <TooltipTrigger asChild>
             <Button

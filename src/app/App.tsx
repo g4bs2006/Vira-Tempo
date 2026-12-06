@@ -15,6 +15,7 @@ import { TelaMais } from '@/modules/ajustes'
 import { ContaProvider, criarContaSupabase, TelaEntrar, useConta } from '@/modules/conta'
 import { TelaHoje } from '@/modules/hoje'
 import {
+  CronometroProvider,
   EdicaoProvider,
   FecharBlocoProvider,
   PlanilhaProvider,
@@ -39,7 +40,9 @@ function Aplicativo({ repositorios }: { repositorios: Repositorios }) {
                     <FecharBlocoProvider>
                       <RegistrarProvider>
                         <EdicaoProvider>
-                          <Layout />
+                          <CronometroProvider>
+                            <Layout />
+                          </CronometroProvider>
                         </EdicaoProvider>
                       </RegistrarProvider>
                     </FecharBlocoProvider>

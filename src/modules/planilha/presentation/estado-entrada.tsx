@@ -4,6 +4,7 @@ import { Button, Tooltip, TooltipContent, TooltipTrigger, RAPIDO } from '@/share
 import { cn } from '@/shared/lib/cn'
 import type { Entrada, EstadoEntrada } from '../domain/tipos'
 import { useFecharBloco } from './fechar-bloco'
+import { BotaoComecar } from './cronometro'
 
 /** Planejada: contorno. Realizada: preenchida. Não feita: riscada. */
 export function MarcadorEstado({
@@ -84,16 +85,26 @@ export function BotoesFecharBloco({
         <TooltipContent>{rotulo}</TooltipContent>
       </Tooltip>
     )
+    if (entrada.cronometroDesde)
+      return (
+        <div className={cn('flex items-center', className)}>
+          <BotaoComecar alvo={{ entrada }} variante="icone" />
+        </div>
+      )
     return (
       <div className={cn('flex items-center gap-0.5', className)}>
+        <BotaoComecar alvo={{ entrada }} variante="icone" />
         {botao('Feito', <CheckIcon />, () => feito(entrada), true)}
         {botao('Ajustar', <PencilIcon />, () => ajustar(entrada))}
         {botao('Não fiz', <XIcon />, () => naoFiz(entrada))}
       </div>
     )
   }
+  // Rodando: o que importa é parar (o tempo vira o realizado).
+  if (entrada.cronometroDesde) return <BotaoComecar alvo={{ entrada }} className={className} />
   return (
-    <div className={cn('flex items-center gap-1.5', className)}>
+    <div className={cn('flex flex-wrap items-center gap-1.5', className)}>
+      <BotaoComecar alvo={{ entrada }} />
       <Button size="sm" onClick={() => feito(entrada)} className="h-9 gap-1.5 px-3.5 md:h-8">
         <CheckIcon />
         Feito
