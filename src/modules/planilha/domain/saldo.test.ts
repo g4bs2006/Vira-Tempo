@@ -189,7 +189,12 @@ describe('calcularSaldo', () => {
 
   it('metas semanais contam a semana inteira', () => {
     const r = calcularSaldo({
-      meta: meta({ politica: { tipo: 'sem' }, frequencia: 'semana', agregacao: 'contagem', alvos: [{ aPartirDe: '2026-01-01', valor: 3 }] }),
+      meta: meta({
+        politica: { tipo: 'sem' },
+        frequencia: 'semana',
+        agregacao: 'contagem',
+        alvos: [{ aPartirDe: '2026-01-01', valor: 3 }],
+      }),
       desde: '2026-12-06',
       ate: SAB,
       hoje: QUA,
@@ -197,6 +202,12 @@ describe('calcularSaldo', () => {
       folgas: new Set(),
     })
     expect(r).toHaveLength(1)
-    expect(r[0]!).toMatchObject({ inicio: '2026-12-06', fim: SAB, feito: 2, metaDoDia: 3, terminada: false })
+    expect(r[0]!).toMatchObject({
+      inicio: '2026-12-06',
+      fim: SAB,
+      feito: 2,
+      metaDoDia: 3,
+      terminada: false,
+    })
   })
 })

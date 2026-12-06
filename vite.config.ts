@@ -15,7 +15,8 @@ export default defineConfig({
       manifest: {
         name: 'Vira-Tempo',
         short_name: 'Vira-Tempo',
-        description: 'Agenda em que cada dia é uma planilha: planejado × realizado e saldo de metas.',
+        description:
+          'Agenda em que cada dia é uma planilha: planejado × realizado e saldo de metas.',
         lang: 'pt-BR',
         start_url: '/',
         display: 'standalone',
@@ -24,7 +25,12 @@ export default defineConfig({
         icons: [
           { src: 'icone-192.png', sizes: '192x192', type: 'image/png' },
           { src: 'icone-512.png', sizes: '512x512', type: 'image/png' },
-          { src: 'icone-maskable-512.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' },
+          {
+            src: 'icone-maskable-512.png',
+            sizes: '512x512',
+            type: 'image/png',
+            purpose: 'maskable',
+          },
           { src: 'icone.svg', sizes: 'any', type: 'image/svg+xml' },
         ],
       },

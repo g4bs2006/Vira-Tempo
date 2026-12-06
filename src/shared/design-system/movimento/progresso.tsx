@@ -29,9 +29,19 @@ export function AnelProgresso({
   const r = (tamanho - espessura) / 2
   const v = Math.max(0, Math.min(1, valor))
   return (
-    <div className={cn('relative grid shrink-0 place-items-center', className)} style={{ width: tamanho, height: tamanho }}>
+    <div
+      className={cn('relative grid shrink-0 place-items-center', className)}
+      style={{ width: tamanho, height: tamanho }}
+    >
       <svg width={tamanho} height={tamanho} className="-rotate-90" aria-hidden>
-        <circle cx={tamanho / 2} cy={tamanho / 2} r={r} fill="none" strokeWidth={espessura} className="stroke-linha-2" />
+        <circle
+          cx={tamanho / 2}
+          cy={tamanho / 2}
+          r={r}
+          fill="none"
+          strokeWidth={espessura}
+          className="stroke-linha-2"
+        />
         <motion.circle
           cx={tamanho / 2}
           cy={tamanho / 2}

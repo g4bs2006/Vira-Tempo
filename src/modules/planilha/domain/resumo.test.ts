@@ -52,7 +52,12 @@ describe('resumirCampo', () => {
   it('multisseleção: conta cada opção marcada', () => {
     const c = campo({ ...MATERIA.config, tipo: 'multiselecao' } as ConfigCampo)
     const r = resumirCampo(c, [['calc', 'ing'], ['ing'], []])
-    expect(r).toMatchObject({ contagens: [{ opcaoId: 'ing', n: 2 }, { opcaoId: 'calc', n: 1 }] })
+    expect(r).toMatchObject({
+      contagens: [
+        { opcaoId: 'ing', n: 2 },
+        { opcaoId: 'calc', n: 1 },
+      ],
+    })
   })
 
   it('texto: quantos preenchidos', () => {

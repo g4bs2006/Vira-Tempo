@@ -3,7 +3,14 @@ import { CheckIcon, ChevronDownIcon } from 'lucide-react'
 import { AnimatePresence, motion } from 'motion/react'
 import type { CorOpcao } from '@/shared/lib/cores'
 import { cn } from '@/shared/lib/cn'
-import { Command, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList } from '../ui/command'
+import {
+  Command,
+  CommandEmpty,
+  CommandGroup,
+  CommandInput,
+  CommandItem,
+  CommandList,
+} from '../ui/command'
 import { Popover, PopoverContent, PopoverTrigger } from '../ui/popover'
 import { Chip, PontoDeCor } from './chip'
 import { RAPIDO } from '../movimento/transicoes'
@@ -43,7 +50,9 @@ export function SeletorOpcoes({
       setAberto(false)
       return
     }
-    aoMudar(selecionadas.includes(id) ? selecionadas.filter((s) => s !== id) : [...selecionadas, id])
+    aoMudar(
+      selecionadas.includes(id) ? selecionadas.filter((s) => s !== id) : [...selecionadas, id],
+    )
   }
 
   return (
@@ -91,7 +100,12 @@ export function SeletorOpcoes({
                   <CommandItem key={o.id} value={o.nome} onSelect={() => alternar(o.id)}>
                     <PontoDeCor cor={o.cor} />
                     <span className="flex-1 truncate">{o.nome}</span>
-                    <CheckIcon className={cn('size-4 transition-opacity', marcada ? 'opacity-100' : 'opacity-0')} />
+                    <CheckIcon
+                      className={cn(
+                        'size-4 transition-opacity',
+                        marcada ? 'opacity-100' : 'opacity-0',
+                      )}
+                    />
                   </CommandItem>
                 )
               })}

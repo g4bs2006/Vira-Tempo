@@ -29,7 +29,10 @@ export function SeletorData({
     <Popover open={aberto} onOpenChange={setAberto}>
       <PopoverTrigger asChild>
         {children ?? (
-          <Button variant="outline" className={cn('justify-start gap-2 text-left', !valor && 'text-texto-4', className)}>
+          <Button
+            variant="outline"
+            className={cn('justify-start gap-2 text-left', !valor && 'text-texto-4', className)}
+          >
             <CalendarIcon className="text-texto-3" />
             {valor ? formatarDia(valor, "EEE, d 'de' MMM") : placeholder}
           </Button>

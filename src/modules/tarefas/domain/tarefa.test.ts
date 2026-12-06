@@ -2,7 +2,17 @@ import { describe, expect, it } from 'vitest'
 import { agruparTarefas, tarefasDoDia, type Tarefa } from './tarefa'
 
 function t(p: Partial<Tarefa>): Tarefa {
-  return { id: Math.random().toString(), espacoId: 'e', titulo: 't', prazo: null, feitaEm: null, subitens: [], excluida: false, criadaEm: 0, ...p }
+  return {
+    id: Math.random().toString(),
+    espacoId: 'e',
+    titulo: 't',
+    prazo: null,
+    feitaEm: null,
+    subitens: [],
+    excluida: false,
+    criadaEm: 0,
+    ...p,
+  }
 }
 
 const HOJE = '2026-12-06'

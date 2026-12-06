@@ -1,0 +1,109 @@
+import { AnimatePresence, motion } from 'motion/react'
+import { CheckIcon, PencilIcon, XIcon } from 'lucide-react'
+import { Button, Tooltip, TooltipContent, TooltipTrigger, RAPIDO } from '@/shared/design-system'
+import { cn } from '@/shared/lib/cn'
+import type { Entrada, EstadoEntrada } from '../domain/tipos'
+import { useFecharBloco } from './fechar-bloco'
+
+/** Planejada: contorno. Realizada: preenchida. Não feita: riscada. */
+export function MarcadorEstado({
+  estado,
+  className,
+}: {
+  estado: EstadoEntrada
+  className?: string
+}) {
+  return (
+    <span
+      className={cn(
+        'relative grid size-[18px] shrink-0 place-items-center rounded-full transition-colors duration-200',
+        estado === 'planejada' && 'border-[1.5px] border-dashed border-texto-4',
+        estado === 'realizada' && 'bg-acao text-acao-texto',
+        estado === 'naofeita' && 'border-[1.5px] border-linha-2 text-texto-4',
+        className,
+      )}
+      aria-label={
+        estado === 'planejada' ? 'Planejada' : estado === 'realizada' ? 'Feita' : 'Não feita'
+      }
+      role="img"
+    >
+      <AnimatePresence initial={false}>
+        {estado === 'realizada' && (
+          <motion.span
+            key="ok"
+            initial={{ scale: 0.4, opacity: 0 }}
+            animate={{ scale: 1, opacity: 1 }}
+            exit={{ scale: 0.4, opacity: 0 }}
+            transition={{ type: 'spring', stiffness: 600, damping: 26 }}
+          >
+            <CheckIcon className="size-3" strokeWidth={3} />
+          </motion.span>
+        )}
+        {estado === 'naofeita' && (
+          <motion.span
+            key="x"
+            initial={{ scale: 0.4, opacity: 0 }}
+            animate={{ scale: 1, opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={RAPIDO}
+          >
+            <XIcon className="size-3" strokeWidth={2.5} />
+          </motion.span>
+        )}
+      </AnimatePresence>
+    </span>
+  )
+}
+
+/** Feito, Ajustar e Não fiz de uma entrada planejada. */
+export function BotoesFecharBloco({
+  entrada,
+  variante = 'texto',
+  className,
+}: {
+  entrada: Entrada
+  variante?: 'texto' | 'icone'
+  className?: string
+}) {
+  const { feito, ajustar, naoFiz } = useFecharBloco()
+  if (entrada.estado !== 'planejada') return null
+  if (variante === 'icone') {
+    const botao = (rotulo: string, icone: React.ReactNode, f: () => void, destaque?: boolean) => (
+      <Tooltip>
+        <TooltipTrigger asChild>
+          <Button
+            variant="ghost"
+            size="icon-sm"
+            aria-label={rotulo}
+            onClick={f}
+            className={cn('size-7', destaque && 'text-texto hover:bg-acao hover:text-acao-texto')}
+          >
+            {icone}
+          </Button>
+        </TooltipTrigger>
+        <TooltipContent>{rotulo}</TooltipContent>
+      </Tooltip>
+    )
+    return (
+      <div className={cn('flex items-center gap-0.5', className)}>
+        {botao('Feito', <CheckIcon />, () => feito(entrada), true)}
+        {botao('Ajustar', <PencilIcon />, () => ajustar(entrada))}
+        {botao('Não fiz', <XIcon />, () => naoFiz(entrada))}
+      </div>
+    )
+  }
+  return (
+    <div className={cn('flex items-center gap-1.5', className)}>
+      <Button size="sm" onClick={() => feito(entrada)} className="h-9 gap-1.5 px-3.5 md:h-8">
+        <CheckIcon />
+        Feito
+      </Button>
+      <Button size="sm" variant="outline" onClick={() => ajustar(entrada)} className="h-9 md:h-8">
+        Ajustar
+      </Button>
+      <Button size="sm" variant="ghost" onClick={() => naoFiz(entrada)} className="h-9 md:h-8">
+        Não fiz
+      </Button>
+    </div>
+  )
+}

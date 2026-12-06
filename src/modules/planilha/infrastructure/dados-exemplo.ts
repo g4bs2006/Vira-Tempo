@@ -30,7 +30,13 @@ function sorteador(semente: number) {
   }
 }
 
-function campo(grupoId: string, id: string, nome: string, config: Campo['config'], extra: Partial<Campo> = {}): Campo {
+function campo(
+  grupoId: string,
+  id: string,
+  nome: string,
+  config: Campo['config'],
+  extra: Partial<Campo> = {},
+): Campo {
   return { id, espacoId: E, grupoId, nome, config, obrigatorio: false, ...extra }
 }
 
@@ -47,7 +53,13 @@ export const IDS = {
 export function criarDadosExemplo(hoje: Dia): DadosExemplo {
   const campos: Campo[] = [
     // Estudos
-    campo(IDS.estudos, 'c-estudos-tempo', 'Tempo', { tipo: 'duracao' }, { obrigatorio: true, padrao: { tipo: 'fixo', valor: 60 } }),
+    campo(
+      IDS.estudos,
+      'c-estudos-tempo',
+      'Tempo',
+      { tipo: 'duracao' },
+      { obrigatorio: true, padrao: { tipo: 'fixo', valor: 60 } },
+    ),
     campo(
       IDS.estudos,
       'c-estudos-materia',
@@ -65,7 +77,13 @@ export function criarDadosExemplo(hoje: Dia): DadosExemplo {
     ),
     campo(IDS.estudos, 'c-estudos-conteudo', 'Conteúdo', { tipo: 'texto' }),
     // Treino
-    campo(IDS.treino, 'c-treino-tempo', 'Tempo', { tipo: 'duracao' }, { obrigatorio: true, padrao: { tipo: 'ultimo' } }),
+    campo(
+      IDS.treino,
+      'c-treino-tempo',
+      'Tempo',
+      { tipo: 'duracao' },
+      { obrigatorio: true, padrao: { tipo: 'ultimo' } },
+    ),
     campo(
       IDS.treino,
       'c-treino-tipo',
@@ -83,7 +101,13 @@ export function criarDadosExemplo(hoje: Dia): DadosExemplo {
     ),
     campo(IDS.treino, 'c-treino-intensidade', 'Intensidade', { tipo: 'avaliacao', escala: 5 }),
     // Leitura
-    campo(IDS.leitura, 'c-leitura-paginas', 'Páginas', { tipo: 'numero', minimo: 0, unidade: 'pág.' }, { obrigatorio: true, padrao: { tipo: 'fixo', valor: 20 } }),
+    campo(
+      IDS.leitura,
+      'c-leitura-paginas',
+      'Páginas',
+      { tipo: 'numero', minimo: 0, unidade: 'pág.' },
+      { obrigatorio: true, padrao: { tipo: 'fixo', valor: 20 } },
+    ),
     campo(
       IDS.leitura,
       'c-leitura-livro',
@@ -130,8 +154,24 @@ export function criarDadosExemplo(hoje: Dia): DadosExemplo {
 
   const inicioFerias = somarDias(hoje, -14)
   const periodos: Periodo[] = [
-    { id: 'p-padrao', espacoId: E, nome: 'Padrão', padrao: true, inicio: null, fim: null, grupoIds: todos },
-    { id: 'p-ferias', espacoId: E, nome: 'Férias', padrao: false, inicio: inicioFerias, fim: somarDias(hoje, 60), grupoIds: todos },
+    {
+      id: 'p-padrao',
+      espacoId: E,
+      nome: 'Padrão',
+      padrao: true,
+      inicio: null,
+      fim: null,
+      grupoIds: todos,
+    },
+    {
+      id: 'p-ferias',
+      espacoId: E,
+      nome: 'Férias',
+      padrao: false,
+      inicio: inicioFerias,
+      fim: somarDias(hoje, 60),
+      grupoIds: todos,
+    },
   ]
 
   const desde = '2000-01-01'
@@ -226,7 +266,15 @@ export function criarDadosExemplo(hoje: Dia): DadosExemplo {
 
   const entradas: Entrada[] = []
   let seq = 0
-  const nova = (dia: Dia, grupoId: string, estado: Entrada['estado'], valores: Valores, inicio: number | null = null, duracao = 0, planejado?: Valores): Entrada => {
+  const nova = (
+    dia: Dia,
+    grupoId: string,
+    estado: Entrada['estado'],
+    valores: Valores,
+    inicio: number | null = null,
+    duracao = 0,
+    planejado?: Valores,
+  ): Entrada => {
     const e: Entrada = {
       id: `ex-${++seq}`,
       espacoId: E,
@@ -268,15 +316,29 @@ export function criarDadosExemplo(hoje: Dia): DadosExemplo {
         const materia = MATERIAS[(i + s) % MATERIAS.length]!
         const tempo = fraco ? 60 + Math.round(sorte() * 2) * 15 : 90 + Math.round(sorte() * 2) * 15
         const conteudos = CONTEUDOS[materia]!
-        nova(dia, IDS.estudos, 'realizada', {
-          'c-estudos-tempo': tempo,
-          'c-estudos-materia': materia,
-          'c-estudos-conteudo': conteudos[Math.floor(sorte() * conteudos.length)]!,
-        }, HORARIOS_ESTUDO[s]!, tempo)
+        nova(
+          dia,
+          IDS.estudos,
+          'realizada',
+          {
+            'c-estudos-tempo': tempo,
+            'c-estudos-materia': materia,
+            'c-estudos-conteudo': conteudos[Math.floor(sorte() * conteudos.length)]!,
+          },
+          HORARIOS_ESTUDO[s]!,
+          tempo,
+        )
       }
       if (fraco && util) {
         const materia = MATERIAS[(i + 3) % MATERIAS.length]!
-        nova(dia, IDS.estudos, 'naofeita', { 'c-estudos-tempo': 90, 'c-estudos-materia': materia }, 16 * 60 + 30, 90)
+        nova(
+          dia,
+          IDS.estudos,
+          'naofeita',
+          { 'c-estudos-tempo': 90, 'c-estudos-materia': materia },
+          16 * 60 + 30,
+          90,
+        )
       }
     }
 
@@ -286,17 +348,32 @@ export function criarDadosExemplo(hoje: Dia): DadosExemplo {
       const pulou = fraco && sorte() < 0.6
       const tipo = dds === 6 ? 'corrida' : sorte() < 0.75 ? 'musculacao' : 'natacao'
       const tempo = 45 + Math.round(sorte() * 2) * 10
-      nova(dia, IDS.treino, pulou ? 'naofeita' : 'realizada', {
-        'c-treino-tempo': tempo,
-        'c-treino-tipo': tipo,
-        'c-treino-intensidade': 3 + Math.floor(sorte() * 3),
-      }, 18 * 60, tempo)
+      nova(
+        dia,
+        IDS.treino,
+        pulou ? 'naofeita' : 'realizada',
+        {
+          'c-treino-tempo': tempo,
+          'c-treino-tipo': tipo,
+          'c-treino-intensidade': 3 + Math.floor(sorte() * 3),
+        },
+        18 * 60,
+        tempo,
+      )
     }
 
     // Leitura
     if (!folga) {
-      const paginas = i === 1 ? 18 : fraco ? 10 + Math.round(sorte() * 8) : 28 + Math.round(sorte() * 14)
-      nova(dia, IDS.leitura, 'realizada', { 'c-leitura-paginas': paginas, 'c-leitura-livro': i > 9 ? 'hobbit' : 'sapiens' }, 21 * 60 + 30, 30)
+      const paginas =
+        i === 1 ? 18 : fraco ? 10 + Math.round(sorte() * 8) : 28 + Math.round(sorte() * 14)
+      nova(
+        dia,
+        IDS.leitura,
+        'realizada',
+        { 'c-leitura-paginas': paginas, 'c-leitura-livro': i > 9 ? 'hobbit' : 'sapiens' },
+        21 * 60 + 30,
+        30,
+      )
     }
 
     // Fichas
@@ -306,22 +383,88 @@ export function criarDadosExemplo(hoje: Dia): DadosExemplo {
       'c-sono-acordei': 7 * 60 + Math.round((sorte() - 0.3) * 60),
       'c-sono-qualidade': fraco ? 2 + Math.floor(sorte() * 2) : 3 + Math.floor(sorte() * 3),
     })
-    nova(dia, IDS.agua, 'realizada', { 'c-agua-copos': fraco ? 4 + Math.floor(sorte() * 3) : 7 + Math.floor(sorte() * 3) })
+    nova(dia, IDS.agua, 'realizada', {
+      'c-agua-copos': fraco ? 4 + Math.floor(sorte() * 3) : 7 + Math.floor(sorte() * 3),
+    })
     const humor = fraco ? 2 + Math.floor(sorte() * 2) : 3 + Math.floor(sorte() * 3)
     nova(dia, IDS.humor, 'realizada', {
       'c-humor-humor': humor,
-      'c-humor-nota': folga ? 'Dia de viagem, descansei.' : humor >= 5 ? 'Dia muito produtivo!' : sorte() < 0.3 ? 'Cansado, mas fiz o que deu.' : null,
+      'c-humor-nota': folga
+        ? 'Dia de viagem, descansei.'
+        : humor >= 5
+          ? 'Dia muito produtivo!'
+          : sorte() < 0.3
+            ? 'Cansado, mas fiz o que deu.'
+            : null,
     })
   }
 
   // Hoje: parcialmente feito
-  nova(hoje, IDS.estudos, 'realizada', { 'c-estudos-tempo': 90, 'c-estudos-materia': 'calculo', 'c-estudos-conteudo': 'Integrais por partes' }, 8 * 60, 90)
-  nova(hoje, IDS.estudos, 'planejada', { 'c-estudos-tempo': 90, 'c-estudos-materia': 'fisica', 'c-estudos-conteudo': 'Leis de Newton' }, 10 * 60 + 30, 90)
-  nova(hoje, IDS.estudos, 'planejada', { 'c-estudos-tempo': 60, 'c-estudos-materia': 'programacao', 'c-estudos-conteudo': 'Projeto final' }, 14 * 60, 60)
-  nova(hoje, IDS.leitura, 'realizada', { 'c-leitura-paginas': 12, 'c-leitura-livro': 'sapiens' }, 7 * 60 + 15, 20)
-  nova(hoje, IDS.leitura, 'planejada', { 'c-leitura-paginas': 25, 'c-leitura-livro': 'sapiens' }, 21 * 60 + 30, 40)
-  nova(hoje, IDS.treino, 'planejada', { 'c-treino-tempo': 50, 'c-treino-tipo': 'musculacao' }, 18 * 60, 50)
-  nova(hoje, IDS.sono, 'realizada', { 'c-sono-dormi': 23 * 60 + 20, 'c-sono-acordei': 7 * 60, 'c-sono-qualidade': 4 })
+  nova(
+    hoje,
+    IDS.estudos,
+    'realizada',
+    {
+      'c-estudos-tempo': 90,
+      'c-estudos-materia': 'calculo',
+      'c-estudos-conteudo': 'Integrais por partes',
+    },
+    8 * 60,
+    90,
+  )
+  nova(
+    hoje,
+    IDS.estudos,
+    'planejada',
+    {
+      'c-estudos-tempo': 90,
+      'c-estudos-materia': 'fisica',
+      'c-estudos-conteudo': 'Leis de Newton',
+    },
+    10 * 60 + 30,
+    90,
+  )
+  nova(
+    hoje,
+    IDS.estudos,
+    'planejada',
+    {
+      'c-estudos-tempo': 60,
+      'c-estudos-materia': 'programacao',
+      'c-estudos-conteudo': 'Projeto final',
+    },
+    14 * 60,
+    60,
+  )
+  nova(
+    hoje,
+    IDS.leitura,
+    'realizada',
+    { 'c-leitura-paginas': 12, 'c-leitura-livro': 'sapiens' },
+    7 * 60 + 15,
+    20,
+  )
+  nova(
+    hoje,
+    IDS.leitura,
+    'planejada',
+    { 'c-leitura-paginas': 25, 'c-leitura-livro': 'sapiens' },
+    21 * 60 + 30,
+    40,
+  )
+  nova(
+    hoje,
+    IDS.treino,
+    'planejada',
+    { 'c-treino-tempo': 50, 'c-treino-tipo': 'musculacao' },
+    18 * 60,
+    50,
+  )
+  nova(hoje, IDS.sono, 'realizada', {
+    'c-sono-dormi': 23 * 60 + 20,
+    'c-sono-acordei': 7 * 60,
+    'c-sono-qualidade': 4,
+  })
   nova(hoje, IDS.agua, 'realizada', { 'c-agua-copos': 3 })
 
   // Próximos 7 dias: blocos planejados
@@ -329,12 +472,49 @@ export function criarDadosExemplo(hoje: Dia): DadosExemplo {
     const dia = somarDias(hoje, i)
     const dds = diaDaSemana(dia)
     if (ehUtil(dia)) {
-      nova(dia, IDS.estudos, 'planejada', { 'c-estudos-tempo': 120, 'c-estudos-materia': MATERIAS[i % 4]! }, 8 * 60, 120)
-      nova(dia, IDS.estudos, 'planejada', { 'c-estudos-tempo': 90, 'c-estudos-materia': MATERIAS[(i + 1) % 4]! }, 14 * 60, 90)
-      if (i % 2 === 0) nova(dia, IDS.estudos, 'planejada', { 'c-estudos-tempo': 60, 'c-estudos-materia': MATERIAS[(i + 2) % 4]! }, 16 * 60 + 30, 60)
+      nova(
+        dia,
+        IDS.estudos,
+        'planejada',
+        { 'c-estudos-tempo': 120, 'c-estudos-materia': MATERIAS[i % 4]! },
+        8 * 60,
+        120,
+      )
+      nova(
+        dia,
+        IDS.estudos,
+        'planejada',
+        { 'c-estudos-tempo': 90, 'c-estudos-materia': MATERIAS[(i + 1) % 4]! },
+        14 * 60,
+        90,
+      )
+      if (i % 2 === 0)
+        nova(
+          dia,
+          IDS.estudos,
+          'planejada',
+          { 'c-estudos-tempo': 60, 'c-estudos-materia': MATERIAS[(i + 2) % 4]! },
+          16 * 60 + 30,
+          60,
+        )
     }
-    if ([1, 3, 5].includes(dds)) nova(dia, IDS.treino, 'planejada', { 'c-treino-tempo': 50, 'c-treino-tipo': 'musculacao' }, 18 * 60, 50)
-    nova(dia, IDS.leitura, 'planejada', { 'c-leitura-paginas': 30, 'c-leitura-livro': 'sapiens' }, 21 * 60 + 30, 40)
+    if ([1, 3, 5].includes(dds))
+      nova(
+        dia,
+        IDS.treino,
+        'planejada',
+        { 'c-treino-tempo': 50, 'c-treino-tipo': 'musculacao' },
+        18 * 60,
+        50,
+      )
+    nova(
+      dia,
+      IDS.leitura,
+      'planejada',
+      { 'c-leitura-paginas': 30, 'c-leitura-livro': 'sapiens' },
+      21 * 60 + 30,
+      40,
+    )
   }
 
   return {

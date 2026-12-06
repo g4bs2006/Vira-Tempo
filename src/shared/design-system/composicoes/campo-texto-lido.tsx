@@ -66,7 +66,9 @@ export function CampoTextoLido<T>({
         className={cn('numeros', sufixo && 'pr-14')}
       />
       {sufixo && (
-        <span className="pointer-events-none absolute top-1/2 right-3 -translate-y-1/2 text-sm text-texto-4">{sufixo}</span>
+        <span className="pointer-events-none absolute top-1/2 right-3 -translate-y-1/2 text-sm text-texto-4">
+          {sufixo}
+        </span>
       )}
     </div>
   )

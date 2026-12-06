@@ -27,7 +27,11 @@ export interface TarefasAgrupadas {
 }
 
 const porPrazo = (a: Tarefa, b: Tarefa) =>
-  (a.prazo ?? '9999') < (b.prazo ?? '9999') ? -1 : (a.prazo ?? '9999') > (b.prazo ?? '9999') ? 1 : a.criadaEm - b.criadaEm
+  (a.prazo ?? '9999') < (b.prazo ?? '9999')
+    ? -1
+    : (a.prazo ?? '9999') > (b.prazo ?? '9999')
+      ? 1
+      : a.criadaEm - b.criadaEm
 
 /** Atrasadas no topo, depois as de hoje, as próximas, sem data e as feitas. */
 export function agruparTarefas(tarefas: Tarefa[], hoje: Dia): TarefasAgrupadas {

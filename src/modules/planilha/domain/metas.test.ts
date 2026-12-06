@@ -2,8 +2,24 @@ import { describe, expect, it } from 'vitest'
 import { feitoNoDia, inicioDaContagem, periodoDoDia, progressoDasMetas } from './metas'
 import type { Entrada, Meta, Periodo } from './tipos'
 
-const PADRAO: Periodo = { id: 'pad', espacoId: 'e', nome: 'Padrão', padrao: true, inicio: null, fim: null, grupoIds: [] }
-const FERIAS: Periodo = { id: 'fer', espacoId: 'e', nome: 'Férias', padrao: false, inicio: '2026-12-01', fim: '2026-12-20', grupoIds: [] }
+const PADRAO: Periodo = {
+  id: 'pad',
+  espacoId: 'e',
+  nome: 'Padrão',
+  padrao: true,
+  inicio: null,
+  fim: null,
+  grupoIds: [],
+}
+const FERIAS: Periodo = {
+  id: 'fer',
+  espacoId: 'e',
+  nome: 'Férias',
+  padrao: false,
+  inicio: '2026-12-01',
+  fim: '2026-12-20',
+  grupoIds: [],
+}
 
 function entrada(p: Partial<Entrada>): Entrada {
   return {
@@ -42,8 +58,12 @@ describe('períodos', () => {
     expect(periodoDoDia([PADRAO, FERIAS], '2026-12-25')?.id).toBe('pad')
   })
   it('no padrão, a contagem recomeça depois de um período nomeado', () => {
-    expect(inicioDaContagem([PADRAO, FERIAS], PADRAO, '2026-12-25', '2026-01-01')).toBe('2026-12-21')
-    expect(inicioDaContagem([PADRAO, FERIAS], FERIAS, '2026-12-05', '2026-01-01')).toBe('2026-12-01')
+    expect(inicioDaContagem([PADRAO, FERIAS], PADRAO, '2026-12-25', '2026-01-01')).toBe(
+      '2026-12-21',
+    )
+    expect(inicioDaContagem([PADRAO, FERIAS], FERIAS, '2026-12-05', '2026-01-01')).toBe(
+      '2026-12-01',
+    )
   })
 })
 
@@ -72,14 +92,21 @@ describe('progressoDasMetas', () => {
     const r = progressoDasMetas({
       metas: [META],
       periodos: [PADRAO, { ...FERIAS, inicio: '2026-12-07' }],
-      entradas: [entrada({ dia: '2026-12-07', realizado: { tempo: 180 } }), entrada({ dia: '2026-12-08', realizado: { tempo: 60 } })],
+      entradas: [
+        entrada({ dia: '2026-12-07', realizado: { tempo: 180 } }),
+        entrada({ dia: '2026-12-08', realizado: { tempo: 60 } }),
+      ],
       folgas: [],
       dia: '2026-12-08',
       hoje: '2026-12-08',
       inicioDoHistorico: '2026-12-01',
     })
     expect(r).toHaveLength(1)
-    expect(r[0]).toMatchObject({ divida: 60, atingida: false, ocorrencia: { metaDoDia: 300, feito: 60 } })
+    expect(r[0]).toMatchObject({
+      divida: 60,
+      atingida: false,
+      ocorrencia: { metaDoDia: 300, feito: 60 },
+    })
     expect(r[0]!.fracao).toBeCloseTo(0.2)
   })
   it('meta que não vale no dia não aparece', () => {

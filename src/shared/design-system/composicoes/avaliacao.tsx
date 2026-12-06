@@ -17,16 +17,29 @@ export function Avaliacao({
 }) {
   const pequeno = tamanho === 'pequeno'
   return (
-    <div role={aoMudar ? 'radiogroup' : 'img'} aria-label={ariaLabel ?? `${valor ?? 0} de ${escala}`} className="flex items-center">
+    <div
+      role={aoMudar ? 'radiogroup' : 'img'}
+      aria-label={ariaLabel ?? `${valor ?? 0} de ${escala}`}
+      className="flex items-center"
+    >
       {Array.from({ length: escala }, (_, i) => {
         const n = i + 1
         const aceso = valor != null && n <= valor
         const ponto = (
           <motion.span
-            className={cn('block rounded-full', pequeno ? 'size-1.5' : 'size-2.5', aceso ? 'bg-texto-2' : 'bg-linha-2')}
+            className={cn(
+              'block rounded-full',
+              pequeno ? 'size-1.5' : 'size-2.5',
+              aceso ? 'bg-texto-2' : 'bg-linha-2',
+            )}
             initial={false}
             animate={{ scale: aceso ? 1 : 0.85 }}
-            transition={{ type: 'spring', stiffness: 600, damping: 30, delay: aceso ? i * 0.02 : 0 }}
+            transition={{
+              type: 'spring',
+              stiffness: 600,
+              damping: 30,
+              delay: aceso ? i * 0.02 : 0,
+            }}
           />
         )
         if (!aoMudar) {

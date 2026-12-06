@@ -39,7 +39,11 @@ export function formatarValor(campo: Campo, v: Valor | undefined): string {
 }
 
 /** Formata uma quantidade de meta na unidade do campo ("4h", "30 páginas", "8 copos"). */
-export function formatarQuantidade(campo: Campo, quantidade: number, agregacao: 'soma' | 'contagem'): string {
+export function formatarQuantidade(
+  campo: Campo,
+  quantidade: number,
+  agregacao: 'soma' | 'contagem',
+): string {
   if (agregacao === 'contagem') return formatarNumero(quantidade)
   if (campo.config.tipo === 'duracao') return formatarDuracao(quantidade)
   if (campo.config.tipo === 'numero') {

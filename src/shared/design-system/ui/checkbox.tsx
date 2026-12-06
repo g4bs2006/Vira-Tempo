@@ -25,7 +25,10 @@ function Checkbox({ className, ...props }: React.ComponentProps<typeof CheckboxP
             strokeLinecap="round"
             strokeLinejoin="round"
             initial={false}
-            animate={{ pathLength: props.checked === true ? 1 : 0, opacity: props.checked === true ? 1 : 0 }}
+            animate={{
+              pathLength: props.checked === true ? 1 : 0,
+              opacity: props.checked === true ? 1 : 0,
+            }}
             transition={{ duration: 0.22, ease: 'easeOut' }}
           />
         </svg>

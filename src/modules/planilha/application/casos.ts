@@ -2,7 +2,17 @@ import { hoje as hojeSP, type Dia } from '@/shared/lib/datas'
 import { novoId } from '@/shared/lib/id'
 import { periodoDoDia, progressoDasMetas, type ProgressoDaMeta } from '../domain/metas'
 import { valoresPadrao } from '../domain/padroes'
-import type { Campo, Entrada, Espaco, Folga, Grupo, Id, Periodo, Valor, Valores } from '../domain/tipos'
+import type {
+  Campo,
+  Entrada,
+  Espaco,
+  Folga,
+  Grupo,
+  Id,
+  Periodo,
+  Valor,
+  Valores,
+} from '../domain/tipos'
 import type { RepositoriosPlanilha } from './repositorios'
 
 export interface DadosDoDia {
@@ -36,7 +46,9 @@ export async function lerDia(r: RepositoriosPlanilha, dia: Dia): Promise<DadosDo
     fichas: doPeriodo.filter((g) => g.tipo === 'ficha'),
     repetiveis: doPeriodo.filter((g) => g.tipo === 'repetivel'),
     campos: new Map(campos.map((c) => [c.id, c])),
-    entradas: entradas.sort((a, b) => (a.inicio ?? 1440) - (b.inicio ?? 1440) || a.criadaEm - b.criadaEm),
+    entradas: entradas.sort(
+      (a, b) => (a.inicio ?? 1440) - (b.inicio ?? 1440) || a.criadaEm - b.criadaEm,
+    ),
     folga: folgas.find((f) => f.dia === dia),
   }
 }
@@ -47,7 +59,11 @@ export interface MetaDoDia extends ProgressoDaMeta {
 }
 
 /** Progresso das metas do dia, já com a dívida. */
-export async function lerMetasDoDia(r: RepositoriosPlanilha, dia: Dia, hoje: Dia = hojeSP()): Promise<MetaDoDia[]> {
+export async function lerMetasDoDia(
+  r: RepositoriosPlanilha,
+  dia: Dia,
+  hoje: Dia = hojeSP(),
+): Promise<MetaDoDia[]> {
   const [grupos, campos, periodos, metas, folgas, inicio] = await Promise.all([
     r.biblioteca.grupos(),
     r.biblioteca.campos(),
@@ -57,13 +73,19 @@ export async function lerMetasDoDia(r: RepositoriosPlanilha, dia: Dia, hoje: Dia
     r.periodos.inicioDoHistorico(),
   ])
   const entradas = await r.entradas.entradas(inicio < dia ? inicio : dia, dia)
-  return progressoDasMetas({ metas, periodos, entradas, folgas, dia, hoje, inicioDoHistorico: inicio }).flatMap(
-    (p) => {
-      const grupo = grupos.find((g) => g.id === p.meta.grupoId)
-      const campo = campos.find((c) => c.id === p.meta.campoId)
-      return grupo && campo ? [{ ...p, grupo, campo }] : []
-    },
-  )
+  return progressoDasMetas({
+    metas,
+    periodos,
+    entradas,
+    folgas,
+    dia,
+    hoje,
+    inicioDoHistorico: inicio,
+  }).flatMap((p) => {
+    const grupo = grupos.find((g) => g.id === p.meta.grupoId)
+    const campo = campos.find((c) => c.id === p.meta.campoId)
+    return grupo && campo ? [{ ...p, grupo, campo }] : []
+  })
 }
 
 /** Valores já preenchidos para registrar algo no grupo. */
@@ -90,8 +112,18 @@ export async function marcarNaoFeito(r: RepositoriosPlanilha, e: Entrada): Promi
   return e
 }
 
-export async function ajustarEFechar(r: RepositoriosPlanilha, e: Entrada, valores: Valores, horario?: { inicio: number | null; fim: number | null }): Promise<Entrada> {
-  await r.entradas.salvar({ ...e, estado: 'realizada', realizado: { ...valores }, ...(horario ?? {}) })
+export async function ajustarEFechar(
+  r: RepositoriosPlanilha,
+  e: Entrada,
+  valores: Valores,
+  horario?: { inicio: number | null; fim: number | null },
+): Promise<Entrada> {
+  await r.entradas.salvar({
+    ...e,
+    estado: 'realizada',
+    realizado: { ...valores },
+    ...(horario ?? {}),
+  })
   return e
 }
 
@@ -102,10 +134,32 @@ export async function voltarEntrada(r: RepositoriosPlanilha, anterior: Entrada):
 
 export async function registrar(
   r: RepositoriosPlanilha,
-  dados: { grupoId: Id; dia: Dia; valores: Valores; inicio: number | null; fim: number | null; planejar?: boolean },
+  dados: {
+    grupoId: Id
+    dia: Dia
+    valores: Valores
+    inicio: number | null
+    fim: number | null
+    planejar?: boolean
+  },
 ): Promise<Entrada> {
-  const espaco = await r.biblioteca.espaco()
+  const [espaco, grupos] = await Promise.all([r.biblioteca.espaco(), r.biblioteca.grupos()])
   const planejar = dados.planejar ?? false
+  // Ficha: uma entrada por dia. Registrar de novo completa a mesma entrada.
+  if (grupos.find((g) => g.id === dados.grupoId)?.tipo === 'ficha') {
+    const existente = (await r.entradas.entradas(dados.dia, dados.dia)).find(
+      (e) => e.grupoId === dados.grupoId,
+    )
+    if (existente) {
+      const atualizada: Entrada = {
+        ...existente,
+        estado: 'realizada',
+        realizado: { ...existente.realizado, ...dados.valores },
+      }
+      await r.entradas.salvar(atualizada)
+      return atualizada
+    }
+  }
   const entrada: Entrada = {
     id: novoId(),
     espacoId: espaco.id,
@@ -139,11 +193,26 @@ export async function editarValor(
     await r.entradas.salvar({ ...e, [chave]: { ...e[chave], [campoId]: valor } })
     return
   }
-  await registrar(r, { grupoId: alvo.grupoId, dia: alvo.dia, valores: { [campoId]: valor }, inicio: null, fim: null })
+  await registrar(r, {
+    grupoId: alvo.grupoId,
+    dia: alvo.dia,
+    valores: { [campoId]: valor },
+    inicio: null,
+    fim: null,
+  })
 }
 
-export async function editarHorario(r: RepositoriosPlanilha, e: Entrada, horario: { inicio: number | null; fim: number | null }) {
+export async function editarHorario(
+  r: RepositoriosPlanilha,
+  e: Entrada,
+  horario: { inicio: number | null; fim: number | null },
+) {
   await r.entradas.salvar({ ...e, ...horario })
+}
+
+/** Salva uma entrada editada por inteiro (Folha de edição). */
+export async function editarEntrada(r: RepositoriosPlanilha, e: Entrada) {
+  await r.entradas.salvar(e)
 }
 
 export async function excluirEntrada(r: RepositoriosPlanilha, id: Id) {

@@ -33,7 +33,7 @@ export function horarioMedio(minutos: number[]): number | null {
     y += Math.sin(a)
   }
   const ang = Math.atan2(y, x)
-  return Math.round((((ang / (2 * Math.PI)) * 1440) + 1440) % 1440)
+  return Math.round(((ang / (2 * Math.PI)) * 1440 + 1440) % 1440)
 }
 
 /** Resume os valores de um campo nas entradas do grupo. */
@@ -59,7 +59,12 @@ export function resumirCampo(campo: Campo, valores: Valor[]): Resumo {
     }
     case 'duracao': {
       const ns = numeros(valores)
-      return { tipo: 'duracao', soma: ns.reduce((a, b) => a + b, 0), media: media(ns), n: ns.length }
+      return {
+        tipo: 'duracao',
+        soma: ns.reduce((a, b) => a + b, 0),
+        media: media(ns),
+        n: ns.length,
+      }
     }
     case 'selecao':
     case 'multiselecao': {
@@ -73,7 +78,11 @@ export function resumirCampo(campo: Campo, valores: Valor[]): Resumo {
       return { tipo: c.tipo, contagens }
     }
     case 'texto':
-      return { tipo: 'texto', preenchidos: valores.filter((v) => !vazio(v)).length, total: valores.length }
+      return {
+        tipo: 'texto',
+        preenchidos: valores.filter((v) => !vazio(v)).length,
+        total: valores.length,
+      }
     case 'avaliacao': {
       const ns = numeros(valores)
       return { tipo: 'avaliacao', media: media(ns), n: ns.length }
@@ -92,14 +101,18 @@ export function textoDoResumo(campo: Campo, r: Resumo): string {
       return r.total ? `${r.sim} de ${r.total} · ${Math.round(r.percentual * 100)}%` : ''
     case 'numero': {
       if (!r.n) return ''
-      const u = campo.config.tipo === 'numero' && campo.config.unidade ? ` ${campo.config.unidade}` : ''
+      const u =
+        campo.config.tipo === 'numero' && campo.config.unidade ? ` ${campo.config.unidade}` : ''
       return `${formatarNumero(r.soma, 1)}${u}`
     }
     case 'duracao':
       return r.n ? formatarDuracao(r.soma) : ''
     case 'selecao':
     case 'multiselecao': {
-      const opcoes = campo.config.tipo === 'selecao' || campo.config.tipo === 'multiselecao' ? campo.config.opcoes : []
+      const opcoes =
+        campo.config.tipo === 'selecao' || campo.config.tipo === 'multiselecao'
+          ? campo.config.opcoes
+          : []
       return r.contagens
         .map((c) => `${opcoes.find((o) => o.id === c.opcaoId)?.nome ?? '?'} ${c.n}`)
         .join(' · ')

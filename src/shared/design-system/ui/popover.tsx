@@ -28,10 +28,10 @@ function PopoverContent({
         sideOffset={sideOffset}
         className={cn(
           'z-50 w-72 origin-(--radix-popover-content-transform-origin) rounded-lg border border-linha-2 bg-popover p-3 text-popover-foreground shadow-[0_8px_28px_-6px_rgb(0_0_0/0.18)] outline-hidden',
-          'data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=open]:zoom-in-[0.97] data-[state=open]:duration-200',
-          'data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=closed]:zoom-out-[0.97] data-[state=closed]:duration-150',
+          'data-[state=open]:animate-in data-[state=open]:duration-200 data-[state=open]:fade-in-0 data-[state=open]:zoom-in-[0.97]',
+          'data-[state=closed]:animate-out data-[state=closed]:duration-150 data-[state=closed]:fade-out-0 data-[state=closed]:zoom-out-[0.97]',
           'data-[side=bottom]:slide-in-from-top-1 data-[side=top]:slide-in-from-bottom-1',
-          'motion-reduce:zoom-in-100 motion-reduce:zoom-out-100 motion-reduce:slide-in-from-top-0 motion-reduce:slide-in-from-bottom-0',
+          'motion-reduce:slide-in-from-bottom-0 motion-reduce:slide-in-from-top-0 motion-reduce:zoom-in-100 motion-reduce:zoom-out-100',
           className,
         )}
         {...props}

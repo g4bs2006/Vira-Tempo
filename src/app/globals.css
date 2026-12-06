@@ -144,7 +144,7 @@
     -webkit-tap-highlight-color: transparent;
   }
   body {
-    @apply bg-background text-foreground font-sans antialiased;
+    @apply bg-background font-sans text-foreground antialiased;
     font-weight: 400;
     font-feature-settings: 'ss01';
   }

@@ -7,8 +7,16 @@ export const DURACAO = {
   saida: 0.16,
 } as const
 
-export const SUAVE: Transition = { type: 'tween', ease: [0.22, 1, 0.36, 1], duration: DURACAO.transicao }
-export const RAPIDO: Transition = { type: 'tween', ease: [0.22, 1, 0.36, 1], duration: DURACAO.micro }
+export const SUAVE: Transition = {
+  type: 'tween',
+  ease: [0.22, 1, 0.36, 1],
+  duration: DURACAO.transicao,
+}
+export const RAPIDO: Transition = {
+  type: 'tween',
+  ease: [0.22, 1, 0.36, 1],
+  duration: DURACAO.micro,
+}
 export const MOLA: Transition = { type: 'spring', stiffness: 520, damping: 40, mass: 0.8 }
 export const MOLA_LEVE: Transition = { type: 'spring', stiffness: 360, damping: 34 }
 

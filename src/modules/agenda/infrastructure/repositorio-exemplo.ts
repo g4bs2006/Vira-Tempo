@@ -4,8 +4,18 @@ import { hoje as hojeSP, somarDias, type Dia } from '@/shared/lib/datas'
 import type { RepositorioEventos } from '../application/repositorio'
 import type { Evento } from '../domain/evento'
 
-export function criarRepositorioEventosExemplo(espacoId: string, hoje: Dia = hojeSP()): RepositorioEventos {
-  const ev = (id: string, titulo: string, dias: number, inicio: number, fim: number, local?: string): Evento => ({
+export function criarRepositorioEventosExemplo(
+  espacoId: string,
+  hoje: Dia = hojeSP(),
+): RepositorioEventos {
+  const ev = (
+    id: string,
+    titulo: string,
+    dias: number,
+    inicio: number,
+    fim: number,
+    local?: string,
+  ): Evento => ({
     id,
     espacoId,
     titulo,

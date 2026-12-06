@@ -9,7 +9,8 @@ function Toaster({ theme, ...props }: ToasterProps) {
         classNames: {
           toast:
             '!bg-acao !text-acao-texto !border-transparent !rounded-lg !shadow-[0_12px_32px_-8px_rgb(0_0_0/0.35)] !font-sans !text-sm',
-          actionButton: '!bg-transparent !text-acao-texto !underline !underline-offset-4 !font-normal',
+          actionButton:
+            '!bg-transparent !text-acao-texto !underline !underline-offset-4 !font-normal',
           description: '!text-acao-texto/70',
         },
       }}

@@ -27,14 +27,22 @@ export function criarTarefasExemplo(hoje: Dia, espacoId: string): Tarefa[] {
     t('Renovar o livro na biblioteca', 1),
     t('Marcar dentista', 3),
     t('Entregar o trabalho de Física', 5, {
-      subitens: [sub('Introdução', true), sub('Experimento'), sub('Conclusão'), sub('Revisar as referências')],
+      subitens: [
+        sub('Introdução', true),
+        sub('Experimento'),
+        sub('Conclusão'),
+        sub('Revisar as referências'),
+      ],
     }),
     t('Organizar a mesa de estudos', null),
     t('Enviar e-mail ao orientador', -1, { feitaEm: somarDias(hoje, -1) }),
   ]
 }
 
-export function criarRepositorioTarefasExemplo(espacoId: string, hoje: Dia = hojeSP()): RepositorioTarefas {
+export function criarRepositorioTarefasExemplo(
+  espacoId: string,
+  hoje: Dia = hojeSP(),
+): RepositorioTarefas {
   const tarefas = criarTarefasExemplo(hoje, espacoId)
   const avisador = criarAvisador()
   const mudar = async (f: () => void) => {

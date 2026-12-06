@@ -2,15 +2,58 @@ import { describe, expect, it } from 'vitest'
 import { proximoBloco, valoresPadrao } from './padroes'
 import type { Campo, Entrada, Grupo } from './tipos'
 
-const GRUPO: Grupo = { id: 'g', espacoId: 'e', nome: 'Estudos', icone: 'livro', tipo: 'repetivel', campoIds: ['tempo', 'materia', 'nota'] }
+const GRUPO: Grupo = {
+  id: 'g',
+  espacoId: 'e',
+  nome: 'Estudos',
+  icone: 'livro',
+  tipo: 'repetivel',
+  campoIds: ['tempo', 'materia', 'nota'],
+}
 const CAMPOS: Campo[] = [
-  { id: 'tempo', espacoId: 'e', grupoId: 'g', nome: 'Tempo', config: { tipo: 'duracao' }, obrigatorio: true, padrao: { tipo: 'fixo', valor: 60 } },
-  { id: 'materia', espacoId: 'e', grupoId: 'g', nome: 'Matéria', config: { tipo: 'selecao', opcoes: [] }, obrigatorio: false, padrao: { tipo: 'ultimo' } },
-  { id: 'nota', espacoId: 'e', grupoId: 'g', nome: 'Conteúdo', config: { tipo: 'texto' }, obrigatorio: false },
+  {
+    id: 'tempo',
+    espacoId: 'e',
+    grupoId: 'g',
+    nome: 'Tempo',
+    config: { tipo: 'duracao' },
+    obrigatorio: true,
+    padrao: { tipo: 'fixo', valor: 60 },
+  },
+  {
+    id: 'materia',
+    espacoId: 'e',
+    grupoId: 'g',
+    nome: 'Matéria',
+    config: { tipo: 'selecao', opcoes: [] },
+    obrigatorio: false,
+    padrao: { tipo: 'ultimo' },
+  },
+  {
+    id: 'nota',
+    espacoId: 'e',
+    grupoId: 'g',
+    nome: 'Conteúdo',
+    config: { tipo: 'texto' },
+    obrigatorio: false,
+  },
 ]
 
 function entrada(p: Partial<Entrada>): Entrada {
-  return { id: 'x', espacoId: 'e', grupoId: 'g', dia: '2026-12-01', estado: 'realizada', planejado: {}, realizado: {}, inicio: null, fim: null, excluida: false, criadaEm: 0, ...p }
+  return {
+    id: 'x',
+    espacoId: 'e',
+    grupoId: 'g',
+    dia: '2026-12-01',
+    estado: 'realizada',
+    planejado: {},
+    realizado: {},
+    inicio: null,
+    fim: null,
+    excluida: false,
+    criadaEm: 0,
+    ...p,
+  }
 }
 
 describe('valoresPadrao', () => {

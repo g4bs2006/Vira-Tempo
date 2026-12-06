@@ -15,7 +15,12 @@ export function periodoDoDia(periodos: Periodo[], dia: Dia): Periodo | undefined
  * seguinte ao fim do último período nomeado antes do dia (o saldo zera ao
  * entrar ou sair de um período nomeado).
  */
-export function inicioDaContagem(periodos: Periodo[], periodo: Periodo, dia: Dia, inicioDoHistorico: Dia): Dia {
+export function inicioDaContagem(
+  periodos: Periodo[],
+  periodo: Periodo,
+  dia: Dia,
+  inicioDoHistorico: Dia,
+): Dia {
   if (!periodo.padrao && periodo.inicio) return periodo.inicio
   let inicio = inicioDoHistorico
   for (const p of periodos) {
@@ -34,7 +39,8 @@ function bate(v: unknown, opcaoId: string): boolean {
 export function feitoNoDia(meta: Meta, entradas: Entrada[], dia: Dia): number {
   let total = 0
   for (const e of entradas) {
-    if (e.excluida || e.dia !== dia || e.grupoId !== meta.grupoId || e.estado !== 'realizada') continue
+    if (e.excluida || e.dia !== dia || e.grupoId !== meta.grupoId || e.estado !== 'realizada')
+      continue
     if (meta.filtro && !bate(e.realizado[meta.filtro.campoId], meta.filtro.opcaoId)) continue
     const v = e.realizado[meta.campoId]
     if (meta.agregacao === 'soma') total += typeof v === 'number' ? v : 0
@@ -47,7 +53,8 @@ export function feitoNoDia(meta: Meta, entradas: Entrada[], dia: Dia): number {
 export function planejadoNoDia(meta: Meta, entradas: Entrada[], dia: Dia): number {
   let total = 0
   for (const e of entradas) {
-    if (e.excluida || e.dia !== dia || e.grupoId !== meta.grupoId || e.estado !== 'planejada') continue
+    if (e.excluida || e.dia !== dia || e.grupoId !== meta.grupoId || e.estado !== 'planejada')
+      continue
     const v = e.planejado[meta.campoId]
     if (meta.agregacao === 'soma') total += typeof v === 'number' ? v : 0
     else total += 1
@@ -63,6 +70,8 @@ export interface ProgressoDaMeta {
   atingida: boolean
   /** Parte da meta que é dívida de antes. */
   divida: number
+  /** A ocorrência anterior (de onde veio a dívida). */
+  anterior?: Ocorrencia
 }
 
 /** Progresso de cada meta no dia, já com a dívida. */
@@ -92,6 +101,7 @@ export function progressoDasMetas(e: {
     })
     const ocorrencia = ocorrenciaDoDia(ocorrencias, e.dia)
     if (!ocorrencia || ocorrencia.folga) continue
+    const anterior = [...ocorrencias].reverse().find((o) => o.fim < ocorrencia.inicio && !o.folga)
     // semana: o "feito" é da semana até o dia de referência
     const fracao = ocorrencia.metaDoDia > 0 ? ocorrencia.feito / ocorrencia.metaDoDia : 1
     resultado.push({
@@ -100,6 +110,7 @@ export function progressoDasMetas(e: {
       fracao: Math.min(1, fracao),
       atingida: ocorrencia.feito >= ocorrencia.metaDoDia,
       divida: Math.max(0, ocorrencia.ajuste),
+      anterior,
     })
   }
   return resultado

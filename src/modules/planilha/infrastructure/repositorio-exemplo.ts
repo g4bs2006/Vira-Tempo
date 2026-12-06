@@ -39,7 +39,8 @@ export function criarRepositoriosPlanilhaExemplo(hoje: Dia = hojeSP()): Reposito
     },
     entradas: {
       assinar: avisador.assinar,
-      entradas: (de, ate) => ler(() => dados.entradas.filter((e) => !e.excluida && e.dia >= de && e.dia <= ate)),
+      entradas: (de, ate) =>
+        ler(() => dados.entradas.filter((e) => !e.excluida && e.dia >= de && e.dia <= ate)),
       recentes: (grupoId, quantas) =>
         ler(() =>
           dados.entradas

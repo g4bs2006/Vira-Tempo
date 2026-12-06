@@ -24,12 +24,26 @@ function Calendar({
         months: cn('relative flex flex-col gap-4', padrao.months),
         month: cn('flex w-full flex-col gap-3', padrao.month),
         nav: cn('absolute inset-x-0 top-0 flex w-full items-center justify-between', padrao.nav),
-        button_previous: cn(buttonVariants({ variant: 'ghost' }), 'size-(--cell-size) p-0', padrao.button_previous),
-        button_next: cn(buttonVariants({ variant: 'ghost' }), 'size-(--cell-size) p-0', padrao.button_next),
-        month_caption: cn('flex h-(--cell-size) w-full items-center justify-center px-(--cell-size)', padrao.month_caption),
+        button_previous: cn(
+          buttonVariants({ variant: 'ghost' }),
+          'size-(--cell-size) p-0',
+          padrao.button_previous,
+        ),
+        button_next: cn(
+          buttonVariants({ variant: 'ghost' }),
+          'size-(--cell-size) p-0',
+          padrao.button_next,
+        ),
+        month_caption: cn(
+          'flex h-(--cell-size) w-full items-center justify-center px-(--cell-size)',
+          padrao.month_caption,
+        ),
         caption_label: cn('text-sm font-medium capitalize', padrao.caption_label),
         weekdays: cn('flex', padrao.weekdays),
-        weekday: cn('flex-1 text-[12px] font-normal text-texto-4 capitalize select-none', padrao.weekday),
+        weekday: cn(
+          'flex-1 text-[12px] font-normal text-texto-4 capitalize select-none',
+          padrao.weekday,
+        ),
         week: cn('mt-1 flex w-full', padrao.week),
         day: cn('relative aspect-square h-full w-full p-0 text-center select-none', padrao.day),
         today: cn('[&>button]:ring-1 [&>button]:ring-linha-2', padrao.today),
@@ -56,7 +70,7 @@ function Calendar({
               data-day={day.date.toLocaleDateString('pt-BR')}
               data-selected={modifiers.selected || undefined}
               className={cn(
-                'numeros flex aspect-square size-auto w-full min-w-(--cell-size) cursor-pointer items-center justify-center rounded-md text-sm transition-colors duration-150 hover:bg-hover data-[selected]:bg-acao data-[selected]:text-acao-texto',
+                'flex aspect-square size-auto w-full min-w-(--cell-size) cursor-pointer items-center justify-center rounded-md numeros text-sm transition-colors duration-150 hover:bg-hover data-[selected]:bg-acao data-[selected]:text-acao-texto',
                 c,
               )}
               {...p}

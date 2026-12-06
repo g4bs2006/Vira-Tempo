@@ -21,7 +21,10 @@ function CommandInput({
   ...props
 }: React.ComponentProps<typeof CommandPrimitive.Input>) {
   return (
-    <div data-slot="command-input-wrapper" className="flex h-10 items-center gap-2 border-b border-linha px-3">
+    <div
+      data-slot="command-input-wrapper"
+      className="flex h-10 items-center gap-2 border-b border-linha px-3"
+    >
       <SearchIcon className="size-4 shrink-0 text-texto-4" />
       <CommandPrimitive.Input
         data-slot="command-input"
@@ -40,7 +43,7 @@ function CommandList({ className, ...props }: React.ComponentProps<typeof Comman
     <CommandPrimitive.List
       data-slot="command-list"
       className={cn(
-        'barra-rolagem-fina max-h-[280px] scroll-py-1 overflow-x-hidden overflow-y-auto',
+        'max-h-[280px] scroll-py-1 barra-rolagem-fina overflow-x-hidden overflow-y-auto',
         className,
       )}
       {...props}
