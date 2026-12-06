@@ -11,6 +11,7 @@ import {
   SUAVE,
   DURACAO,
   ITEM_DE_LISTA,
+  useTransicao,
 } from '@/shared/design-system'
 import { cn } from '@/shared/lib/cn'
 import { editarHorario, editarValor, type DadosDoDia } from '../application/casos'
@@ -186,6 +187,7 @@ function GrupoColapsavel({
     L_ESTADO + L_HORARIO + campos.reduce((s, c) => s + LARGURA[c.config.tipo], 0) + L_ACOES + 2
   const planejadas = entradas.filter((e) => e.estado === 'planejada').length
   const realizadas = entradas.filter((e) => e.estado === 'realizada')
+  const transicaoLargura = useTransicao(SUAVE)
 
   return (
     <motion.section
@@ -194,7 +196,7 @@ function GrupoColapsavel({
       className="shrink-0 overflow-hidden rounded-lg border border-linha bg-cartao"
       initial={false}
       animate={{ width: aberto ? larguraAberta : L_FECHADO }}
-      transition={SUAVE}
+      transition={transicaoLargura}
     >
       <header className="flex h-11 items-center gap-1 border-b border-linha pr-2 pl-1">
         <button

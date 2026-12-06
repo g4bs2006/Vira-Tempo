@@ -3,12 +3,12 @@ import { vazio } from './valores'
 
 /**
  * Valores que já vêm preenchidos ao registrar: o padrão fixo do campo, ou o
- * último valor usado (das entradas mais recentes do grupo).
+ * último valor usado (das entradas realizadas mais recentes do grupo).
  */
 export function valoresPadrao(grupo: Grupo, campos: Campo[], recentes: Entrada[]): Valores {
   const valores: Valores = {}
   const ordenadas = [...recentes]
-    .filter((e) => e.grupoId === grupo.id && !e.excluida)
+    .filter((e) => e.grupoId === grupo.id && !e.excluida && e.estado === 'realizada')
     .sort((a, b) => (a.dia === b.dia ? b.criadaEm - a.criadaEm : a.dia < b.dia ? 1 : -1))
   for (const id of grupo.campoIds) {
     const campo = campos.find((c) => c.id === id)
@@ -18,7 +18,7 @@ export function valoresPadrao(grupo: Grupo, campos: Campo[], recentes: Entrada[]
       continue
     }
     for (const e of ordenadas) {
-      const v = e.estado === 'realizada' ? e.realizado[id] : e.planejado[id]
+      const v = e.realizado[id]
       if (!vazio(v)) {
         valores[id] = v ?? null
         break

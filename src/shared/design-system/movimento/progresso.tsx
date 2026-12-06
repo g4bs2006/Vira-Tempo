@@ -1,4 +1,5 @@
 import { motion } from 'motion/react'
+import { useTransicao } from './use-transicao'
 import { cn } from '@/shared/lib/cn'
 
 const ESTADO = {
@@ -26,6 +27,7 @@ export function AnelProgresso({
   className?: string
   children?: React.ReactNode
 }) {
+  const transicao = useTransicao({ type: 'spring', stiffness: 120, damping: 22 })
   const r = (tamanho - espessura) / 2
   const v = Math.max(0, Math.min(1, valor))
   return (
@@ -53,7 +55,7 @@ export function AnelProgresso({
           className={ESTADO[tom]}
           initial={{ pathLength: 0 }}
           animate={{ pathLength: v, opacity: v === 0 ? 0 : 1 }}
-          transition={{ type: 'spring', stiffness: 120, damping: 22 }}
+          transition={transicao}
         />
       </svg>
       {children && <div className="absolute inset-0 grid place-items-center">{children}</div>}
@@ -72,13 +74,14 @@ export function BarraProgresso({
   className?: string
 }) {
   const v = Math.max(0, Math.min(1, valor))
+  const transicao = useTransicao({ type: 'spring', stiffness: 120, damping: 22 })
   return (
     <div className={cn('h-1 w-full overflow-hidden rounded-full bg-linha-2', className)}>
       <motion.div
         className={cn('h-full rounded-full bg-current', ESTADO[tom])}
         initial={{ width: 0 }}
         animate={{ width: `${v * 100}%` }}
-        transition={{ type: 'spring', stiffness: 120, damping: 22 }}
+        transition={transicao}
       />
     </div>
   )

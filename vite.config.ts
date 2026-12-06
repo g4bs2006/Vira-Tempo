@@ -37,6 +37,7 @@ export default defineConfig({
       workbox: { globPatterns: ['**/*.{js,css,html,svg,png,woff2}'] },
     }),
   ],
+  build: { chunkSizeWarningLimit: 1200 },
   resolve: { alias: { '@': path.resolve(import.meta.dirname, './src') } },
   test: {
     include: ['src/**/*.test.{ts,tsx}'],

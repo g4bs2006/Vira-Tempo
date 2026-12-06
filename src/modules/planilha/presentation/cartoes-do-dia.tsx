@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { AnimatePresence, motion } from 'motion/react'
 import { ChevronDownIcon, PlusIcon } from 'lucide-react'
-import { Button, Chip, SUAVE, DURACAO, ITEM_DE_LISTA } from '@/shared/design-system'
+import { Button, Chip, SUAVE, DURACAO, ITEM_DE_LISTA, useTransicao } from '@/shared/design-system'
 import { cn } from '@/shared/lib/cn'
 import { editarValor, type DadosDoDia } from '../application/casos'
 import { resumirCampo, textoDoResumo } from '../domain/resumo'
@@ -129,6 +129,8 @@ function CartaoGrupo({
     .filter(Boolean)
     .slice(0, 2)
     .join(' · ')
+  const transicaoAltura = useTransicao(SUAVE)
+  const saidaAltura = useTransicao({ duration: DURACAO.saida + 0.06 })
 
   return (
     <motion.section
@@ -178,8 +180,8 @@ function CartaoGrupo({
           <motion.div
             key="entradas"
             initial={{ height: 0, opacity: 0 }}
-            animate={{ height: 'auto', opacity: 1, transition: SUAVE }}
-            exit={{ height: 0, opacity: 0, transition: { duration: DURACAO.saida + 0.06 } }}
+            animate={{ height: 'auto', opacity: 1, transition: transicaoAltura }}
+            exit={{ height: 0, opacity: 0, transition: saidaAltura }}
             className="overflow-hidden"
           >
             <ul className="flex flex-col gap-1.5 border-t border-linha p-2">

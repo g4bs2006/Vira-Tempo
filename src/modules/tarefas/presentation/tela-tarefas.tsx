@@ -14,6 +14,7 @@ import {
   DURACAO,
   ITEM_DE_LISTA,
   SUAVE,
+  useTransicao,
 } from '@/shared/design-system'
 import { cn } from '@/shared/lib/cn'
 import {
@@ -173,6 +174,7 @@ function Secao({
 
 function SecaoFeitas({ tarefas, hoje }: { tarefas: Tarefa[]; hoje: Dia }) {
   const [aberta, setAberta] = useState(false)
+  const altura = useTransicao(SUAVE)
   if (!tarefas.length) return null
   return (
     <section aria-label="Feitas" className="flex flex-col gap-2">
@@ -192,7 +194,7 @@ function SecaoFeitas({ tarefas, hoje }: { tarefas: Tarefa[]; hoje: Dia }) {
         {aberta && (
           <motion.ul
             initial={{ height: 0, opacity: 0 }}
-            animate={{ height: 'auto', opacity: 1, transition: SUAVE }}
+            animate={{ height: 'auto', opacity: 1, transition: altura }}
             exit={{ height: 0, opacity: 0, transition: { duration: DURACAO.saida } }}
             className="flex flex-col overflow-hidden rounded-xl border border-linha bg-cartao"
           >
@@ -219,6 +221,7 @@ function ItemTarefa({ tarefa: t, hoje }: { tarefa: Tarefa; hoje: Dia }) {
   const r = useRepositorioTarefas()
   const [local, setLocal] = useState<boolean | null>(null)
   const [aberta, setAberta] = useState(false)
+  const altura = useTransicao(SUAVE)
   const feita = local ?? !!t.feitaEm
   const atrasada = !t.feitaEm && t.prazo != null && t.prazo < hoje
   const subFeitos = t.subitens.filter((s) => s.feito).length
@@ -307,7 +310,7 @@ function ItemTarefa({ tarefa: t, hoje }: { tarefa: Tarefa; hoje: Dia }) {
         {aberta && (
           <motion.ul
             initial={{ height: 0, opacity: 0 }}
-            animate={{ height: 'auto', opacity: 1, transition: SUAVE }}
+            animate={{ height: 'auto', opacity: 1, transition: altura }}
             exit={{ height: 0, opacity: 0, transition: { duration: DURACAO.saida } }}
             className="overflow-hidden pl-12"
           >
