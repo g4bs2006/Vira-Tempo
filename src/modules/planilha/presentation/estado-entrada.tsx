@@ -2,6 +2,7 @@ import { AnimatePresence, motion } from 'motion/react'
 import { CheckIcon, PencilIcon, XIcon } from 'lucide-react'
 import { Button, Tooltip, TooltipContent, TooltipTrigger, RAPIDO } from '@/shared/design-system'
 import { cn } from '@/shared/lib/cn'
+import { useEhCelular } from '@/shared/lib/use-eh-celular'
 import type { Entrada, EstadoEntrada } from '../domain/tipos'
 import { useFecharBloco } from './fechar-bloco'
 import { BotaoComecar } from './cronometro'
@@ -67,6 +68,7 @@ export function BotoesFecharBloco({
   className?: string
 }) {
   const { feito, ajustar, naoFiz } = useFecharBloco()
+  const celular = useEhCelular()
   if (entrada.estado !== 'planejada') return null
   if (variante === 'icone') {
     const botao = (rotulo: string, icone: React.ReactNode, f: () => void, destaque?: boolean) => (
@@ -104,7 +106,7 @@ export function BotoesFecharBloco({
   if (entrada.cronometroDesde) return <BotaoComecar alvo={{ entrada }} className={className} />
   return (
     <div className={cn('flex flex-wrap items-center gap-1.5', className)}>
-      <BotaoComecar alvo={{ entrada }} />
+      <BotaoComecar alvo={{ entrada }} variante={celular ? 'compacto' : 'texto'} />
       <Button size="sm" onClick={() => feito(entrada)} className="h-9 gap-1.5 px-3.5 md:h-8">
         <CheckIcon />
         Feito

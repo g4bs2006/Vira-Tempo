@@ -6,5 +6,5 @@ export { CronometroProvider, useCronometro, BarraDoCronometro, BotaoComecar } fr
 export { TelaDia } from './tela-dia'
 export { IconeGrupo, IconeTipoCampo } from './icones'
 export { MarcadorEstado, BotoesFecharBloco } from './estado-entrada'
-export { ValorExibido, textoHorario } from './editores'
+export { ValorExibido, textoHorario, EditorDeCampo } from './editores'
 export { TelaPeriodos } from './tela-periodos'

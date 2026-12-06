@@ -13,7 +13,7 @@ import { SincronizacaoProvider } from '@/shared/infra/sincronizacao'
 import { EventosProvider, TelaAgenda } from '@/modules/agenda'
 import { TelaMais } from '@/modules/ajustes'
 import { ContaProvider, criarContaSupabase, TelaEntrar, useConta } from '@/modules/conta'
-import { TelaHoje } from '@/modules/hoje'
+import { TelaHoje, TelaVirar } from '@/modules/hoje'
 import {
   CronometroProvider,
   EdicaoProvider,
@@ -55,6 +55,7 @@ function Aplicativo({ repositorios }: { repositorios: Repositorios }) {
             { path: '/', element: <TelaHoje /> },
             { path: '/dia/:dia?', element: <TelaDia /> },
             { path: '/agenda', element: <TelaAgenda /> },
+            { path: '/virar', element: <TelaVirar /> },
             { path: '/tarefas', element: <TelaTarefas /> },
             { path: '/mais', element: <TelaMais /> },
             { path: '/mais/periodos', element: <TelaPeriodos /> },

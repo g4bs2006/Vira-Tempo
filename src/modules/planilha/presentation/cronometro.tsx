@@ -144,7 +144,8 @@ export function BotaoComecar({
 }: {
   rotulo?: string
   alvo: { entrada: Entrada } | { grupoId: Id }
-  variante?: 'texto' | 'icone'
+  /** icone: discreto (planilha); compacto: ícone com contorno, do tamanho dos outros botões (celular). */
+  variante?: 'texto' | 'icone' | 'compacto'
   className?: string
 }) {
   const { rodando, comecar, parar } = useCronometro()
@@ -165,6 +166,18 @@ export function BotaoComecar({
       </Button>
     )
   }
+  if (variante === 'compacto')
+    return (
+      <Button
+        variant="outline"
+        size="icon"
+        aria-label={rotulo}
+        onClick={() => comecar(alvo)}
+        className={cn('size-9', className)}
+      >
+        <PlayIcon className="size-3.5 fill-current" />
+      </Button>
+    )
   if (variante === 'icone')
     return (
       <Tooltip>

@@ -2,6 +2,7 @@ import { AnimatePresence, motion } from 'motion/react'
 import { ArrowRightIcon, CalendarClockIcon, PalmtreeIcon, PlusIcon, TableIcon } from 'lucide-react'
 import { Link } from 'react-router'
 import {
+  Ampulheta,
   Badge,
   Button,
   Chip,
@@ -102,6 +103,12 @@ export function TelaHoje() {
           </div>
         </div>
         <div className="flex gap-2">
+          <Button variant="outline" size={celular ? 'icon' : 'default'} asChild>
+            <Link to="/virar" aria-label="Virar a ampulheta">
+              <Ampulheta className="size-4" />
+              {!celular && 'Virar a ampulheta'}
+            </Link>
+          </Button>
           <Button variant="outline" asChild>
             <Link to="/dia">
               <TableIcon />
@@ -132,6 +139,7 @@ export function TelaHoje() {
             animate={{ opacity: 1, transition: SUAVE }}
             className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_340px]"
           >
+            {minutosAgora() >= 18 * 60 && <ConviteDaNoite />}
             <div className="flex min-w-0 flex-col gap-6">
               <section aria-labelledby="titulo-metas" className="flex flex-col gap-2">
                 <div className="flex items-center justify-between px-1">
@@ -358,5 +366,27 @@ function EsqueletoHoje() {
         </div>
       </div>
     </div>
+  )
+}
+
+/** À noite, o Hoje sugere a revisão (os lembretes de verdade vêm na fase 6). */
+function ConviteDaNoite() {
+  return (
+    <motion.div
+      initial={{ opacity: 0, y: -6 }}
+      animate={{ opacity: 1, y: 0, transition: SUAVE }}
+      className="flex items-center gap-3 rounded-xl border border-linha bg-cartao p-4 lg:col-span-2"
+    >
+      <span className="grid size-10 shrink-0 place-items-center rounded-lg bg-acao text-acao-texto">
+        <Ampulheta className="size-5" virando />
+      </span>
+      <div className="flex min-w-0 flex-1 flex-col">
+        <p className="text-[15px]">Fim do dia?</p>
+        <p className="text-[13px] text-texto-3">Feche os blocos e veja o que passa para amanhã.</p>
+      </div>
+      <Button asChild className="shrink-0">
+        <Link to="/virar">Virar</Link>
+      </Button>
+    </motion.div>
   )
 }
