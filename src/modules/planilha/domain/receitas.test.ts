@@ -14,6 +14,12 @@ describe('receitas', () => {
     expect(porId.dieta!.meta).toMatchObject({ valor: 6, frequencia: 'semana' })
     expect(porId.agua!.meta).toMatchObject({ valor: 8 })
     expect(porId.sono!.meta).toBeUndefined()
+    // trabalho: 40h por semana em banco de horas
+    expect(porId.trabalho!.meta).toMatchObject({
+      valor: 2400,
+      frequencia: 'semana',
+      politica: { tipo: 'banco' },
+    })
   })
 
   it('o assistente acha pela língua do usuário, sem internet', () => {
@@ -21,6 +27,8 @@ describe('receitas', () => {
     expect(buscarReceitas('academia')[0]?.id).toBe('treino')
     expect(buscarReceitas('praticar violão')[0]?.id).toBe('musica')
     expect(buscarReceitas('beber agua')[0]?.id).toBe('agua')
+    expect(buscarReceitas('blocos de trabalho')[0]?.id).toBe('trabalho')
+    expect(buscarReceitas('freela')[0]?.id).toBe('trabalho')
     expect(buscarReceitas('xyz')).toEqual([])
   })
 
