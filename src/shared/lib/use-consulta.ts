@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 
-type Assinar = (ouvinte: () => void) => () => void
+export type Assinar = (ouvinte: () => void) => () => void
 
 /**
  * Lê dados de um repositório e relê quando ele avisa que mudou.

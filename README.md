@@ -9,11 +9,23 @@ planeja quanto e quando, registra o que fez, e o que faltou volta na próxima ve
 - Capturas de tela: [docs/telas/](docs/telas/)
 - Prompts dos agentes: [docs/agentes/](docs/agentes/)
 
-Situação: fase 1 completa (Hoje, Dia, fechar bloco, + Registrar, Tarefas,
-Agenda com dia/4 dias/semana/mês, cronômetro e Virar a ampulheta) e fase 2 em
-andamento (editar no lugar: grupos, colunas, opções, metas, períodos e folga),
-com conta e dados de verdade no Supabase do PequiDev (schema `vira_tempo`,
-decisões 0007 e 0008). Funciona sem internet: grava no aparelho e sobe depois.
+Situação:
+
+- **Fase 1** — Hoje, Dia, fechar bloco, + Registrar, Tarefas, Agenda
+  (dia/3 dias/semana/mês), cronômetro e Virar a ampulheta.
+- **Fase 2** — editar no lugar: grupos, colunas, opções, metas, períodos,
+  folga e o assistente "Acompanhar algo novo" (receitas).
+- **Fase 3** — conta com e-mail e senha no Supabase do PequiDev (schema
+  `vira_tempo`), cópia local em IndexedDB e sincronização por campo entre
+  aparelhos (decisões 0007, 0008 e 0010). Entrar com Google fica para depois.
+- **Fase 4** — planejamento: modelos de dia e de semana, arrastar blocos na
+  agenda e aviso de meta não coberta.
+- **Fase 5** — gráficos (planejado × feito e saldo por meta) e revisão da
+  semana.
+- **Fase 6** — lembretes por push: antes de cada bloco e para virar a
+  ampulheta à noite (decisão 0011).
+
+Funciona sem internet: grava no aparelho e sobe depois.
 
 ## Como rodar
 
@@ -28,7 +40,8 @@ VITE_DADOS=exemplo npm run dev   # sem login, com dados de exemplo em memória
 O app já aponta para o Supabase do PequiDev (a chave publicável fica no
 código; quem protege os dados é o RLS). Para outro projeto, defina
 `VITE_SUPABASE_URL` e `VITE_SUPABASE_PUBLISHABLE_KEY` num `.env.local`. O banco
-está em `supabase/migrations/`.
+está em `supabase/migrations/` e a função que envia os lembretes em
+`supabase/functions/lembretes/`.
 
 | Script | O que faz |
 |---|---|
@@ -51,9 +64,12 @@ Monolito modular: um módulo só importa outro pelo `index.ts` dele.
 src/app                 rotas, provedores e composição (o único lugar que sabe que os dados são de exemplo)
 src/modules/planilha    grupos, campos, períodos, entradas, metas, saldo; telas Dia e + Registrar
 src/modules/tarefas     tarefas e subitens; tela Tarefas
-src/modules/agenda      eventos; Agenda (em breve)
+src/modules/agenda      eventos; Agenda, modelos e arrastar blocos
 src/modules/hoje        tela Hoje (compõe planilha, tarefas e agenda)
-src/modules/ajustes     tela Mais (tema, conta)
+src/modules/ajustes     tela Mais (tema, lembretes, conta)
+src/modules/graficos    gráficos das metas e revisão da semana
+src/modules/lembretes   preferências de lembrete e Web Push
+src/modules/boas-vindas primeira vez: escolher o que acompanhar
 src/modules/conta       entrar e criar conta com e-mail e senha
 src/shared/design-system  componentes shadcn/ui, animações e tokens
 src/shared/infra        Supabase, cópia local e fila de envio

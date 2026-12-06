@@ -16,6 +16,7 @@ import { ContaProvider, criarContaSupabase, TelaEntrar, useConta } from '@/modul
 import { TelaHoje, TelaVirar } from '@/modules/hoje'
 import { TelaBoasVindas } from '@/modules/boas-vindas'
 import { TelaGraficos, TelaRevisao } from '@/modules/graficos'
+import { LembretesProvider } from '@/modules/lembretes'
 import {
   CronometroProvider,
   EdicaoProvider,
@@ -39,15 +40,20 @@ function Aplicativo({ repositorios }: { repositorios: Repositorios }) {
               <PlanilhaProvider repositorios={repositorios.planilha}>
                 <TarefasProvider repositorio={repositorios.tarefas}>
                   <EventosProvider repositorio={repositorios.eventos}>
-                    <FecharBlocoProvider>
-                      <RegistrarProvider>
-                        <EdicaoProvider>
-                          <CronometroProvider>
-                            <Layout />
-                          </CronometroProvider>
-                        </EdicaoProvider>
-                      </RegistrarProvider>
-                    </FecharBlocoProvider>
+                    <LembretesProvider
+                      repositorio={repositorios.lembretes}
+                      notificador={repositorios.notificador}
+                    >
+                      <FecharBlocoProvider>
+                        <RegistrarProvider>
+                          <EdicaoProvider>
+                            <CronometroProvider>
+                              <Layout />
+                            </CronometroProvider>
+                          </EdicaoProvider>
+                        </RegistrarProvider>
+                      </FecharBlocoProvider>
+                    </LembretesProvider>
                   </EventosProvider>
                 </TarefasProvider>
               </PlanilhaProvider>

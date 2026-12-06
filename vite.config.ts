@@ -34,7 +34,11 @@ export default defineConfig({
           { src: 'icone.svg', sizes: 'any', type: 'image/svg+xml' },
         ],
       },
-      workbox: { globPatterns: ['**/*.{js,css,html,svg,png,woff2}'] },
+      workbox: {
+        globPatterns: ['**/*.{js,css,html,svg,png,woff2}'],
+        // push e clique nas notificações (lembretes, fase 6)
+        importScripts: ['sw-lembretes.js'],
+      },
     }),
   ],
   build: {
@@ -43,10 +47,19 @@ export default defineConfig({
         // bibliotecas em pacotes próprios: mudam pouco e ficam no cache entre deploys
         codeSplitting: {
           groups: [
-            { name: 'react', test: /node_modules[\\/](react|react-dom|react-router|scheduler)[\\/]/ },
+            {
+              name: 'react',
+              test: /node_modules[\\/](react|react-dom|react-router|scheduler)[\\/]/,
+            },
             { name: 'supabase', test: /node_modules[\\/]@supabase[\\/]/ },
-            { name: 'interface', test: /node_modules[\\/](radix-ui|@radix-ui|cmdk|vaul|sonner|react-day-picker|@tanstack)[\\/]/ },
-            { name: 'movimento', test: /node_modules[\\/](motion|motion-dom|motion-utils|framer-motion)[\\/]/ },
+            {
+              name: 'interface',
+              test: /node_modules[\\/](radix-ui|@radix-ui|cmdk|vaul|sonner|react-day-picker|@tanstack)[\\/]/,
+            },
+            {
+              name: 'movimento',
+              test: /node_modules[\\/](motion|motion-dom|motion-utils|framer-motion)[\\/]/,
+            },
             { name: 'datas', test: /node_modules[\\/](date-fns|@date-fns)[\\/]/ },
             { name: 'icones', test: /node_modules[\\/]lucide-react[\\/]/ },
           ],

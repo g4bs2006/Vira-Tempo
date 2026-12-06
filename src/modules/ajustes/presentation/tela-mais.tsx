@@ -19,6 +19,7 @@ import { armazenamento } from '@/shared/infra/armazenamento'
 import { usePendentes } from '@/shared/infra/sincronizacao'
 import { useConta } from '@/modules/conta'
 import { useEdicao } from '@/modules/planilha'
+import { SecaoLembretes } from '@/modules/lembretes'
 import { hoje as hojeSP } from '@/shared/lib/datas'
 import {
   Ampulheta,
@@ -142,6 +143,8 @@ export function TelaMais() {
           <ChevronRightIcon className="size-4 text-texto-4" />
         </button>
       </motion.section>
+
+      <SecaoLembretes />
 
       <Conta />
 

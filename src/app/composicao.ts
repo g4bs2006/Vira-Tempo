@@ -13,6 +13,14 @@ import {
   criarRepositorioTarefasNuvem,
   type RepositorioTarefas,
 } from '@/modules/tarefas'
+import {
+  criarNotificadorExemplo,
+  criarNotificadorNuvem,
+  criarRepositorioLembretesExemplo,
+  criarRepositorioLembretesNuvem,
+  type Notificador,
+  type RepositorioLembretes,
+} from '@/modules/lembretes'
 import { criarArmazemIndexedDB, type Armazem } from '@/shared/infra/armazem'
 import { criarFila, type Fila, type Pendente } from '@/shared/infra/fila'
 import type { Linha } from '@/shared/infra/nuvem'
@@ -30,6 +38,8 @@ export interface Repositorios {
   planilha: RepositoriosPlanilha
   tarefas: RepositorioTarefas
   eventos: RepositorioEventos
+  lembretes: RepositorioLembretes
+  notificador: Notificador
   fila: Fila | null
 }
 
@@ -39,6 +49,8 @@ export function repositoriosDeExemplo(): Repositorios {
     planilha: criarRepositoriosPlanilhaExemplo(),
     tarefas: criarRepositorioTarefasExemplo(espaco),
     eventos: criarRepositorioEventosExemplo(espaco),
+    lembretes: criarRepositorioLembretesExemplo(espaco),
+    notificador: criarNotificadorExemplo(),
     fila: null,
   }
 }
@@ -51,13 +63,21 @@ export async function repositoriosDaNuvem(): Promise<Repositorios> {
   await trazerFilaAntiga(armazem, chaveDaFila)
   const fila = criarFila(cliente, chaveDaFila, { armazem })
   await fila.carregar()
-  const [planilha, tarefas, eventos] = await Promise.all([
+  const [planilha, tarefas, eventos, lembretes] = await Promise.all([
     criarRepositoriosPlanilhaNuvem(cliente, espaco, fila),
     criarRepositorioTarefasNuvem(cliente, espaco.id, fila),
     criarRepositorioEventosNuvem(cliente, espaco.id, fila),
+    criarRepositorioLembretesNuvem(cliente, espaco.id, fila),
   ])
   void fila.enviar()
-  return { planilha, tarefas, eventos, fila }
+  return {
+    planilha,
+    tarefas,
+    eventos,
+    lembretes,
+    notificador: criarNotificadorNuvem(espaco.id),
+    fila,
+  }
 }
 
 /**

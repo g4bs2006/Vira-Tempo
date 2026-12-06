@@ -246,3 +246,19 @@ o que foi escolhido (a opção mais simples) e por quê. O Gabriel responde depo
     com a semana anterior; metas que ainda não valeram na semana (ex.: domingo
     sem meta de estudo) aparecem como "ainda não valeu". As fichas mostram o
     mesmo resumo do rodapé da planilha (média, contagem, sim/não).
+
+---
+
+# Dúvidas — Fase 6: lembretes
+
+58. **Só blocos planejados com horário** geram o lembrete "antes de cada bloco"
+    (os da planilha sem horário não). Eventos da agenda ainda não avisam.
+
+59. **Antecedência única** para todos os blocos (na hora, 5, 10, 15 ou 30 min).
+    Por grupo (ex.: treino 30 min antes) pode vir depois.
+
+60. **O convite da noite sai todo dia**, mesmo sem blocos abertos. Dá para
+    pular quando não há nada para fechar, se incomodar.
+
+61. **Lembretes valem para todos os aparelhos inscritos** do espaço. Desligar
+    um aparelho não desliga os outros nem apaga as preferências.
