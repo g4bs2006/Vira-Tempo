@@ -42,7 +42,11 @@ test('arrastar um bloco para outro horário, com Desfazer', async ({ page }) => 
   await bloco.scrollIntoViewIfNeeded()
   const caixa = (await bloco.boundingBox())!
   const nome = (await bloco.getAttribute('aria-label'))!
-  await arrastar(page, { x: caixa.x + 20, y: caixa.y + 8 }, { x: caixa.x + 20, y: caixa.y + 8 - 52 * 2 })
+  await arrastar(
+    page,
+    { x: caixa.x + 20, y: caixa.y + 8 },
+    { x: caixa.x + 20, y: caixa.y + 8 - 52 * 2 },
+  )
   await expect(page.getByText(/^Movido para/)).toBeVisible()
   await expect(page.getByRole('button', { name: nome, exact: true })).toHaveCount(0)
   await page.getByRole('button', { name: 'Desfazer' }).click()
@@ -55,8 +59,16 @@ test('arrastar um grupo da paleta para a grade planeja ali', async ({ page }) =>
   await expect(coluna).toBeVisible()
   const chip = (await page.locator('[data-paleta="Treino"]').boundingBox())!
   const c = (await coluna.boundingBox())!
-  const grade = (await page.locator('[data-coluna-dia]').first().locator('xpath=../..').boundingBox())!
+  const grade = (await page
+    .locator('[data-coluna-dia]')
+    .first()
+    .locator('xpath=../..')
+    .boundingBox())!
   // um ponto visível da coluna (a grade rola por dentro), na beirada direita, longe dos blocos
-  await arrastar(page, { x: chip.x + 10, y: chip.y + 10 }, { x: c.x + c.width - 6, y: grade.y + grade.height - 20 })
+  await arrastar(
+    page,
+    { x: chip.x + 10, y: chip.y + 10 },
+    { x: c.x + c.width - 6, y: grade.y + grade.height - 20 },
+  )
   await expect(page.getByText('Bloco planejado')).toBeVisible()
 })

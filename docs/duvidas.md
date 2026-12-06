@@ -225,3 +225,24 @@ o que foi escolhido (a opção mais simples) e por quê. O Gabriel responde depo
 53. **Aviso de cobertura** só para metas de atividades (grupos de várias
     vezes por dia): água e dieta não se planejam em blocos. Nos dias futuros
     conta a meta base; a dívida é cobrada na próxima vez (hoje).
+
+---
+
+# Dúvidas — Fase 5: gráficos e revisões
+
+54. **Um gráfico por meta, não um painel de todas.** Os filtros (meta e
+    intervalo: 2 semanas, 8 semanas, 6 meses) ficam numa linha acima. No
+    celular os dois gráficos deslizam lado a lado; no computador ficam juntos.
+
+55. **Planejado × feito em colunas, saldo em linha.** Feito é a coluna cheia,
+    planejado é o contorno tracejado e a meta é um traço na cor de atenção.
+    No saldo, a parte abaixo de zero ganha um véu: é a dívida que volta. Todo
+    gráfico tem "Tabela" com os mesmos números em texto.
+
+56. **A mesma meta em vários períodos** (ex.: Estudar no semestre e nas
+    férias) vira uma série só, juntando pelo nome e pelo campo.
+
+57. **Revisão da semana** vai de domingo a sábado. Compara os totais por grupo
+    com a semana anterior; metas que ainda não valeram na semana (ex.: domingo
+    sem meta de estudo) aparecem como "ainda não valeu". As fichas mostram o
+    mesmo resumo do rodapé da planilha (média, contagem, sim/não).

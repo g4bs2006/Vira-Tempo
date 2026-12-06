@@ -33,6 +33,18 @@ for (const tema of ['claro', 'escuro'] as const) {
       await page.screenshot({ path: `${DESTINO}/dia-${info.project.name}-${tema}.png` })
     })
 
+    test('graficos', async ({ page }, info) => {
+      await page.goto('/graficos')
+      await esperarCalmo(page)
+      await page.screenshot({ path: `${DESTINO}/graficos-${info.project.name}-${tema}.png` })
+    })
+
+    test('revisao', async ({ page }, info) => {
+      await page.goto('/revisao')
+      await esperarCalmo(page)
+      await page.screenshot({ path: `${DESTINO}/revisao-${info.project.name}-${tema}.png` })
+    })
+
     test('tarefas', async ({ page }, info) => {
       await page.goto('/tarefas')
       await esperarCalmo(page)

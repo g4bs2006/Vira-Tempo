@@ -12,6 +12,8 @@ import {
   CloudUploadIcon,
   LogOutIcon,
   PlusIcon,
+  ChartColumnIcon,
+  NotebookTextIcon,
 } from 'lucide-react'
 import { armazenamento } from '@/shared/infra/armazenamento'
 import { usePendentes } from '@/shared/infra/sincronizacao'
@@ -38,6 +40,18 @@ const TEMAS: { valor: Tema; rotulo: string; icone: React.ReactNode }[] = [
 ]
 
 const CONFIGURACOES = [
+  {
+    rotulo: 'Gráficos',
+    descricao: 'Planejado × feito e o saldo de cada meta',
+    icone: ChartColumnIcon,
+    para: '/graficos',
+  },
+  {
+    rotulo: 'Revisão da semana',
+    descricao: 'Metas cumpridas, horas por grupo e médias',
+    icone: NotebookTextIcon,
+    para: '/revisao',
+  },
   {
     rotulo: 'Períodos',
     descricao: 'Férias, semestre e o período padrão',

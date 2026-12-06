@@ -1,5 +1,12 @@
 import { AnimatePresence, motion } from 'motion/react'
-import { ArrowRightIcon, CalendarClockIcon, PalmtreeIcon, PlusIcon, TableIcon } from 'lucide-react'
+import {
+  ArrowRightIcon,
+  CalendarClockIcon,
+  ChartColumnIcon,
+  PalmtreeIcon,
+  PlusIcon,
+  TableIcon,
+} from 'lucide-react'
 import { Link } from 'react-router'
 import {
   Ampulheta,
@@ -146,16 +153,24 @@ export function TelaHoje() {
                   <h2 id="titulo-metas" className="text-[15px]">
                     Metas
                   </h2>
-                  <Button
-                    variant="ghost"
-                    size="sm"
-                    className="-mr-2 gap-1 text-texto-3"
-                    aria-label="Nova meta"
-                    onClick={() => novaMeta(hoje)}
-                  >
-                    <PlusIcon />
-                    Meta
-                  </Button>
+                  <div className="-mr-2 flex items-center">
+                    <Button variant="ghost" size="sm" className="gap-1 text-texto-3" asChild>
+                      <Link to="/graficos" aria-label="Gráficos das metas">
+                        <ChartColumnIcon />
+                        Gráficos
+                      </Link>
+                    </Button>
+                    <Button
+                      variant="ghost"
+                      size="sm"
+                      className="gap-1 text-texto-3"
+                      aria-label="Nova meta"
+                      onClick={() => novaMeta(hoje)}
+                    >
+                      <PlusIcon />
+                      Meta
+                    </Button>
+                  </div>
                 </div>
                 {dados.metas.length === 0 ? (
                   <p className="rounded-xl border border-linha bg-cartao p-4 text-sm text-texto-3">
