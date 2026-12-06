@@ -15,6 +15,14 @@ export interface RepositorioBiblioteca extends Assinavel {
   espaco(): Promise<Espaco>
   grupos(): Promise<Grupo[]>
   campos(): Promise<Campo[]>
+  /** Grava o grupo; a ordem de `campoIds` é a ordem das colunas. */
+  salvarGrupo(grupo: Grupo): Promise<void>
+  salvarCampo(campo: Campo): Promise<void>
+  /** Exclusão por lápide: os dados ficam (decisão 0003). */
+  excluirGrupo(id: Id): Promise<void>
+  restaurarGrupo(id: Id): Promise<void>
+  excluirCampo(id: Id): Promise<void>
+  restaurarCampo(id: Id): Promise<void>
 }
 
 export interface RepositorioPeriodos extends Assinavel {
@@ -23,6 +31,14 @@ export interface RepositorioPeriodos extends Assinavel {
   folgas(): Promise<Folga[]>
   /** Primeiro dia com dados no espaço. */
   inicioDoHistorico(): Promise<Dia>
+  salvarPeriodo(periodo: Periodo): Promise<void>
+  excluirPeriodo(id: Id): Promise<void>
+  restaurarPeriodo(id: Id): Promise<void>
+  salvarMeta(meta: Meta): Promise<void>
+  excluirMeta(id: Id): Promise<void>
+  restaurarMeta(id: Id): Promise<void>
+  salvarFolga(folga: Folga): Promise<void>
+  excluirFolga(id: Id): Promise<void>
 }
 
 export interface RepositorioEntradas extends Assinavel {

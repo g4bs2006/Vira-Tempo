@@ -1,4 +1,20 @@
 import {
+  BikeIcon,
+  BrainIcon,
+  BriefcaseIcon,
+  CodeIcon,
+  CoffeeIcon,
+  FootprintsIcon,
+  GuitarIcon,
+  HeartIcon,
+  HomeIcon,
+  LanguagesIcon,
+  LeafIcon,
+  PaletteIcon,
+  PawPrintIcon,
+  PiggyBankIcon,
+  PillIcon,
+  SparklesIcon,
   AlignLeftIcon,
   BookMarkedIcon,
   BookOpenIcon,
@@ -27,7 +43,27 @@ const GRUPOS: Record<string, LucideIcon> = {
   lua: MoonIcon,
   copo: GlassWaterIcon,
   sorriso: SmileIcon,
+  corrida: FootprintsIcon,
+  bicicleta: BikeIcon,
+  coracao: HeartIcon,
+  remedio: PillIcon,
+  cerebro: BrainIcon,
+  idioma: LanguagesIcon,
+  codigo: CodeIcon,
+  trabalho: BriefcaseIcon,
+  dinheiro: PiggyBankIcon,
+  casa: HomeIcon,
+  cafe: CoffeeIcon,
+  musica: GuitarIcon,
+  arte: PaletteIcon,
+  planta: LeafIcon,
+  pet: PawPrintIcon,
+  brilho: SparklesIcon,
+  circulo: CircleDotIcon,
 }
+
+/** Ícones que dá para escolher para um grupo. */
+export const ICONES_DE_GRUPO = Object.keys(GRUPOS)
 
 export function IconeGrupo({ icone, className }: { icone: string; className?: string }) {
   const I = GRUPOS[icone] ?? CircleDotIcon

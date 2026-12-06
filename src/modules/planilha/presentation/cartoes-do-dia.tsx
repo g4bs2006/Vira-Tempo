@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { AnimatePresence, motion } from 'motion/react'
-import { ChevronDownIcon, PlusIcon } from 'lucide-react'
+import { ChevronDownIcon, PencilIcon, PlusIcon, Settings2Icon } from 'lucide-react'
 import { Button, Chip, SUAVE, DURACAO, ITEM_DE_LISTA, useTransicao } from '@/shared/design-system'
 import { cn } from '@/shared/lib/cn'
 import { editarValor, type DadosDoDia } from '../application/casos'
@@ -13,6 +13,7 @@ import { BotoesFecharBloco, MarcadorEstado } from './estado-entrada'
 import { useFecharBloco } from './fechar-bloco'
 import { IconeGrupo, IconeTipoCampo } from './icones'
 import { useRegistrar } from './registrar'
+import { useEdicao } from './edicao'
 
 function camposDoGrupo(grupo: Grupo, campos: Map<string, Campo>): Campo[] {
   return grupo.campoIds.map((id) => campos.get(id)).filter((c): c is Campo => !!c)
@@ -35,6 +36,7 @@ export function CartoesDoDia({ dados }: { dados: DadosDoDia }) {
           aoAlternar={() => setAberto((a) => (a === g.id ? null : g.id))}
         />
       ))}
+      <BotaoNovoGrupo dia={dados.dia} />
     </div>
   )
 }
@@ -50,10 +52,7 @@ function CartaoFicha({ dados }: { dados: DadosDoDia }) {
           const e = dados.entradas.find((x) => x.grupoId === g.id)
           return (
             <div key={g.id} className="border-t border-linha py-1.5 first:border-t-0">
-              <p className="flex items-center gap-2 px-2 py-1 text-[13px] text-texto-2">
-                <IconeGrupo icone={g.icone} className="size-3.5" />
-                {g.nome}
-              </p>
+              <BotaoEditarGrupo grupo={g} dia={dados.dia} />
               <div className="grid grid-cols-2 gap-x-1">
                 {camposDoGrupo(g, dados.campos).map((c) => (
                   <div
@@ -195,6 +194,9 @@ function CartaoGrupo({
               {entradas.length === 0 && (
                 <li className="px-2 py-3 text-sm text-texto-3">Nada por aqui ainda.</li>
               )}
+              <li>
+                <EditarGrupoNoCartao grupo={grupo} dia={dia} />
+              </li>
             </ul>
           </motion.div>
         )}
@@ -274,5 +276,50 @@ function EntradaNoCartao({ entrada: e, campos }: { entrada: Entrada; campos: Cam
       </button>
       {planejada && <BotoesFecharBloco entrada={e} className="mt-3 pl-[30px]" />}
     </div>
+  )
+}
+
+/** Nome do grupo da ficha; tocar edita o grupo e as colunas. */
+function BotaoEditarGrupo({ grupo, dia }: { grupo: Grupo; dia: string }) {
+  const { editarGrupo } = useEdicao()
+  return (
+    <button
+      type="button"
+      onClick={() => editarGrupo(grupo.id, dia)}
+      aria-label={`Editar ${grupo.nome}`}
+      className="flex min-h-9 w-full cursor-pointer items-center gap-2 rounded-md px-2 text-left text-[13px] text-texto-2 transition-colors active:bg-hover"
+    >
+      <IconeGrupo icone={grupo.icone} className="size-3.5" />
+      {grupo.nome}
+      <PencilIcon className="ml-auto size-3.5 text-texto-4" />
+    </button>
+  )
+}
+
+function EditarGrupoNoCartao({ grupo, dia }: { grupo: Grupo; dia: string }) {
+  const { editarGrupo } = useEdicao()
+  return (
+    <Button
+      variant="ghost"
+      className="w-full justify-start gap-2 text-texto-3"
+      onClick={() => editarGrupo(grupo.id, dia)}
+    >
+      <Settings2Icon />
+      Editar {grupo.nome.toLowerCase()} e colunas
+    </Button>
+  )
+}
+
+function BotaoNovoGrupo({ dia }: { dia: string }) {
+  const { novoGrupo } = useEdicao()
+  return (
+    <button
+      type="button"
+      onClick={() => novoGrupo(dia)}
+      className="flex min-h-12 cursor-pointer items-center justify-center gap-2 rounded-xl border border-dashed border-linha-2 text-sm text-texto-3 transition-colors active:bg-hover"
+    >
+      <PlusIcon className="size-4" />
+      Novo grupo
+    </button>
   )
 }

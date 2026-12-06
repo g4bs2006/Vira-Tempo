@@ -31,6 +31,7 @@ import {
   useAssinaturasPlanilha,
   usePlanilha,
   useRegistrar,
+  useEdicao,
   type Campo,
   type DadosDoDia,
 } from '@/modules/planilha'
@@ -49,6 +50,7 @@ export function TelaHoje() {
   const assinaturas = useAssinaturasPlanilha()
   const celular = useEhCelular()
   const registrarNovo = useRegistrar()
+  const { novaMeta } = useEdicao()
 
   const { dados, carregando } = useConsulta(
     async () => {
@@ -132,9 +134,21 @@ export function TelaHoje() {
           >
             <div className="flex min-w-0 flex-col gap-6">
               <section aria-labelledby="titulo-metas" className="flex flex-col gap-2">
-                <h2 id="titulo-metas" className="px-1 text-[15px]">
-                  Metas
-                </h2>
+                <div className="flex items-center justify-between px-1">
+                  <h2 id="titulo-metas" className="text-[15px]">
+                    Metas
+                  </h2>
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    className="-mr-2 gap-1 text-texto-3"
+                    aria-label="Nova meta"
+                    onClick={() => novaMeta(hoje)}
+                  >
+                    <PlusIcon />
+                    Meta
+                  </Button>
+                </div>
                 {dados.metas.length === 0 ? (
                   <p className="rounded-xl border border-linha bg-cartao p-4 text-sm text-texto-3">
                     {dados.dia.folga

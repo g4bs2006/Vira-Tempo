@@ -15,10 +15,12 @@ import { TelaMais } from '@/modules/ajustes'
 import { ContaProvider, criarContaSupabase, TelaEntrar, useConta } from '@/modules/conta'
 import { TelaHoje } from '@/modules/hoje'
 import {
+  EdicaoProvider,
   FecharBlocoProvider,
   PlanilhaProvider,
   RegistrarProvider,
   TelaDia,
+  TelaPeriodos,
 } from '@/modules/planilha'
 import { TarefasProvider, TelaTarefas } from '@/modules/tarefas'
 import { MODO, repositoriosDaNuvem, repositoriosDeExemplo, type Repositorios } from './composicao'
@@ -36,7 +38,9 @@ function Aplicativo({ repositorios }: { repositorios: Repositorios }) {
                   <EventosProvider repositorio={repositorios.eventos}>
                     <FecharBlocoProvider>
                       <RegistrarProvider>
-                        <Layout />
+                        <EdicaoProvider>
+                          <Layout />
+                        </EdicaoProvider>
                       </RegistrarProvider>
                     </FecharBlocoProvider>
                   </EventosProvider>
@@ -50,6 +54,7 @@ function Aplicativo({ repositorios }: { repositorios: Repositorios }) {
             { path: '/agenda', element: <TelaAgenda /> },
             { path: '/tarefas', element: <TelaTarefas /> },
             { path: '/mais', element: <TelaMais /> },
+            { path: '/mais/periodos', element: <TelaPeriodos /> },
             { path: '*', element: <TelaHoje /> },
           ],
         },

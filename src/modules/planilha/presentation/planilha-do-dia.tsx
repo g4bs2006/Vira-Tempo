@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react'
 import { AnimatePresence, motion } from 'motion/react'
-import { ChevronRightIcon, PlusIcon, Trash2Icon } from 'lucide-react'
+import { ChevronRightIcon, PlusIcon, Settings2Icon, Trash2Icon } from 'lucide-react'
 import { flexRender, getCoreRowModel, useReactTable, type ColumnDef } from '@tanstack/react-table'
 import {
   Button,
@@ -23,6 +23,7 @@ import { BotoesFecharBloco, MarcadorEstado } from './estado-entrada'
 import { useFecharBloco } from './fechar-bloco'
 import { IconeGrupo, IconeTipoCampo } from './icones'
 import { useRegistrar } from './registrar'
+import { useEdicao } from './edicao'
 
 const LARGURA: Record<TipoCampo, number> = {
   simnao: 84,
@@ -51,12 +52,47 @@ function valorDaEntrada(e: Entrada, campoId: string) {
       : e.planejado[campoId]
 }
 
-function CabecalhoColuna({ campo }: { campo: Campo }) {
+/** Cabeçalho da coluna: ícone do tipo + nome. Clicar edita a coluna (editar onde se vê). */
+function CabecalhoColuna({ campo, dia }: { campo: Campo; dia: string }) {
+  const { editarColuna } = useEdicao()
   return (
-    <span className="flex items-center gap-1.5">
+    <button
+      type="button"
+      onClick={() => editarColuna(campo.id, campo.grupoId, dia)}
+      aria-label={`Editar coluna ${campo.nome}`}
+      className="-mx-2 flex h-7 max-w-[calc(100%+1rem)] cursor-pointer items-center gap-1.5 rounded-sm px-2 transition-colors hover:bg-hover hover:text-texto"
+    >
       <IconeTipoCampo tipo={campo.config.tipo} />
       <span className="truncate">{campo.nome}</span>
-    </span>
+    </button>
+  )
+}
+
+function BotaoNovaColuna({
+  grupo,
+  dia,
+  className,
+}: {
+  grupo: Grupo
+  dia: string
+  className?: string
+}) {
+  const { novaColuna } = useEdicao()
+  return (
+    <Tooltip>
+      <TooltipTrigger asChild>
+        <Button
+          variant="ghost"
+          size="icon-sm"
+          aria-label={`Nova coluna em ${grupo.nome}`}
+          onClick={() => novaColuna(grupo.id, dia)}
+          className={cn('size-7', className)}
+        >
+          <PlusIcon />
+        </Button>
+      </TooltipTrigger>
+      <TooltipContent>Nova coluna</TooltipContent>
+    </Tooltip>
   )
 }
 
@@ -87,6 +123,7 @@ export function PlanilhaDoDia({ dados }: { dados: DadosDoDia }) {
             aoAlternar={() => alternar(g.id)}
           />
         ))}
+        <NovoGrupoPainel dia={dados.dia} />
       </div>
     </div>
   )
@@ -110,10 +147,7 @@ function FichaDoDia({ dados }: { dados: DadosDoDia }) {
                   colSpan={g.campoIds.length}
                   className="border-r border-linha px-3 py-2 text-left font-normal text-texto-2 last:border-r-0"
                 >
-                  <span className="flex items-center gap-2">
-                    <IconeGrupo icone={g.icone} />
-                    {g.nome}
-                  </span>
+                  <CabecalhoFicha grupo={g} dia={dados.dia} />
                 </th>
               ))}
             </tr>
@@ -128,7 +162,7 @@ function FichaDoDia({ dados }: { dados: DadosDoDia }) {
                       i === arr.length - 1 && 'border-r border-linha',
                     )}
                   >
-                    <CabecalhoColuna campo={c} />
+                    <CabecalhoColuna campo={c} dia={dados.dia} />
                   </th>
                 )),
               )}
@@ -183,6 +217,7 @@ function GrupoColapsavel({
   aoAlternar: () => void
 }) {
   const registrarNovo = useRegistrar()
+  const { editarGrupo } = useEdicao()
   const larguraAberta =
     L_ESTADO + L_HORARIO + campos.reduce((s, c) => s + LARGURA[c.config.tipo], 0) + L_ACOES + 2
   const planejadas = entradas.filter((e) => e.estado === 'planejada').length
@@ -217,6 +252,19 @@ function GrupoColapsavel({
           <span className="truncate font-medium">{grupo.nome}</span>
           <span className="ml-1 numeros text-xs text-texto-4">{entradas.length}</span>
         </button>
+        <Tooltip>
+          <TooltipTrigger asChild>
+            <Button
+              variant="ghost"
+              size="icon-sm"
+              aria-label={`Editar ${grupo.nome}`}
+              onClick={() => editarGrupo(grupo.id, dia)}
+            >
+              <Settings2Icon />
+            </Button>
+          </TooltipTrigger>
+          <TooltipContent>Editar grupo</TooltipContent>
+        </Tooltip>
         <Tooltip>
           <TooltipTrigger asChild>
             <Button
@@ -350,7 +398,7 @@ function TabelaDoGrupo({
       ...campos.map<ColumnDef<Entrada>>((c) => ({
         id: c.id,
         size: LARGURA[c.config.tipo],
-        header: () => <CabecalhoColuna campo={c} />,
+        header: () => <CabecalhoColuna campo={c} dia={dia} />,
         cell: ({ row }) => {
           const e = row.original
           return (
@@ -366,7 +414,11 @@ function TabelaDoGrupo({
       {
         id: 'acoes',
         size: L_ACOES,
-        header: () => <span className="sr-only">Ações</span>,
+        header: () => (
+          <div className="flex justify-end">
+            <BotaoNovaColuna grupo={grupo} dia={dia} className="-mr-2" />
+          </div>
+        ),
         cell: ({ row }) => (
           <div className="flex items-center justify-end gap-0.5 pr-1">
             <BotoesFecharBloco entrada={row.original} variante="icone" />
@@ -388,7 +440,7 @@ function TabelaDoGrupo({
         ),
       },
     ],
-    [campos, r, excluir],
+    [campos, r, excluir, grupo, dia],
   )
 
   // eslint-disable-next-line react-hooks/incompatible-library -- padrão data-table do shadcn
@@ -482,5 +534,38 @@ function TabelaDoGrupo({
         </tr>
       </tfoot>
     </table>
+  )
+}
+
+function CabecalhoFicha({ grupo, dia }: { grupo: Grupo; dia: string }) {
+  const { editarGrupo } = useEdicao()
+  return (
+    <span className="flex items-center gap-1">
+      <button
+        type="button"
+        onClick={() => editarGrupo(grupo.id, dia)}
+        aria-label={`Editar ${grupo.nome}`}
+        className="-ml-2 flex h-7 min-w-0 flex-1 cursor-pointer items-center gap-2 rounded-sm px-2 transition-colors hover:bg-hover"
+      >
+        <IconeGrupo icone={grupo.icone} />
+        <span className="truncate">{grupo.nome}</span>
+      </button>
+      <BotaoNovaColuna grupo={grupo} dia={dia} className="-mr-2 size-6" />
+    </span>
+  )
+}
+
+/** "+ Grupo" no fim da fileira de grupos. */
+function NovoGrupoPainel({ dia }: { dia: string }) {
+  const { novoGrupo } = useEdicao()
+  return (
+    <button
+      type="button"
+      onClick={() => novoGrupo(dia)}
+      className="flex h-11 w-40 shrink-0 cursor-pointer items-center justify-center gap-2 rounded-lg border border-dashed border-linha-2 text-sm text-texto-3 transition-colors hover:bg-hover hover:text-texto"
+    >
+      <PlusIcon className="size-4" />
+      Grupo
+    </button>
   )
 }

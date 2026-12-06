@@ -9,7 +9,8 @@ planeja quanto e quando, registra o que fez, e o que faltou volta na próxima ve
 - Capturas de tela: [docs/telas/](docs/telas/)
 - Prompts dos agentes: [docs/agentes/](docs/agentes/)
 
-Situação: fase 1 (leva 1: Hoje, Dia, fechar bloco, + Registrar, Tarefas),
+Situação: fase 1 (leva 1: Hoje, Dia, fechar bloco, + Registrar, Tarefas) e
+fase 2 em andamento (editar no lugar: grupos, colunas, opções, metas, períodos e folga),
 já com conta e dados de verdade no Supabase do PequiDev (schema `vira_tempo`,
 decisões 0007 e 0008). Funciona sem internet: grava no aparelho e sobe depois.
 

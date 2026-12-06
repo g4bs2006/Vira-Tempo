@@ -4,7 +4,7 @@ import { AnelProgresso, NumeroAnimado, FILHO_DA_CASCATA } from '@/shared/design-
 import { cn } from '@/shared/lib/cn'
 import { diferencaEmDias, formatarDia, type Dia } from '@/shared/lib/datas'
 import { formatarNumero } from '@/shared/lib/numero'
-import { formatarQuantidade, IconeGrupo, type MetaDoDia } from '@/modules/planilha'
+import { formatarQuantidade, IconeGrupo, useEdicao, type MetaDoDia } from '@/modules/planilha'
 
 /** De onde veio a dívida: "de ontem", "de sexta", "de antes". */
 function origemDaDivida(m: MetaDoDia, dia: Dia): string {
@@ -32,12 +32,17 @@ export function CartaoMeta({ meta: m, dia }: { meta: MetaDoDia; dia: Dia }) {
     </>
   )
   const semanal = meta.frequencia === 'semana'
+  const { editarMeta } = useEdicao()
   return (
-    <motion.article
+    <motion.button
+      type="button"
       variants={FILHO_DA_CASCATA}
       layout="position"
       data-meta={meta.nome}
-      className="flex items-center gap-3.5 rounded-xl border border-linha bg-cartao p-3.5"
+      aria-label={`Editar meta ${meta.nome}`}
+      onClick={() => editarMeta(meta.id, dia)}
+      whileTap={{ scale: 0.99 }}
+      className="flex cursor-pointer items-center gap-3.5 rounded-xl border border-linha bg-cartao p-3.5 text-left transition-colors duration-150 hover:border-linha-2"
     >
       <AnelProgresso valor={m.fracao} tom={m.atingida ? 'ok' : 'neutro'} tamanho={46} espessura={4}>
         {m.atingida ? (
@@ -78,6 +83,6 @@ export function CartaoMeta({ meta: m, dia }: { meta: MetaDoDia; dia: Dia }) {
           </p>
         )}
       </div>
-    </motion.article>
+    </motion.button>
   )
 }

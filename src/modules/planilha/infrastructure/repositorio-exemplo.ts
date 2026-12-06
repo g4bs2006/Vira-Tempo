@@ -22,20 +22,54 @@ export function criarRepositoriosPlanilhaExemplo(hoje: Dia = hojeSP()): Reposito
     f()
     avisador.avisar()
   }
+  // Lápides de grupos, campos, períodos, metas e folgas (os tipos do domínio não as carregam).
+  const excluidos = new Set<string>()
+  const vivos = <T extends { id: string }>(l: T[]) => l.filter((x) => !excluidos.has(x.id))
+  const gravar = <T extends { id: string }>(lista: T[], item: T) =>
+    escrever(() => {
+      const i = lista.findIndex((x) => x.id === item.id)
+      if (i >= 0) lista[i] = copia(item)
+      else lista.push(copia(item))
+    })
+  const lapide = (id: string, excluir: boolean) =>
+    escrever(() => {
+      if (excluir) excluidos.add(id)
+      else excluidos.delete(id)
+    })
 
   return {
     biblioteca: {
       assinar: avisador.assinar,
       espaco: () => ler(() => dados.espaco),
-      grupos: () => ler(() => dados.grupos),
-      campos: () => ler(() => dados.campos),
+      grupos: () =>
+        ler(() =>
+          vivos(dados.grupos).map((g) => ({
+            ...g,
+            campoIds: g.campoIds.filter((id) => !excluidos.has(id)),
+          })),
+        ),
+      campos: () => ler(() => vivos(dados.campos)),
+      salvarGrupo: (g) => gravar(dados.grupos, g),
+      salvarCampo: (c) => gravar(dados.campos, c),
+      excluirGrupo: (id) => lapide(id, true),
+      restaurarGrupo: (id) => lapide(id, false),
+      excluirCampo: (id) => lapide(id, true),
+      restaurarCampo: (id) => lapide(id, false),
     },
     periodos: {
       assinar: avisador.assinar,
-      periodos: () => ler(() => dados.periodos),
-      metas: () => ler(() => dados.metas),
-      folgas: () => ler(() => dados.folgas),
+      periodos: () => ler(() => vivos(dados.periodos)),
+      metas: () => ler(() => vivos(dados.metas)),
+      folgas: () => ler(() => vivos(dados.folgas)),
       inicioDoHistorico: () => ler(() => dados.inicioDoHistorico),
+      salvarPeriodo: (p) => gravar(dados.periodos, p),
+      excluirPeriodo: (id) => lapide(id, true),
+      restaurarPeriodo: (id) => lapide(id, false),
+      salvarMeta: (m) => gravar(dados.metas, m),
+      excluirMeta: (id) => lapide(id, true),
+      restaurarMeta: (id) => lapide(id, false),
+      salvarFolga: (f) => gravar(dados.folgas, f),
+      excluirFolga: (id) => lapide(id, true),
     },
     entradas: {
       assinar: avisador.assinar,

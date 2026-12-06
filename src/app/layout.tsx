@@ -11,8 +11,9 @@ function RotaCongelada() {
   return congelado
 }
 
+/** Chave da animação entre telas. Os dias compartilham a mesma tela (a troca de dia anima por dentro). */
 function secao(caminho: string) {
-  return '/' + (caminho.split('/')[1] ?? '')
+  return caminho.startsWith('/dia') ? '/dia' : caminho
 }
 
 export function Layout() {

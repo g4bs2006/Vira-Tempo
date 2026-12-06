@@ -1,4 +1,5 @@
 import { motion } from 'motion/react'
+import { Link } from 'react-router'
 import {
   ChevronRightIcon,
   LibraryIcon,
@@ -38,6 +39,7 @@ const CONFIGURACOES = [
     rotulo: 'Períodos',
     descricao: 'Férias, semestre e o período padrão',
     icone: CalendarRangeIcon,
+    para: '/mais/periodos',
   },
   {
     rotulo: 'Biblioteca de campos',
@@ -112,23 +114,41 @@ export function TelaMais() {
         className="flex flex-col gap-2"
       >
         <h2 id="titulo-config" className="flex items-center gap-2 px-1 text-[15px]">
-          Configurações <Badge variant="outline">em breve</Badge>
+          Configurações
         </h2>
         <ul className="flex flex-col rounded-xl border border-linha bg-cartao">
-          {CONFIGURACOES.map((c) => (
-            <li
-              key={c.rotulo}
-              className="flex min-h-14 items-center gap-3 border-b border-linha px-4 py-2 text-texto-3 last:border-b-0"
-              aria-disabled
-            >
-              <c.icone className="size-4 text-texto-4" />
-              <div className="flex flex-1 flex-col">
-                <span className="text-sm text-texto-2">{c.rotulo}</span>
-                <span className="text-[13px] text-texto-4">{c.descricao}</span>
-              </div>
-              <ChevronRightIcon className="size-4 text-texto-4" />
-            </li>
-          ))}
+          {CONFIGURACOES.map((c) => {
+            const conteudo = (
+              <>
+                <c.icone className="size-4 text-texto-4" />
+                <div className="flex flex-1 flex-col">
+                  <span className="text-sm text-texto-2">{c.rotulo}</span>
+                  <span className="text-[13px] text-texto-4">{c.descricao}</span>
+                </div>
+                {'para' in c ? (
+                  <ChevronRightIcon className="size-4 text-texto-4" />
+                ) : (
+                  <Badge variant="outline">em breve</Badge>
+                )}
+              </>
+            )
+            return (
+              <li key={c.rotulo} className="border-b border-linha last:border-b-0">
+                {'para' in c && c.para ? (
+                  <Link
+                    to={c.para}
+                    className="flex min-h-14 items-center gap-3 px-4 py-2 transition-colors hover:bg-hover"
+                  >
+                    {conteudo}
+                  </Link>
+                ) : (
+                  <div className="flex min-h-14 items-center gap-3 px-4 py-2" aria-disabled>
+                    {conteudo}
+                  </div>
+                )}
+              </li>
+            )
+          })}
         </ul>
       </motion.section>
 

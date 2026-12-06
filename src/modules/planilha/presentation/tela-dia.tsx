@@ -17,6 +17,8 @@ import { useConsulta } from '@/shared/lib/use-consulta'
 import { useEhCelular } from '@/shared/lib/use-eh-celular'
 import { useState } from 'react'
 import { lerDia } from '../application/casos'
+import { alternarFolga, voltarFolga } from '../application/edicao'
+import { toast } from 'sonner'
 import { CartoesDoDia } from './cartoes-do-dia'
 import { useAssinaturasPlanilha, usePlanilha } from './contexto'
 import { PlanilhaDoDia } from './planilha-do-dia'
@@ -102,6 +104,32 @@ export function TelaDia() {
           )}
         </div>
         <div className="ml-auto flex items-center gap-2">
+          {dados && (
+            <Button
+              variant="ghost"
+              size="sm"
+              aria-pressed={!!dados.folga}
+              onClick={() =>
+                void alternarFolga(r, dia).then(({ ligada, folga }) =>
+                  toast(
+                    ligada
+                      ? 'Dia de folga: as metas não valem e não geram dívida'
+                      : 'Folga desmarcada',
+                    {
+                      action: {
+                        label: 'Desfazer',
+                        onClick: () => void voltarFolga(r, folga, ligada),
+                      },
+                    },
+                  ),
+                )
+              }
+              className={cn('gap-1.5', dados.folga && 'text-atencao hover:text-atencao')}
+            >
+              <PalmtreeIcon />
+              {dados.folga ? 'Tirar folga' : 'Folga'}
+            </Button>
+          )}
           {dia !== hoje && (
             <Button variant="outline" size="sm" onClick={() => irPara(hoje)}>
               Hoje

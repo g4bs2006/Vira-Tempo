@@ -41,6 +41,14 @@ export async function criarRepositoriosPlanilhaNuvem(
   const assinar = avisador.assinar
   const vivos = <T extends { excluida: boolean }>(l: T[]) => l.filter((x) => !x.excluida)
   const semLapide = <T extends { excluida: boolean }>({ excluida: _, ...resto }: T) => resto
+  const lapide = <T extends { id: string; excluida: boolean }>(
+    tab: { obter(id: string): T | undefined; salvar(t: T): void },
+    id: string,
+    excluida: boolean,
+  ) => {
+    const x = tab.obter(id)
+    if (x) tab.salvar({ ...x, excluida })
+  }
 
   return {
     biblioteca: {
@@ -56,6 +64,26 @@ export async function criarRepositoriosPlanilhaNuvem(
           }))
       },
       campos: async () => vivos(t.campos.todos()).map(({ ordem: _o, ...c }) => semLapide(c)),
+      salvarGrupo: async ({ campoIds, ...g }) => {
+        const atual = t.grupos.obter(g.id)
+        const ordem = atual?.ordem ?? Math.max(-1, ...t.grupos.todos().map((x) => x.ordem)) + 1
+        t.grupos.salvar({ ...g, espacoId: espaco.id, ordem, excluida: atual?.excluida ?? false })
+        // a ordem das colunas vem de campoIds
+        campoIds.forEach((id, i) => {
+          const c = t.campos.obter(id)
+          if (c && c.ordem !== i) t.campos.salvar({ ...c, ordem: i })
+        })
+      },
+      salvarCampo: async (c) => {
+        const atual = t.campos.obter(c.id)
+        const irmaos = t.campos.todos().filter((x) => x.grupoId === c.grupoId)
+        const ordem = atual?.ordem ?? Math.max(-1, ...irmaos.map((x) => x.ordem)) + 1
+        t.campos.salvar({ ...c, espacoId: espaco.id, ordem, excluida: atual?.excluida ?? false })
+      },
+      excluirGrupo: async (id) => lapide(t.grupos, id, true),
+      restaurarGrupo: async (id) => lapide(t.grupos, id, false),
+      excluirCampo: async (id) => lapide(t.campos, id, true),
+      restaurarCampo: async (id) => lapide(t.campos, id, false),
     },
     periodos: {
       assinar,
@@ -69,6 +97,24 @@ export async function criarRepositoriosPlanilhaNuvem(
           .map((e) => e.dia)
         return dias.length ? dias.reduce((a, b) => (a < b ? a : b)) : hojeSP()
       },
+      salvarPeriodo: async (p) =>
+        t.periodos.salvar({
+          ...p,
+          espacoId: espaco.id,
+          excluida: t.periodos.obter(p.id)?.excluida ?? false,
+        }),
+      excluirPeriodo: async (id) => lapide(t.periodos, id, true),
+      restaurarPeriodo: async (id) => lapide(t.periodos, id, false),
+      salvarMeta: async (m) =>
+        t.metas.salvar({
+          ...m,
+          espacoId: espaco.id,
+          excluida: t.metas.obter(m.id)?.excluida ?? false,
+        }),
+      excluirMeta: async (id) => lapide(t.metas, id, true),
+      restaurarMeta: async (id) => lapide(t.metas, id, false),
+      salvarFolga: async (f) => t.folgas.salvar({ ...f, espacoId: espaco.id, excluida: false }),
+      excluirFolga: async (id) => lapide(t.folgas, id, true),
     },
     entradas: {
       assinar,

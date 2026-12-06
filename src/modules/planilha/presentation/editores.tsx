@@ -1,5 +1,6 @@
 import { useState, type ReactNode } from 'react'
 import { motion } from 'motion/react'
+import { PlusIcon } from 'lucide-react'
 import {
   Avaliacao,
   Button,
@@ -19,7 +20,9 @@ import { cn } from '@/shared/lib/cn'
 import { formatarDuracao, lerDuracao } from '@/shared/lib/duracao'
 import { formatarHorario } from '@/shared/lib/horario'
 import { formatarNumero, lerNumero } from '@/shared/lib/numero'
-import type { Campo, Valor } from '../domain/tipos'
+import type { Campo, Opcao, Valor } from '../domain/tipos'
+import { criarOpcao } from '../application/edicao'
+import { usePlanilha } from './contexto'
 import { formatarValor, vazio } from '../domain/valores'
 
 /** Mostra um valor com o visual do tipo (chips para seleção, pontos para avaliação). */
@@ -78,6 +81,7 @@ export function CelulaEditavel({
   apagado?: boolean
   rotulo?: string
 }) {
+  const r = usePlanilha()
   const c = campo.config
   const nome = rotulo ?? campo.nome
   const exibido = <ValorExibido campo={campo} valor={valor} apagado={apagado} />
@@ -101,6 +105,7 @@ export function CelulaEditavel({
         selecionadas={ids}
         multiplo={c.tipo === 'multiselecao'}
         aoMudar={(novos) => aoMudar(c.tipo === 'multiselecao' ? novos : (novos[0] ?? null))}
+        aoCriar={(n) => criarOpcao(r, campo, n)}
       >
         <button type="button" aria-label={nome} className={BOTAO_CELULA}>
           {exibido}
@@ -268,37 +273,98 @@ export function EditorDeCampo({
           />
         )
       // No formulário, todas as opções à vista: um toque escolhe.
-      return (
-        <div className="flex flex-wrap gap-1.5" role="group" aria-label={campo.nome}>
-          {c.opcoes.map((o) => {
-            const ativo = ids.includes(o.id)
-            return (
-              <motion.button
-                key={o.id}
-                type="button"
-                aria-pressed={ativo}
-                whileTap={{ scale: 0.96 }}
-                transition={RAPIDO}
-                onClick={() => {
-                  if (c.tipo === 'multiselecao')
-                    aoMudar(ativo ? ids.filter((x) => x !== o.id) : [...ids, o.id])
-                  else aoMudar(ativo ? null : o.id)
-                }}
-                className={cn(
-                  'flex h-10 cursor-pointer items-center rounded-md border px-2.5 transition-colors duration-150',
-                  ativo ? 'border-linha-2 bg-selecao' : 'border-linha hover:bg-hover',
-                )}
-              >
-                <Chip cor={o.cor} className={cn(!ativo && 'opacity-60')}>
-                  {o.nome}
-                </Chip>
-              </motion.button>
-            )
-          })}
-        </div>
-      )
+      return <OpcoesNoFormulario campo={campo} ids={ids} aoMudar={aoMudar} />
     }
   }
+}
+
+/** Chips de todas as opções, mais "+" para criar uma nova ali mesmo. */
+function OpcoesNoFormulario({
+  campo,
+  ids,
+  aoMudar,
+}: {
+  campo: Campo
+  ids: string[]
+  aoMudar: (v: Valor) => void
+}) {
+  const r = usePlanilha()
+  const c = campo.config
+  const [criadas, setCriadas] = useState<Opcao[]>([])
+  const [aberto, setAberto] = useState(false)
+  const [nova, setNova] = useState('')
+  if (c.tipo !== 'selecao' && c.tipo !== 'multiselecao') return null
+  const opcoes = [...c.opcoes, ...criadas.filter((x) => !c.opcoes.some((o) => o.id === x.id))]
+  async function criar() {
+    const o = await criarOpcao(r, campo, nova)
+    if (!o) return
+    setCriadas((l) => [...l, o])
+    setNova('')
+    setAberto(false)
+    aoMudar(c.tipo === 'multiselecao' ? [...ids, o.id] : o.id)
+  }
+  return (
+    <div className="flex flex-wrap gap-1.5" role="group" aria-label={campo.nome}>
+      {opcoes.map((o) => {
+        const ativo = ids.includes(o.id)
+        return (
+          <motion.button
+            key={o.id}
+            type="button"
+            aria-pressed={ativo}
+            whileTap={{ scale: 0.96 }}
+            transition={RAPIDO}
+            onClick={() => {
+              if (c.tipo === 'multiselecao')
+                aoMudar(ativo ? ids.filter((x) => x !== o.id) : [...ids, o.id])
+              else aoMudar(ativo ? null : o.id)
+            }}
+            className={cn(
+              'flex h-10 cursor-pointer items-center rounded-md border px-2.5 transition-colors duration-150',
+              ativo ? 'border-linha-2 bg-selecao' : 'border-linha hover:bg-hover',
+            )}
+          >
+            <Chip cor={o.cor} className={cn(!ativo && 'opacity-60')}>
+              {o.nome}
+            </Chip>
+          </motion.button>
+        )
+      })}
+      <Popover open={aberto} onOpenChange={setAberto}>
+        <PopoverTrigger asChild>
+          <Button
+            type="button"
+            variant="ghost"
+            size="icon"
+            aria-label={`Nova opção em ${campo.nome}`}
+            className="border border-dashed border-linha-2"
+          >
+            <PlusIcon />
+          </Button>
+        </PopoverTrigger>
+        <PopoverContent className="w-60 p-2" align="start">
+          <form
+            className="flex gap-1.5"
+            onSubmit={(e) => {
+              e.preventDefault()
+              void criar()
+            }}
+          >
+            <Input
+              aria-label="Nome da opção"
+              value={nova}
+              onChange={(e) => setNova(e.target.value)}
+              placeholder="Química"
+              autoFocus
+            />
+            <Button type="submit" disabled={!nova.trim()}>
+              Criar
+            </Button>
+          </form>
+        </PopoverContent>
+      </Popover>
+    </div>
+  )
 }
 
 function EditorTexto({

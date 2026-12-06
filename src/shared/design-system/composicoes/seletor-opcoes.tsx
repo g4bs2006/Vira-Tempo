@@ -1,5 +1,5 @@
 import { useState, type ReactNode } from 'react'
-import { CheckIcon, ChevronDownIcon } from 'lucide-react'
+import { CheckIcon, ChevronDownIcon, PlusIcon } from 'lucide-react'
 import { AnimatePresence, motion } from 'motion/react'
 import type { CorOpcao } from '@/shared/lib/cores'
 import { cn } from '@/shared/lib/cn'
@@ -31,7 +31,10 @@ export function SeletorOpcoes({
   children,
   className,
   'aria-label': ariaLabel,
+  aoCriar,
 }: {
+  /** Quando existe, a busca oferece "Criar …" e a opção nova já fica escolhida. */
+  aoCriar?: (nome: string) => Promise<OpcaoVisual | null>
   opcoes: OpcaoVisual[]
   selecionadas: string[]
   multiplo?: boolean
@@ -42,7 +45,29 @@ export function SeletorOpcoes({
   'aria-label'?: string
 }) {
   const [aberto, setAberto] = useState(false)
-  const escolhidas = opcoes.filter((o) => selecionadas.includes(o.id))
+  const [busca, setBusca] = useState('')
+  // opções criadas aqui aparecem antes de os dados voltarem do repositório
+  const [criadas, setCriadas] = useState<OpcaoVisual[]>([])
+  const todas = [...opcoes, ...criadas.filter((c) => !opcoes.some((o) => o.id === c.id))]
+  const escolhidas = todas.filter((o) => selecionadas.includes(o.id))
+  const termo = busca.trim()
+  const podeCriar =
+    !!aoCriar &&
+    termo !== '' &&
+    !todas.some((o) => o.nome.toLocaleLowerCase('pt-BR') === termo.toLocaleLowerCase('pt-BR'))
+
+  async function criar() {
+    if (!aoCriar) return
+    const nova = await aoCriar(termo)
+    if (!nova) return
+    setCriadas((l) => [...l, nova])
+    setBusca('')
+    if (multiplo) aoMudar([...selecionadas, nova.id])
+    else {
+      aoMudar([nova.id])
+      setAberto(false)
+    }
+  }
 
   function alternar(id: string) {
     if (!multiplo) {
@@ -90,11 +115,17 @@ export function SeletorOpcoes({
       </PopoverTrigger>
       <PopoverContent className="w-60 p-0" align="start">
         <Command>
-          {opcoes.length > 6 && <CommandInput placeholder="Buscar" />}
+          {(todas.length > 6 || aoCriar) && (
+            <CommandInput
+              placeholder={aoCriar ? 'Buscar ou criar' : 'Buscar'}
+              value={busca}
+              onValueChange={setBusca}
+            />
+          )}
           <CommandList>
-            <CommandEmpty>Nada encontrado</CommandEmpty>
+            {!podeCriar && <CommandEmpty>Nada encontrado</CommandEmpty>}
             <CommandGroup>
-              {opcoes.map((o) => {
+              {todas.map((o) => {
                 const marcada = selecionadas.includes(o.id)
                 return (
                   <CommandItem key={o.id} value={o.nome} onSelect={() => alternar(o.id)}>
@@ -109,6 +140,14 @@ export function SeletorOpcoes({
                   </CommandItem>
                 )
               })}
+              {podeCriar && (
+                <CommandItem value={`__criar__${termo}`} onSelect={() => void criar()}>
+                  <PlusIcon />
+                  <span className="truncate">
+                    Criar <span className="text-texto">“{termo}”</span>
+                  </span>
+                </CommandItem>
+              )}
             </CommandGroup>
           </CommandList>
         </Command>

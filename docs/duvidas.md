@@ -97,3 +97,51 @@ o que foi escolhido (a opção mais simples) e por quê. O Gabriel responde depo
     aparecerem, mas logo depois de uma escrita não há atraso, para a resposta
     ao toque ser imediata (como será com o banco local).
 22. **Ícone** — ampulheta de traço, branca sobre fundo `#0e0e0e`, provisória.
+
+---
+
+# Dúvidas — Fase 2: editar no lugar
+
+23. **Excluir um grupo** (Dia, editar grupo)
+    *Escolhi:* não há "excluir grupo"; há **"Tirar deste período"**, que esconde
+    o grupo do período do dia, com Desfazer. O que foi registrado fica (0003).
+    Ele volta pela tela Períodos (marcando o grupo).
+
+24. **Grupo novo entra em qual período?** *Escolhi:* só no período do dia em
+    que foi criado. Nos outros, liga-se pela tela Períodos.
+
+25. **Grupo novo começa vazio?** *Escolhi:* já com um campo, para servir na hora:
+    "várias por dia" ganha **Tempo** (duração); "uma por dia" ganha **Feito?**
+    (sim/não). Receitas prontas no "+ Grupo" ficam para o assistente.
+
+26. **Mudar o tipo de uma coluna** *Escolhi:* não deixa; o tipo é escolhido ao
+    criar. Mudar depois quebraria o que já foi anotado (um texto não vira duração).
+
+27. **Excluir coluna** *Escolhi:* some da planilha com Desfazer; os valores
+    continuam guardados nas entradas. Ainda não há onde ver colunas excluídas
+    (seria a "Biblioteca de campos").
+
+28. **Tirar uma opção de seleção** *Escolhi:* sai da lista na hora, sem
+    Desfazer. Entradas que tinham essa opção mostram a célula vazia. Precisa de
+    regra (impedir quando está em uso? arquivar?).
+
+29. **Mudar o valor de uma meta** *Escolhi:* vale **de hoje em diante**; os dias
+    anteriores continuam com o valor antigo, e a dívida já formada não muda
+    (vigência da meta, decisão 0002). Não dá para escolher outro dia de início.
+
+30. **Meta nova** *Escolhi:* entra no período de hoje e vale desde o início dele.
+    Soma para duração e número; para os outros tipos, conta quantas vezes.
+    Filtro por opção (ex.: "4h só de Cálculo") ainda não tem tela.
+
+31. **Linguagem do saldo** *Escolhi:* "E se faltar?" com **Esquece** (sem saldo),
+    **Volta depois** (só dívida) e **Banco de horas**, e "Cobrar no máximo X a mais".
+
+32. **Período novo** *Escolhi:* nome, início, fim e "copiar grupos e metas de"
+    (o atual por padrão), como pede a 0003. Metas copiadas começam com o valor
+    que valia no início do período novo. Sobreposição é recusada com o nome do
+    outro período.
+
+33. **Folga** *Escolhi:* botão "Folga" no cabeçalho do Dia, com Desfazer, sem pedir motivo.
+
+34. **Ordem das colunas** *Escolhi:* setas subir/descer na Folha do grupo.
+    Arrastar o cabeçalho na planilha fica para depois.
