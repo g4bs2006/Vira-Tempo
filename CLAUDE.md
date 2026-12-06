@@ -19,6 +19,8 @@ em `docs/decisoes/`. **Leia os dois antes de qualquer trabalho.**
 - **Saldo calculado, nunca guardado** (0002).
 - **Campos na biblioteca, períodos escolhem** (0003).
 - **Todo dado pertence a um espaço** (0004).
+- **Telas falam com interfaces de repositório**, nunca com a fonte de dados
+  direto. Hoje a fonte é de exemplo, em memória (0006).
 - Excluir não pede confirmação: some e mostra **Desfazer**.
 
 ## Interface
@@ -26,7 +28,10 @@ em `docs/decisoes/`. **Leia os dois antes de qualquer trabalho.**
 - Visual Notion + linguagem Lightfield: três cinzas de superfície, texto em
   preto com opacidade, peso 400, cor só onde informa. Claro e escuro.
 - Cores só por token. Nada de hex solto em componente.
-- Nenhum controle nativo do navegador para data, horário ou lista.
+- Nenhum controle nativo do navegador para data, horário, número ou lista.
+  Componentes só do **shadcn/ui**; a agenda é construída sobre ele (0006).
+- **Rico em animação** com Motion: skeleton em todo carregamento, transições,
+  listas e grupos animados. Respeitar `prefers-reduced-motion` (0006).
 - Celular: alvo de toque ≥ 40px, respeitar `safe-area`, formulário em folha de baixo.
 - A planilha é a visão do computador; no celular, o dia vira cartões.
 

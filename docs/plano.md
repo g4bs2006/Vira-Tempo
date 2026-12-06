@@ -45,6 +45,9 @@ acrescentar algo, o desenho está errado**, não o usuário.
    visões diferentes para cada tela.
 8. **A dívida não pode desanimar.** Saldo com teto, folga e anistia (decisão 0002).
 9. **Visual sóbrio:** Notion + Lightfield (seção 9). Cor só onde informa.
+10. **Rico em animação** (decisão 0006): skeleton em todo carregamento,
+    transição entre telas, grupos que abrem e fecham animados, itens que
+    entram e saem da lista, confirmação de "Feito" com resposta visual.
 
 ## 4. Jornadas
 
@@ -188,7 +191,10 @@ Ideias futuras: campo **calculado** (sono = acordei − dormi), **foto/anexo**, 
 - Linguagem Lightfield (como no Tesserato, decisão 0005 de lá): três cinzas de
   superfície, texto em preto com opacidade, peso 400, cor só onde informa.
 - Temas claro e escuro desde o protótipo.
-- Nenhum controle nativo do navegador para data, horário ou lista.
+- Nenhum controle nativo do navegador para data, horário ou lista. Todos os
+  componentes vêm do **shadcn/ui** (decisão 0006). A agenda (dia, 4 dias,
+  semana, mês) é construída sobre ele, sem biblioteca de calendário pronta.
+- Animações com Motion (decisão 0006).
 - Celular: alvo de toque ≥ 40px, respeitar `safe-area`, formulários em folha
   de baixo.
 
@@ -242,19 +248,23 @@ Decisão 0001: **local-first**.
 - Lembretes confiáveis vêm do servidor (push). Sem internet podem falhar; o
   registro nunca.
 
-O protótipo (fase 1) já usa a camada local de verdade, com dados de exemplo e
-**sem** sincronização. Assim ele não é jogado fora.
+O protótipo (fase 1) é **só visual**: dados de exemplo em memória, atrás das
+mesmas interfaces de repositório que o banco local vai implementar depois.
+Trocar os dados de exemplo pelo banco é escrever um adaptador novo, sem mexer
+nas telas (decisão 0006).
 
-**Stack proposta (a confirmar):** a mesma do Tesserato (Vite, React, TypeScript,
-Tailwind, shadcn/ui, date-fns, lucide, sonner, Vitest, Playwright), com banco
-local no navegador (por exemplo, Dexie sobre IndexedDB). A ferramenta de
+**Stack (confirmada pelo Gabriel):** a mesma do Tesserato (Vite, React,
+TypeScript, Tailwind, shadcn/ui, date-fns, lucide, sonner, Vitest, Playwright)
+mais **Motion** para animações. Banco local no navegador (por exemplo, Dexie
+sobre IndexedDB) entra quando começarmos a usar de verdade. A ferramenta de
 sincronização e o servidor serão escolhidos na fase 3, depois de pesquisa.
 
 ## 12. Fases
 
 | Fase | O que entrega | Pronto quando |
 |---|---|---|
-| **1. Protótipo navegável** | app com dados de exemplo, sem login nem servidor: Hoje, Dia (cartões e planilha), Agenda (4 visões), Virar a ampulheta, + Registrar, cronômetro | dá para "usar um dia" inteiro no celular e no computador |
+| **1. Protótipo visual** | construção visual com dados de exemplo, sem banco nem login. Leva 1: base, navegação, Hoje, Dia (cartões e planilha), fechar bloco, + Registrar, Tarefas. Leva 2: Agenda (4 visões), cronômetro, Virar a ampulheta. Prompt do agente em `docs/agentes/` | o Gabriel vê o app funcionando, no celular e no computador, e as correções visuais estão feitas |
+| **1b. Uso real** | banco local (IndexedDB) no lugar dos dados de exemplo | o Gabriel usa no dia a dia |
 | **2. Edição e assistente** | criar e editar grupos, campos e metas na própria tela; assistente com receitas; onboarding; períodos | um usuário novo monta o seu espaço sem ajuda |
 | **3. Contas e sincronização** | login, servidor, sincronização, PWA instalável | os mesmos dados no celular e no computador, inclusive depois de ficar sem internet |
 | **4. Planejamento** | modelos de dia/semana, arrastar blocos, aviso de meta não coberta | planejar a semana leva poucos minutos |

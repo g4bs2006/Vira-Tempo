@@ -5,5 +5,6 @@ planeja quanto e quando, registra o que fez, e o que faltou volta na próxima ve
 
 - Plano: [docs/plano.md](docs/plano.md)
 - Decisões: [docs/decisoes/](docs/decisoes/)
+- Prompts dos agentes: [docs/agentes/](docs/agentes/)
 
-Situação: planejamento. A primeira fase é um protótipo navegável com dados de exemplo.
+Situação: fase 1, protótipo visual com dados de exemplo.
