@@ -1,6 +1,6 @@
 # 0013 — Espaço compartilhado: membros, quem fez e meta por pessoa
 
-**Data:** 07/12/2026 · **Situação:** proposta (aguarda aprovação do Gabriel) ·
+**Data:** 07/12/2026 · **Situação:** aceita (aprovada pelo Gabriel em 07/12/2026) ·
 **Revê:** a parte "sem membros, papéis, meta por pessoa nem responsável" da 0004
 
 ## Contexto

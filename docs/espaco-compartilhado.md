@@ -1,6 +1,6 @@
 # Espaço compartilhado — desenho
 
-**Situação:** proposta para aprovação · decisão [0013](decisoes/0013-espaco-compartilhado.md)
+**Situação:** aceita, em construção · decisão [0013](decisoes/0013-espaco-compartilhado.md)
 · revê parte da [0004](decisoes/0004-contas-e-espacos.md)
 
 Para quem é: uma pessoa nova que vai usar o Vira-Tempo **com outras pessoas**
@@ -227,7 +227,9 @@ fez"); 4–5 dão o "por pessoa".
 
 ---
 
-## 8. Em aberto (para decidir antes da etapa 4)
+## 8. Decidido na aprovação (07/12/2026)
+
+As propostas abaixo foram aceitas como estão.
 
 1. **Trocar o autor de um registro** (registrou no nome errado): qualquer membro
    pode, ou só o próprio autor e o dono? Proposta: qualquer membro, com
