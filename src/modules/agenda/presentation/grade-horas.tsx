@@ -566,7 +566,7 @@ function BlocoNaGrade({
               </div>
             ))}
           </dl>
-          {e.estado === 'planejada' && <BotoesFecharBloco entrada={e} />}
+          <BotoesFecharBloco entrada={e} />
           <Separator />
           <div className="flex gap-1">
             <Button

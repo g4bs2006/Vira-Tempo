@@ -278,7 +278,7 @@ function EntradaNoCartao({ entrada: e, campos }: { entrada: Entrada; campos: Cam
           )}
         </span>
       </button>
-      {planejada && <BotoesFecharBloco entrada={e} className="mt-3 pl-[30px]" />}
+      <BotoesFecharBloco entrada={e} className={planejada ? 'mt-3 pl-[30px]' : 'mt-2 ml-[22px]'} />
     </div>
   )
 }

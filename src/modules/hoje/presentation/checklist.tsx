@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import { AnimatePresence, motion } from 'motion/react'
 import { EllipsisIcon } from 'lucide-react'
 import { toast } from 'sonner'
@@ -203,10 +203,17 @@ function LinhaTarefa({ tarefa, hoje }: { tarefa: Tarefa; hoje: Dia }) {
 }
 
 function LinhaBloco({ item }: { item: Extract<ItemChecklist, { tipo: 'bloco' }> }) {
-  const { feito, ajustar, naoFiz } = useFecharBloco()
+  const { feito, ajustar, naoFiz, reabrir } = useFecharBloco()
   const { comecar } = useCronometro()
   const [local, setLocal] = useState<boolean | null>(null)
+  const pendente = useRef<ReturnType<typeof setTimeout>>(undefined)
   const e = item.entrada
+  // quando o estado de verdade chega, a marca local sai
+  const [estadoVisto, setEstadoVisto] = useState(e.estado)
+  if (estadoVisto !== e.estado) {
+    setEstadoVisto(e.estado)
+    setLocal(null)
+  }
   const marcado = local ?? e.estado !== 'planejada'
   const valores = e.estado === 'realizada' ? e.realizado : e.planejado
   const detalhes = item.campos
@@ -221,10 +228,24 @@ function LinhaBloco({ item }: { item: Extract<ItemChecklist, { tipo: 'bloco' }> 
         <Checkbox
           aria-label={`Feito: ${item.grupo.nome} ${textoHorario(e.inicio, e.fim)}`}
           checked={marcado}
-          disabled={e.estado !== 'planejada'}
           onCheckedChange={() => {
+            if (marcado) {
+              setLocal(false)
+              // ainda não tinha virado feito: só cancela
+              if (pendente.current) {
+                clearTimeout(pendente.current)
+                pendente.current = undefined
+                return
+              }
+              // desmarcar um bloco feito reabre (volta a ser planejado)
+              reabrir(e)
+              return
+            }
             setLocal(true)
-            setTimeout(() => feito(e), 320)
+            pendente.current = setTimeout(() => {
+              pendente.current = undefined
+              feito(e)
+            }, 320)
           }}
         />
       }

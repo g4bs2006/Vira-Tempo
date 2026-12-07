@@ -158,6 +158,16 @@ export async function ajustarEFechar(
   return e
 }
 
+/**
+ * Reabrir: um bloco feito (ou "não fiz") volta a ser planejado. O que foi feito
+ * vira o planejado se não havia plano (registro avulso).
+ */
+export async function reabrir(r: RepositoriosPlanilha, e: Entrada): Promise<Entrada> {
+  const planejado = Object.keys(e.planejado).length ? e.planejado : { ...e.realizado }
+  await r.entradas.salvar({ ...e, estado: 'planejada', planejado, realizado: {} })
+  return e
+}
+
 /** Volta a entrada para como era (Desfazer). */
 export async function voltarEntrada(r: RepositoriosPlanilha, anterior: Entrada): Promise<void> {
   await r.entradas.salvar(anterior)

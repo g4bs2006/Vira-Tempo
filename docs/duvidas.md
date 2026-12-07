@@ -310,3 +310,8 @@ o que foi escolhido (a opção mais simples) e por quê. O Gabriel responde depo
     horas ("2" = 2h) e acima como minutos ("45" = 45min); "1h30", "1:30" e
     "1,5" continuam valendo. Na planilha, o editor de tempo fica aberto até
     tocar fora, para dar os dois toques.
+
+72. **Reabrir**: um bloco feito ou "não fiz" volta a ser planejado — desmarcando
+    no checklist do Hoje, pelo botão Reabrir (na linha da planilha, no cartão do
+    celular e no bloco da agenda) ou em Editar → Reabrir. O realizado é
+    apagado; num registro avulso (sem plano), o que foi feito vira o plano.

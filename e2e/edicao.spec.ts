@@ -101,3 +101,27 @@ test('período novo não pode se sobrepor ao atual', async ({ page }) => {
   await page.getByRole('button', { name: 'Criar período' }).click()
   await expect(page.getByRole('alert')).toHaveText('Essas datas se sobrepõem às do período Férias.')
 })
+
+test('feito por engano: desmarcar no Hoje e Reabrir na planilha', async ({ page }) => {
+  await page.goto('/')
+  const nome = await page
+    .getByRole('checkbox', { name: /^Feito: Estudos/, checked: false })
+    .first()
+    .getAttribute('aria-label')
+  const caixa = page.getByRole('checkbox', { name: nome!, exact: true })
+  await caixa.check()
+  await expect(page.locator('[data-sonner-toast]', { hasText: 'Feito' })).toBeVisible()
+  await expect(caixa).toBeChecked()
+  await caixa.uncheck()
+  await expect(page.getByText('Reaberto: voltou a ser planejado')).toBeVisible()
+  await expect(caixa).not.toBeChecked()
+
+  // na planilha, uma linha feita tem Reabrir
+  await page.getByRole('link', { name: 'Abrir a planilha' }).click()
+  const estudos = page.getByRole('region', { name: 'Estudos' })
+  const feitas = estudos.locator('[aria-label="Feita"]')
+  await expect(estudos.getByRole('button', { name: 'Reabrir' }).first()).toBeAttached()
+  const n = await feitas.count()
+  await estudos.getByRole('button', { name: 'Reabrir' }).first().click()
+  await expect(feitas).toHaveCount(n - 1)
+})

@@ -1,5 +1,5 @@
 import { AnimatePresence, motion } from 'motion/react'
-import { CheckIcon, PencilIcon, XIcon } from 'lucide-react'
+import { CheckIcon, PencilIcon, XIcon, RotateCcwIcon } from 'lucide-react'
 import { Button, Tooltip, TooltipContent, TooltipTrigger, RAPIDO } from '@/shared/design-system'
 import { cn } from '@/shared/lib/cn'
 import { useEhCelular } from '@/shared/lib/use-eh-celular'
@@ -67,9 +67,42 @@ export function BotoesFecharBloco({
   variante?: 'texto' | 'icone'
   className?: string
 }) {
-  const { feito, ajustar, naoFiz } = useFecharBloco()
+  const { feito, ajustar, naoFiz, reabrir } = useFecharBloco()
   const celular = useEhCelular()
-  if (entrada.estado !== 'planejada') return null
+  // fechado por engano: um toque volta a ser planejado
+  if (entrada.estado !== 'planejada') {
+    if (variante === 'icone')
+      return (
+        <Tooltip>
+          <TooltipTrigger asChild>
+            <Button
+              variant="ghost"
+              size="icon-sm"
+              aria-label="Reabrir"
+              onClick={() => reabrir(entrada)}
+              className={cn(
+                'size-7 text-texto-4 opacity-0 transition-opacity group-hover/linha:opacity-100 focus-visible:opacity-100',
+                className,
+              )}
+            >
+              <RotateCcwIcon />
+            </Button>
+          </TooltipTrigger>
+          <TooltipContent>Reabrir (voltar a planejado)</TooltipContent>
+        </Tooltip>
+      )
+    return (
+      <Button
+        variant="ghost"
+        size="sm"
+        onClick={() => reabrir(entrada)}
+        className={cn('w-fit gap-1.5 px-2 text-texto-3', className)}
+      >
+        <RotateCcwIcon />
+        Reabrir
+      </Button>
+    )
+  }
   if (variante === 'icone') {
     const botao = (rotulo: string, icone: React.ReactNode, f: () => void, destaque?: boolean) => (
       <Tooltip>

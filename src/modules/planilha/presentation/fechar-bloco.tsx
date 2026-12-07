@@ -1,4 +1,5 @@
 import { createContext, useCallback, useContext, useMemo, useState, type ReactNode } from 'react'
+import { RotateCcwIcon } from 'lucide-react'
 import { toast } from 'sonner'
 import { Button, Folha } from '@/shared/design-system'
 import { useConsulta } from '@/shared/lib/use-consulta'
@@ -8,6 +9,7 @@ import {
   excluirEntrada,
   marcarFeito,
   marcarNaoFeito,
+  reabrir,
   restaurarEntrada,
   voltarEntrada,
 } from '../application/casos'
@@ -24,6 +26,8 @@ interface AcoesDeBloco {
   /** Abre a Folha para editar uma entrada já registrada. */
   editar: (e: Entrada) => void
   excluir: (e: Entrada) => void
+  /** Feito ou "não fiz" por engano: volta a ser planejado. */
+  reabrir: (e: Entrada) => void
 }
 
 const Contexto = createContext<AcoesDeBloco | null>(null)
@@ -80,6 +84,13 @@ export function FecharBlocoProvider({ children }: { children: ReactNode }) {
         setAberta(true)
       },
       excluir,
+      reabrir: (e) => {
+        void reabrir(r, e).then((anterior) =>
+          toast('Reaberto: voltou a ser planejado', {
+            action: { label: 'Desfazer', onClick: desfazer(anterior) },
+          }),
+        )
+      },
     }),
     [r, desfazer, excluir],
   )
@@ -112,6 +123,10 @@ export function FecharBlocoProvider({ children }: { children: ReactNode }) {
             setAberta(false)
             excluir(folha.entrada)
           }}
+          aoReabrir={() => {
+            setAberta(false)
+            acoes.reabrir(folha.entrada)
+          }}
         />
       )}
     </Contexto.Provider>
@@ -125,6 +140,7 @@ function FolhaEntrada({
   aoMudarAberta,
   aoSalvar,
   aoExcluir,
+  aoReabrir,
 }: {
   modo: 'ajustar' | 'editar'
   entrada: Entrada
@@ -132,6 +148,7 @@ function FolhaEntrada({
   aoMudarAberta: (a: boolean) => void
   aoSalvar: (v: Valores, h: Horario) => void
   aoExcluir: () => void
+  aoReabrir: () => void
 }) {
   const r = usePlanilha()
   const { dados } = useConsulta(async () => {
@@ -170,6 +187,12 @@ function FolhaEntrada({
               onClick={aoExcluir}
             >
               Excluir
+            </Button>
+          )}
+          {modo === 'editar' && entrada.estado !== 'planejada' && (
+            <Button variant="ghost" className="text-texto-3 md:mr-auto" onClick={aoReabrir}>
+              <RotateCcwIcon />
+              Reabrir
             </Button>
           )}
           <Button variant="outline" onClick={() => aoMudarAberta(false)} className="max-md:flex-1">

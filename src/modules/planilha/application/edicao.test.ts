@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { criarRepositoriosPlanilhaExemplo } from '../infrastructure/repositorio-exemplo'
-import { lerDia, lerMetasDoDia, registrar } from './casos'
+import { lerDia, lerMetasDoDia, marcarFeito, reabrir, registrar } from './casos'
 import {
   acompanharDeNovo,
   deixarDeAcompanhar,
@@ -166,5 +166,40 @@ describe('editar no lugar', () => {
     await deixarDeAcompanhar(r, leitura.id)
     await acompanharDeNovo(r, leitura.id, HOJE)
     expect((await lerDia(r, HOJE)).repetiveis.map((g) => g.nome)).toContain('Leitura')
+  })
+
+  it('reabrir: feito por engano volta a ser planejado, e a meta desconta', async () => {
+    const r = criarRepositoriosPlanilhaExemplo(HOJE)
+    const dia = await lerDia(r, HOJE)
+    const bloco = dia.entradas.find((e) => e.estado === 'planejada' && e.inicio != null)!
+    const meta = async () =>
+      (await lerMetasDoDia(r, HOJE, HOJE)).find((m) => m.grupo.id === bloco.grupoId)?.ocorrencia
+        .feito
+    const antes = await meta()
+    await marcarFeito(r, bloco)
+    const feito = (await lerDia(r, HOJE)).entradas.find((e) => e.id === bloco.id)!
+    expect(feito.estado).toBe('realizada')
+    await reabrir(r, feito)
+    const depois = (await lerDia(r, HOJE)).entradas.find((e) => e.id === bloco.id)!
+    expect(depois.estado).toBe('planejada')
+    expect(depois.realizado).toEqual({})
+    expect(depois.planejado).toEqual(bloco.planejado)
+    expect(await meta()).toBe(antes)
+  })
+
+  it('reabrir um registro avulso: o que foi feito vira o plano', async () => {
+    const r = criarRepositoriosPlanilhaExemplo(HOJE)
+    const g = (await lerDia(r, HOJE)).repetiveis[0]!
+    const e = await registrar(r, {
+      grupoId: g.id,
+      dia: HOJE,
+      valores: { x: 1 },
+      inicio: 600,
+      fim: 660,
+    })
+    await reabrir(r, e)
+    const depois = (await lerDia(r, HOJE)).entradas.find((x) => x.id === e.id)!
+    expect(depois.estado).toBe('planejada')
+    expect(depois.planejado).toEqual({ x: 1 })
   })
 })
