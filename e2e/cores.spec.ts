@@ -39,3 +39,27 @@ test('Ctrl+B recolhe e abre a barra lateral', async ({ page }) => {
   await page.keyboard.press('Control+b')
   await expect(barra).toHaveAttribute('data-recolhida', 'false')
 })
+
+test('Mais → Grupos e colunas: tirar uma matéria e trocar a cor do grupo', async ({ page }) => {
+  await page.goto('/')
+  await page.getByRole('link', { name: 'Mais', exact: true }).click()
+  await page.getByRole('link', { name: /Grupos e colunas/ }).click()
+  await expect(page.getByRole('heading', { name: 'Grupos e colunas' })).toBeVisible()
+  const materia = page.getByRole('button', { name: 'Editar a coluna Matéria de Estudos' })
+  const antes = Number((await materia.textContent())?.match(/(\d+) opç/)?.[1])
+  await materia.click()
+  const folha = page.getByRole('dialog')
+  await folha
+    .getByRole('button', { name: /^Tirar / })
+    .first()
+    .click()
+  await page.keyboard.press('Escape')
+  await expect(materia).toContainText(`${antes - 1} opç`)
+
+  await page.getByRole('button', { name: 'Editar Estudos' }).click()
+  await page.getByRole('dialog').getByRole('radio', { name: 'Menta' }).first().click()
+  await page.keyboard.press('Escape')
+  await expect(
+    page.getByRole('listitem', { name: 'Estudos' }).locator('.cor-menta').first(),
+  ).toBeVisible()
+})

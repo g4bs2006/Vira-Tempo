@@ -8,6 +8,7 @@ export { IconeGrupo, IconeTipoCampo, LadrilhoGrupo, classeDaCor } from './icones
 export { MarcadorEstado, BotoesFecharBloco } from './estado-entrada'
 export { ValorExibido, textoHorario, EditorDeCampo } from './editores'
 export { TelaPeriodos } from './tela-periodos'
+export { TelaGrupos } from './tela-grupos'
 export {
   Assistente,
   CartaoReceita,

@@ -24,6 +24,7 @@ import {
   PlanilhaProvider,
   RegistrarProvider,
   TelaDia,
+  TelaGrupos,
   TelaPeriodos,
 } from '@/modules/planilha'
 import { TarefasProvider, TelaTarefas } from '@/modules/tarefas'
@@ -70,6 +71,7 @@ function Aplicativo({ repositorios }: { repositorios: Repositorios }) {
             { path: '/tarefas', element: <TelaTarefas /> },
             { path: '/mais', element: <TelaMais /> },
             { path: '/mais/periodos', element: <TelaPeriodos /> },
+            { path: '/mais/grupos', element: <TelaGrupos /> },
             { path: '*', element: <TelaHoje /> },
           ],
         },

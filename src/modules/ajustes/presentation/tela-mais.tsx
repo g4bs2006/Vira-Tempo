@@ -60,9 +60,10 @@ const CONFIGURACOES = [
     para: '/mais/periodos',
   },
   {
-    rotulo: 'Biblioteca de campos',
-    descricao: 'Grupos e campos que já existiram',
+    rotulo: 'Grupos e colunas',
+    descricao: 'Matérias, tipos de treino, cores e ícones',
     icone: LibraryIcon,
+    para: '/mais/grupos',
   },
   { rotulo: 'Conta', descricao: 'Login e sincronização', icone: UserIcon },
 ]

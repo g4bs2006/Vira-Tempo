@@ -26,7 +26,7 @@ import { useConsulta } from '@/shared/lib/use-consulta'
 import {
   BotoesFecharBloco,
   EditorDeCampo,
-  IconeGrupo,
+  LadrilhoGrupo,
   IconeTipoCampo,
   editarValor,
   formatarQuantidade,
@@ -250,7 +250,7 @@ function PassoBlocos({ dia }: { dia: Awaited<ReturnType<typeof lerDia>> }) {
                 className="flex flex-col gap-3 rounded-xl border border-dashed border-linha-2 bg-cartao p-3.5"
               >
                 <div className="flex items-center gap-2.5">
-                  {grupo && <IconeGrupo icone={grupo.icone} className="text-texto-2" />}
+                  {grupo && <LadrilhoGrupo grupo={grupo} tamanho="p" />}
                   <span className="text-[15px]">{grupo?.nome}</span>
                   <span className="ml-auto numeros text-[13px] text-texto-3">
                     {textoHorario(e.inicio, e.fim)}
@@ -285,7 +285,7 @@ function PassoFicha({ dia }: { dia: Awaited<ReturnType<typeof lerDia>> }) {
         return (
           <div key={g.id} className="flex flex-col gap-3">
             <p className="flex items-center gap-2 text-[15px]">
-              <IconeGrupo icone={g.icone} className="text-texto-2" />
+              <LadrilhoGrupo grupo={g} tamanho="p" />
               {g.nome}
             </p>
             {campos.map((c) => (
@@ -404,7 +404,7 @@ function PassoAmanha({ dia, amanha }: { dia: Awaited<ReturnType<typeof lerDia>>;
               key={e.id}
               className="flex items-center gap-3 border-b border-linha px-4 py-3 last:border-b-0"
             >
-              {g && <IconeGrupo icone={g.icone} />}
+              {g && <LadrilhoGrupo grupo={g} tamanho="p" />}
               <span className="flex-1 text-sm">{g?.nome}</span>
               <span className="numeros text-[13px] text-texto-3">
                 {textoHorario(e.inicio, e.fim) || 'sem horário'}

@@ -281,3 +281,15 @@ o que foi escolhido (a opção mais simples) e por quê. O Gabriel responde depo
 65. **Colunas das receitas**: no assistente e nas boas-vindas, tocar numa
     coluna abre o nome e, nas listas, as opções (tirar, renomear, acrescentar
     e escolher a cor). Tirar a coluna inteira continua no ×.
+
+66. **Planilha do Dia empilhada**: os grupos ficam um embaixo do outro na
+    largura toda. Abrem sozinhos os que têm algo no dia; os outros mostram o
+    resumo numa linha. Tabelas mais largas que a tela rolam dentro do grupo.
+
+67. **Virar a ampulheta de outro dia**: setas e calendário no topo; não deixa
+    escolher dia futuro. Antes das 5h começa pelo dia de ontem.
+
+68. **Grupos e colunas** (Mais): o lugar para mudar matérias, tipos de treino,
+    cores e ícones sem abrir a planilha. Tirar um grupo do período continua no
+    próprio grupo; apagar grupo de vez ainda não existe (os dados ficariam
+    órfãos).
