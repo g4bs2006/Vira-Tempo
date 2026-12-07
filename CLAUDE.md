@@ -11,6 +11,8 @@ em `docs/decisoes/`. **Leia os dois antes de qualquer trabalho.**
   acrescentar para o usuário, o desenho está errado.
 - Conversa, código de domínio, commits e documentação em português.
 - Commits no padrão Conventional Commits, em português (`feat: tela hoje`).
+- Terminou uma modificação e os testes passam: commit e push direto na `main`
+  (vai ao ar pela Vercel), sem esperar pedido.
 - Decisão nova ou mudança de rumo: um arquivo novo em `docs/decisoes/NNNN-*.md`.
 
 ## Regras que não mudam sem conversar
