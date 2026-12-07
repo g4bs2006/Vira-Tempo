@@ -4,8 +4,14 @@ export { RegistrarProvider, useRegistrar } from './registrar'
 export { EdicaoProvider, useEdicao } from './edicao'
 export { CronometroProvider, useCronometro, BarraDoCronometro, BotaoComecar } from './cronometro'
 export { TelaDia } from './tela-dia'
-export { IconeGrupo, IconeTipoCampo } from './icones'
+export { IconeGrupo, IconeTipoCampo, LadrilhoGrupo, classeDaCor } from './icones'
 export { MarcadorEstado, BotoesFecharBloco } from './estado-entrada'
 export { ValorExibido, textoHorario, EditorDeCampo } from './editores'
 export { TelaPeriodos } from './tela-periodos'
-export { Assistente, CartaoReceita, FraseDaMeta } from './assistente'
+export {
+  Assistente,
+  CartaoReceita,
+  ColunasDaReceita,
+  EscolherCorDoGrupo,
+  FraseDaMeta,
+} from './assistente'

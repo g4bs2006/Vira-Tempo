@@ -1,3 +1,4 @@
+import { corDoGrupo, type CorGrupo } from '@/shared/lib/cores'
 import type { ConfigCampo, Opcao, PoliticaSaldo, TipoGrupo, ValorPadrao } from './tipos'
 
 /**
@@ -26,6 +27,8 @@ export interface Receita {
   id: string
   nome: string
   icone: string
+  /** Cor do grupo que a receita cria (decisão 0012). */
+  cor: CorGrupo
   tipo: TipoGrupo
   /** Uma linha, na língua do usuário. */
   descricao: string
@@ -46,6 +49,7 @@ export const RECEITAS: Receita[] = [
     id: 'estudos',
     nome: 'Estudos',
     icone: 'livro',
+    cor: 'azul',
     tipo: 'repetivel',
     descricao: 'Quanto tempo estudou e de quê',
     palavras: [
@@ -91,6 +95,7 @@ export const RECEITAS: Receita[] = [
     id: 'trabalho',
     nome: 'Trabalho',
     icone: 'trabalho',
+    cor: 'lavanda',
     tipo: 'repetivel',
     descricao: 'Blocos de trabalho: quanto tempo, em quê e com que foco',
     palavras: [
@@ -140,6 +145,7 @@ export const RECEITAS: Receita[] = [
     id: 'treino',
     nome: 'Treino',
     icone: 'haltere',
+    cor: 'rosa',
     tipo: 'repetivel',
     descricao: 'Academia, corrida, natação',
     palavras: [
@@ -179,6 +185,7 @@ export const RECEITAS: Receita[] = [
     id: 'leitura',
     nome: 'Leitura',
     icone: 'marcador',
+    cor: 'pessego',
     tipo: 'repetivel',
     descricao: 'Páginas lidas e de qual livro',
     palavras: ['ler', 'livro', 'livros', 'leitura', 'páginas', 'romance'],
@@ -205,6 +212,7 @@ export const RECEITAS: Receita[] = [
     id: 'dieta',
     nome: 'Dieta',
     icone: 'salada',
+    cor: 'salvia',
     tipo: 'ficha',
     descricao: 'Cumpriu a dieta hoje?',
     palavras: ['dieta', 'comer', 'alimentação', 'comida', 'emagrecer', 'nutrição', 'açúcar'],
@@ -223,6 +231,7 @@ export const RECEITAS: Receita[] = [
     id: 'sono',
     nome: 'Sono',
     icone: 'lua',
+    cor: 'indigo',
     tipo: 'ficha',
     descricao: 'Que horas dormiu e acordou',
     palavras: ['sono', 'dormir', 'acordar', 'cama', 'descanso'],
@@ -236,6 +245,7 @@ export const RECEITAS: Receita[] = [
     id: 'agua',
     nome: 'Água',
     icone: 'copo',
+    cor: 'menta',
     tipo: 'ficha',
     descricao: 'Copos de água no dia',
     palavras: ['água', 'agua', 'beber', 'hidratação', 'copos'],
@@ -254,6 +264,7 @@ export const RECEITAS: Receita[] = [
     id: 'humor',
     nome: 'Humor',
     icone: 'sorriso',
+    cor: 'amarelo',
     tipo: 'ficha',
     descricao: 'Como foi o dia, em uma nota',
     palavras: ['humor', 'sentimento', 'emoção', 'diário', 'ansiedade', 'feliz', 'triste'],
@@ -266,6 +277,7 @@ export const RECEITAS: Receita[] = [
     id: 'casa',
     nome: 'Tarefas de casa',
     icone: 'casa',
+    cor: 'amarelo',
     tipo: 'repetivel',
     descricao: 'Limpeza e arrumação',
     palavras: ['casa', 'limpeza', 'faxina', 'arrumar', 'lavar', 'louça', 'roupa'],
@@ -285,6 +297,7 @@ export const RECEITAS: Receita[] = [
     id: 'meditacao',
     nome: 'Meditação',
     icone: 'brilho',
+    cor: 'salvia',
     tipo: 'repetivel',
     descricao: 'Minutos de meditação',
     palavras: ['meditar', 'meditação', 'respiração', 'mindfulness', 'oração', 'rezar'],
@@ -310,6 +323,7 @@ export const RECEITAS: Receita[] = [
     id: 'idioma',
     nome: 'Idioma',
     icone: 'idioma',
+    cor: 'azul',
     tipo: 'repetivel',
     descricao: 'Prática de um idioma',
     palavras: ['inglês', 'ingles', 'espanhol', 'francês', 'alemão', 'idioma', 'língua', 'duolingo'],
@@ -348,6 +362,7 @@ export const RECEITAS: Receita[] = [
     id: 'corrida',
     nome: 'Corrida',
     icone: 'corrida',
+    cor: 'rosa',
     tipo: 'repetivel',
     descricao: 'Distância e tempo de cada corrida',
     palavras: ['correr', 'corrida', 'caminhada', 'caminhar', 'km', 'pedalar', 'bicicleta'],
@@ -373,6 +388,7 @@ export const RECEITAS: Receita[] = [
     id: 'musica',
     nome: 'Instrumento',
     icone: 'musica',
+    cor: 'pessego',
     tipo: 'repetivel',
     descricao: 'Prática de violão, piano…',
     palavras: [
@@ -409,6 +425,7 @@ export const RECEITAS: Receita[] = [
     id: 'remedios',
     nome: 'Remédios',
     icone: 'remedio',
+    cor: 'menta',
     tipo: 'ficha',
     descricao: 'Tomou os remédios hoje?',
     palavras: ['remédio', 'remedio', 'medicamento', 'vitamina', 'suplemento', 'pílula'],
@@ -427,6 +444,7 @@ export const RECEITAS: Receita[] = [
     id: 'gastos',
     nome: 'Gastos',
     icone: 'dinheiro',
+    cor: 'amarelo',
     tipo: 'repetivel',
     descricao: 'Quanto gastou e com quê',
     palavras: ['gasto', 'gastos', 'dinheiro', 'finanças', 'compras', 'economizar', 'orçamento'],
@@ -489,6 +507,8 @@ export function receitaEmBranco(texto: string): Receita {
     id: 'em-branco',
     nome,
     icone: 'circulo',
+    // grupos em branco diferentes ganham cores diferentes
+    cor: corDoGrupo({ id: nome, icone: 'circulo' }),
     tipo: 'repetivel',
     descricao: 'Do seu jeito',
     palavras: [],

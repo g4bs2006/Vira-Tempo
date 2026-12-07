@@ -262,3 +262,22 @@ o que foi escolhido (a opção mais simples) e por quê. O Gabriel responde depo
 
 61. **Lembretes valem para todos os aparelhos inscritos** do espaço. Desligar
     um aparelho não desliga os outros nem apaga as preferências.
+
+---
+
+# Dúvidas — cores (decisão 0012)
+
+62. **Oito cores para os grupos.** Com mais de oito grupos, cores se repetem;
+    o ícone e o nome continuam diferenciando.
+
+63. **Bloco que passou sem fechar** aparece tracejado com "passou · fechar?".
+    Não muda sozinho para "não fiz": quem decide é você, no bloco ou ao Virar
+    a ampulheta.
+
+64. **Ctrl+B (⌘B no Mac)** recolhe e abre a barra lateral em qualquer tela; a
+    escolha fica guardada no aparelho. Em campos de texto rico (nenhum hoje),
+    o atalho fica com o negrito.
+
+65. **Colunas das receitas**: no assistente e nas boas-vindas, tocar numa
+    coluna abre o nome e, nas listas, as opções (tirar, renomear, acrescentar
+    e escolher a cor). Tirar a coluna inteira continua no ×.

@@ -109,7 +109,7 @@ export function ChaveDaLegenda({
     <span className="flex items-center gap-1.5">
       <svg width="14" height="10" aria-hidden className="shrink-0">
         {tipo === 'cheio' && (
-          <rect x="2" y="0" width="10" height="10" rx="2" className="fill-texto-2" />
+          <rect x="2" y="0" width="10" height="10" rx="2" className="fill-grupo-marca" />
         )}
         {tipo === 'contorno' && (
           <rect
@@ -131,7 +131,7 @@ export function ChaveDaLegenda({
             y2="5"
             strokeWidth="2"
             strokeLinecap="round"
-            className="stroke-atencao"
+            className="stroke-texto"
           />
         )}
         {tipo === 'linha' && (

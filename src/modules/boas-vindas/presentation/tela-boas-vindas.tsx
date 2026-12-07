@@ -16,8 +16,11 @@ import { hoje as hojeSP, somarDias, type Dia } from '@/shared/lib/datas'
 import {
   ajustarReceita,
   CartaoReceita,
+  ColunasDaReceita,
   comecarEspaco,
+  EscolherCorDoGrupo,
   FraseDaMeta,
+  LadrilhoGrupo,
   RECEITAS,
   receitaEmBranco,
   usePlanilha,
@@ -174,14 +177,35 @@ export function TelaBoasVindas() {
 
               {passo === 2 && (
                 <>
-                  <Titulo titulo="Quanto?" texto="As metas sugeridas, do jeito que você quiser." />
+                  <Titulo
+                    titulo="Quanto?"
+                    texto="Cor, colunas e metas: tudo do jeito que você quiser. Toque numa coluna para mudar as opções."
+                  />
                   <ul className="flex flex-col gap-3">
                     {escolhidas.map((e, i) => (
                       <li
                         key={e.receita.id + e.nome}
                         className="flex flex-col gap-3 rounded-xl border border-linha bg-cartao p-4"
                       >
-                        <p className="text-[15px]">{e.nome}</p>
+                        <div className="flex items-center gap-2.5">
+                          <LadrilhoGrupo
+                            grupo={{ id: e.receita.id, icone: e.icone, cor: e.cor }}
+                            tamanho="m"
+                          />
+                          <p className="text-[15px]">{e.nome}</p>
+                        </div>
+                        <EscolherCorDoGrupo
+                          cor={e.cor}
+                          aoMudar={(cor) =>
+                            setEscolhidas((l) => l.map((x, j) => (j === i ? { ...x, cor } : x)))
+                          }
+                        />
+                        <ColunasDaReceita
+                          ajuste={e}
+                          aoMudar={(novo) =>
+                            setEscolhidas((l) => l.map((x, j) => (j === i ? novo : x)))
+                          }
+                        />
                         {e.meta ? (
                           <FraseDaMeta
                             meta={e.meta}

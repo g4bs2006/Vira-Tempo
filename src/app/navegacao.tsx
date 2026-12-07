@@ -1,15 +1,25 @@
+import { useCallback, useEffect, useState } from 'react'
 import { AnimatePresence, motion } from 'motion/react'
 import {
   CloudOffIcon,
   CalendarDaysIcon,
   EllipsisIcon,
   ListTodoIcon,
+  PanelLeftCloseIcon,
+  PanelLeftOpenIcon,
   PlusIcon,
   SunMediumIcon,
   type LucideIcon,
 } from 'lucide-react'
 import { NavLink, useLocation } from 'react-router'
-import { Ampulheta, Button, MOLA } from '@/shared/design-system'
+import {
+  Ampulheta,
+  Button,
+  MOLA,
+  Tooltip,
+  TooltipContent,
+  TooltipTrigger,
+} from '@/shared/design-system'
 import { cn } from '@/shared/lib/cn'
 import { useEstadoDaSincronizacao } from '@/shared/infra/sincronizacao'
 import { useCronometro, useRegistrar } from '@/modules/planilha'
@@ -39,49 +49,146 @@ export const ITENS: Item[] = [
   { para: '/mais', rotulo: 'Mais', icone: EllipsisIcon, ativo: (c) => c.startsWith('/mais') },
 ]
 
-/** Barra lateral do computador. */
+const CHAVE_RECOLHIDA = 'vira-tempo:barra-recolhida'
+
+function lerRecolhida() {
+  try {
+    return localStorage.getItem(CHAVE_RECOLHIDA) === '1'
+  } catch {
+    return false
+  }
+}
+
+const ATALHO =
+  typeof navigator !== 'undefined' && /Mac|iPhone|iPad/.test(navigator.platform) ? '⌘B' : 'Ctrl+B'
+
+/** Com a barra recolhida, o nome aparece ao passar o mouse. */
+function Dica({
+  ligada,
+  texto,
+  children,
+}: {
+  ligada: boolean
+  texto: string
+  children: React.ReactElement
+}) {
+  if (!ligada) return children
+  return (
+    <Tooltip>
+      <TooltipTrigger asChild>{children}</TooltipTrigger>
+      <TooltipContent side="right">{texto}</TooltipContent>
+    </Tooltip>
+  )
+}
+
+/** Barra lateral do computador. Ctrl+B (⌘B no Mac) recolhe e abre. */
 export function BarraLateral() {
   const { pathname } = useLocation()
   const registrar = useRegistrar()
+  const [recolhida, setRecolhida] = useState(lerRecolhida)
+  const alternar = useCallback(() => {
+    setRecolhida((r) => {
+      try {
+        localStorage.setItem(CHAVE_RECOLHIDA, r ? '0' : '1')
+      } catch {
+        /* sem armazenamento: vale só nesta visita */
+      }
+      return !r
+    })
+  }, [])
+  useEffect(() => {
+    const aoTeclar = (ev: KeyboardEvent) => {
+      if (!(ev.ctrlKey || ev.metaKey) || ev.altKey || ev.shiftKey || ev.key.toLowerCase() !== 'b')
+        return
+      // texto rico usa Ctrl+B para negrito
+      if ((ev.target as HTMLElement | null)?.isContentEditable) return
+      ev.preventDefault()
+      alternar()
+    }
+    window.addEventListener('keydown', aoTeclar)
+    return () => window.removeEventListener('keydown', aoTeclar)
+  }, [alternar])
   return (
-    <aside className="sticky top-0 hidden h-dvh w-[232px] shrink-0 flex-col gap-6 border-r border-linha bg-painel px-3 py-4 md:flex">
-      <div className="flex items-center gap-2.5 px-2.5 pt-1">
-        <Ampulheta className="size-5 text-texto" />
-        <span className="text-[15px] font-medium tracking-tight">Vira-Tempo</span>
+    <motion.aside
+      data-recolhida={recolhida}
+      initial={false}
+      animate={{ width: recolhida ? 64 : 232 }}
+      transition={MOLA}
+      className="sticky top-0 hidden h-dvh shrink-0 flex-col gap-6 overflow-hidden border-r border-linha bg-painel px-3 py-4 md:flex"
+    >
+      <div className={cn('flex items-center gap-2.5 pt-1', recolhida ? 'flex-col px-0' : 'px-2.5')}>
+        <Ampulheta className="size-5 shrink-0 text-acao" />
+        {!recolhida && (
+          <span className="flex-1 truncate text-[15px] font-medium tracking-tight">Vira-Tempo</span>
+        )}
+        <Tooltip>
+          <TooltipTrigger asChild>
+            <button
+              type="button"
+              onClick={alternar}
+              aria-label={
+                recolhida
+                  ? `Abrir a barra lateral (${ATALHO})`
+                  : `Recolher a barra lateral (${ATALHO})`
+              }
+              aria-expanded={!recolhida}
+              className="grid size-7 shrink-0 cursor-pointer place-items-center rounded-md text-texto-4 transition-colors hover:bg-hover hover:text-texto-2"
+            >
+              {recolhida ? (
+                <PanelLeftOpenIcon className="size-4" />
+              ) : (
+                <PanelLeftCloseIcon className="size-4" />
+              )}
+            </button>
+          </TooltipTrigger>
+          <TooltipContent side="right">
+            {recolhida ? 'Abrir' : 'Recolher'} · {ATALHO}
+          </TooltipContent>
+        </Tooltip>
       </div>
       <nav aria-label="Principal" className="flex flex-col gap-0.5">
         {ITENS.map((item) => {
           const ativo = item.ativo(pathname)
           return (
-            <NavLink
-              key={item.para}
-              to={item.para}
-              className={cn(
-                'relative flex h-9 items-center gap-2.5 rounded-md px-2.5 text-sm transition-colors duration-150',
-                ativo ? 'text-texto' : 'text-texto-3 hover:bg-hover hover:text-texto-2',
-              )}
-            >
-              {ativo && (
-                <motion.span
-                  layoutId="nav-lateral"
-                  transition={MOLA}
-                  className="absolute inset-0 rounded-md bg-selecao"
-                />
-              )}
-              <item.icone className="relative size-4" />
-              <span className="relative">{item.rotulo}</span>
-            </NavLink>
+            <Dica key={item.para} ligada={recolhida} texto={item.rotulo}>
+              <NavLink
+                to={item.para}
+                aria-label={recolhida ? item.rotulo : undefined}
+                className={cn(
+                  'relative flex h-9 items-center gap-2.5 rounded-md px-2.5 text-sm transition-colors duration-150',
+                  ativo
+                    ? 'text-acao-suave-texto'
+                    : 'text-texto-3 hover:bg-hover hover:text-texto-2',
+                )}
+              >
+                {ativo && (
+                  <motion.span
+                    layoutId="nav-lateral"
+                    transition={MOLA}
+                    className="absolute inset-0 rounded-md bg-acao-suave"
+                  />
+                )}
+                <item.icone className="relative size-4 shrink-0" />
+                {!recolhida && <span className="relative truncate">{item.rotulo}</span>}
+              </NavLink>
+            </Dica>
           )
         })}
       </nav>
       <div className="mt-auto flex flex-col gap-3">
-        <IndicadorDeSincronizacao />
-        <Button onClick={() => registrar()} className="w-full justify-start gap-2">
-          <PlusIcon />
-          Registrar
-        </Button>
+        {!recolhida && <IndicadorDeSincronizacao />}
+        <Dica ligada={recolhida} texto="Registrar">
+          <Button
+            onClick={() => registrar()}
+            aria-label={recolhida ? 'Registrar' : undefined}
+            className={cn('w-full gap-2', recolhida ? 'justify-center px-0' : 'justify-start')}
+          >
+            <PlusIcon />
+            {!recolhida && 'Registrar'}
+          </Button>
+        </Dica>
       </div>
-    </aside>
+    </motion.aside>
   )
 }
 

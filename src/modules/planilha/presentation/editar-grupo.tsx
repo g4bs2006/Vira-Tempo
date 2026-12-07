@@ -1,3 +1,5 @@
+import { corDoGrupo, type CorGrupo } from '@/shared/lib/cores'
+import { EscolherCorDoGrupo } from './assistente'
 import { useState } from 'react'
 import { AnimatePresence, motion } from 'motion/react'
 import { ArrowDownIcon, ArrowUpIcon, ChevronRightIcon, PlusIcon } from 'lucide-react'
@@ -39,9 +41,10 @@ export function NovoGrupo({ dia, aoCriar }: { dia: Dia; aoCriar: (g: Grupo) => v
   const [nome, setNome] = useState('')
   const [tipo, setTipo] = useState<TipoGrupo>('repetivel')
   const [icone, setIcone] = useState('circulo')
+  const [cor, setCor] = useState<CorGrupo>('lavanda')
   async function criar() {
     if (!nome.trim()) return
-    const g = await criarGrupo(r, { nome, tipo, icone, dia })
+    const g = await criarGrupo(r, { nome, tipo, icone, cor, dia })
     toast(`${g.nome} criado`)
     aoCriar(g)
   }
@@ -93,6 +96,10 @@ export function NovoGrupo({ dia, aoCriar }: { dia: Dia; aoCriar: (g: Grupo) => v
         <Label>Ícone</Label>
         <GradeDeIcones valor={icone} aoMudar={setIcone} />
       </div>
+      <div className="flex flex-col gap-2">
+        <Label>Cor</Label>
+        <EscolherCorDoGrupo cor={cor} aoMudar={setCor} />
+      </div>
       <Button type="submit" disabled={!nome.trim()} className="w-full">
         Criar grupo
       </Button>
@@ -142,6 +149,13 @@ export function EditarGrupo({
         <GradeDeIcones
           valor={grupo.icone}
           aoMudar={(icone) => void editarGrupo(r, grupo, { icone })}
+        />
+      </div>
+      <div className="flex flex-col gap-2">
+        <Label>Cor</Label>
+        <EscolherCorDoGrupo
+          cor={corDoGrupo(grupo)}
+          aoMudar={(cor) => void editarGrupo(r, grupo, { cor })}
         />
       </div>
       <div className="flex flex-col gap-2">

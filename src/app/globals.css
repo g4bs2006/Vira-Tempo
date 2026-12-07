@@ -6,27 +6,42 @@
 @custom-variant dark (&:is(.dark *));
 
 /*
- * Linguagem Lightfield: três cinzas de superfície, texto em preto (ou branco)
- * com opacidade, cor só onde informa. Os nomes do shadcn apontam para estes.
+ * Lavanda (decisão 0012): superfícies levemente frias, texto em tinta
+ * arroxeada com opacidade, a marca em lavanda e uma cor pastel por grupo.
+ * Os nomes do shadcn apontam para estes.
  */
 :root {
-  --pagina: #f5f5f5;
-  --painel: #f9f9f9;
+  --pagina: #f6f5fb;
+  --painel: #fbfaff;
   --cartao: #ffffff;
-  --texto: rgb(0 0 0 / 0.85);
-  --texto-2: rgb(0 0 0 / 0.72);
-  --texto-3: rgb(0 0 0 / 0.56);
-  --texto-4: rgb(0 0 0 / 0.42);
-  --linha: rgb(0 0 0 / 0.06);
-  --linha-2: rgb(0 0 0 / 0.12);
-  --hover: rgb(0 0 0 / 0.03);
-  --selecao: rgb(0 0 0 / 0.045);
-  --acao: #0e0e0e;
+  --texto: rgb(28 25 48 / 0.9);
+  --texto-2: rgb(28 25 48 / 0.74);
+  --texto-3: rgb(28 25 48 / 0.58);
+  --texto-4: rgb(28 25 48 / 0.44);
+  --linha: rgb(60 50 140 / 0.09);
+  --linha-2: rgb(60 50 140 / 0.16);
+  --hover: rgb(106 85 212 / 0.05);
+  --selecao: rgb(106 85 212 / 0.08);
+  --acao: #6a55d4;
   --acao-texto: #ffffff;
-  --ok: #45b866;
-  --atencao: #e2b23b;
+  --acao-suave: #ebe6ff;
+  --acao-suave-texto: #3d2c97;
+  --ok: #2f9e5f;
+  --ok-suave: #d9f2e3;
+  --ok-suave-texto: #1d6a3f;
+  --atencao: #d99a1e;
+  --divida-suave: #ffe1d2;
+  --divida-suave-texto: #8a3510;
   --risco: #e5534b;
-  --sobreposicao: rgb(0 0 0 / 0.32);
+  --sobreposicao: rgb(20 16 48 / 0.32);
+  /* o céu do Hoje muda com a hora */
+  --ceu-manha-1: #ffd9c4;
+  --ceu-manha-2: #fff1e6;
+  --ceu-tarde-1: #cfe3ff;
+  --ceu-tarde-2: #eef5ff;
+  --ceu-noite-1: #dcd3ff;
+  --ceu-noite-2: #f1edff;
+  --ceu-texto: rgb(28 25 48 / 0.9);
 
   /* Paleta fixa das opções de seleção, igual nos dois temas. */
   --opcao-azul: #4c8df6;
@@ -37,6 +52,32 @@
   --opcao-laranja: #ec8a3c;
   --opcao-menta: #3fbfa8;
   --opcao-cinza: #8e8e93;
+
+  /* Cores dos grupos: fundo pastel, marca e texto. */
+  --grupo-lavanda-fundo: #e9e2ff;
+  --grupo-lavanda-marca: #977ff0;
+  --grupo-lavanda-texto: #3a2885;
+  --grupo-azul-fundo: #dce8ff;
+  --grupo-azul-marca: #6f98f0;
+  --grupo-azul-texto: #1d3576;
+  --grupo-menta-fundo: #d4f4ea;
+  --grupo-menta-marca: #3fb892;
+  --grupo-menta-texto: #0c5543;
+  --grupo-salvia-fundo: #e2efd6;
+  --grupo-salvia-marca: #7fae5b;
+  --grupo-salvia-texto: #2f5719;
+  --grupo-amarelo-fundo: #fff0bd;
+  --grupo-amarelo-marca: #d6ab2e;
+  --grupo-amarelo-texto: #5e4704;
+  --grupo-pessego-fundo: #ffe5cf;
+  --grupo-pessego-marca: #ee9a55;
+  --grupo-pessego-texto: #7f3c0b;
+  --grupo-rosa-fundo: #ffdfe8;
+  --grupo-rosa-marca: #ea7f9f;
+  --grupo-rosa-texto: #84183f;
+  --grupo-indigo-fundo: #e0e4fb;
+  --grupo-indigo-marca: #7d8ae0;
+  --grupo-indigo-texto: #28317a;
 
   --raio-p: 5px;
   --raio-m: 8px;
@@ -60,25 +101,106 @@
   --destructive: var(--risco);
   --border: var(--linha);
   --input: var(--linha-2);
-  --ring: var(--linha-2);
+  --ring: color-mix(in srgb, var(--acao) 45%, transparent);
   --radius: var(--raio-m);
 }
 
 .dark {
-  --pagina: #151515;
-  --painel: #1a1a1a;
-  --cartao: #202020;
-  --texto: rgb(255 255 255 / 0.92);
-  --texto-2: rgb(255 255 255 / 0.76);
-  --texto-3: rgb(255 255 255 / 0.58);
-  --texto-4: rgb(255 255 255 / 0.42);
-  --linha: rgb(255 255 255 / 0.07);
-  --linha-2: rgb(255 255 255 / 0.12);
-  --hover: rgb(255 255 255 / 0.04);
-  --selecao: rgb(255 255 255 / 0.07);
-  --acao: #f2f2f2;
-  --acao-texto: #111111;
+  --pagina: #14131b;
+  --painel: #191823;
+  --cartao: #211f2c;
+  --texto: rgb(240 238 250 / 0.92);
+  --texto-2: rgb(240 238 250 / 0.76);
+  --texto-3: rgb(240 238 250 / 0.58);
+  --texto-4: rgb(240 238 250 / 0.42);
+  --linha: rgb(200 190 255 / 0.08);
+  --linha-2: rgb(200 190 255 / 0.14);
+  --hover: rgb(200 190 255 / 0.05);
+  --selecao: rgb(200 190 255 / 0.09);
+  --acao: #a594ff;
+  --acao-texto: #17122e;
+  --acao-suave: #2e2752;
+  --acao-suave-texto: #ddd5ff;
+  --ok: #5fcf8f;
+  --ok-suave: #183b28;
+  --ok-suave-texto: #c8f0d8;
+  --divida-suave: #4a2617;
+  --divida-suave-texto: #ffd2bd;
   --sobreposicao: rgb(0 0 0 / 0.56);
+  --ceu-manha-1: #4d2e22;
+  --ceu-manha-2: #261d1d;
+  --ceu-tarde-1: #1d3250;
+  --ceu-tarde-2: #1a1d2b;
+  --ceu-noite-1: #33296b;
+  --ceu-noite-2: #1b1829;
+  --ceu-texto: rgb(245 242 255 / 0.94);
+
+  --grupo-lavanda-fundo: #2e2650;
+  --grupo-lavanda-marca: #a894ff;
+  --grupo-lavanda-texto: #e5ddff;
+  --grupo-azul-fundo: #22304f;
+  --grupo-azul-marca: #7fa6ff;
+  --grupo-azul-texto: #d4e2ff;
+  --grupo-menta-fundo: #173d33;
+  --grupo-menta-marca: #5ed3ae;
+  --grupo-menta-texto: #cdf5e8;
+  --grupo-salvia-fundo: #263a1d;
+  --grupo-salvia-marca: #97c771;
+  --grupo-salvia-texto: #dcefcd;
+  --grupo-amarelo-fundo: #40361a;
+  --grupo-amarelo-marca: #e6c25a;
+  --grupo-amarelo-texto: #fbecc0;
+  --grupo-pessego-fundo: #46301d;
+  --grupo-pessego-marca: #f5a566;
+  --grupo-pessego-texto: #ffe2c9;
+  --grupo-rosa-fundo: #47212f;
+  --grupo-rosa-marca: #f590ae;
+  --grupo-rosa-texto: #ffd9e4;
+  --grupo-indigo-fundo: #252b52;
+  --grupo-indigo-marca: #8d99ee;
+  --grupo-indigo-texto: #dde1ff;
+}
+
+/* A cor do grupo vale para tudo dentro: bg-grupo-fundo, text-grupo-texto… */
+.cor-lavanda {
+  --g-fundo: var(--grupo-lavanda-fundo);
+  --g-marca: var(--grupo-lavanda-marca);
+  --g-texto: var(--grupo-lavanda-texto);
+}
+.cor-azul {
+  --g-fundo: var(--grupo-azul-fundo);
+  --g-marca: var(--grupo-azul-marca);
+  --g-texto: var(--grupo-azul-texto);
+}
+.cor-menta {
+  --g-fundo: var(--grupo-menta-fundo);
+  --g-marca: var(--grupo-menta-marca);
+  --g-texto: var(--grupo-menta-texto);
+}
+.cor-salvia {
+  --g-fundo: var(--grupo-salvia-fundo);
+  --g-marca: var(--grupo-salvia-marca);
+  --g-texto: var(--grupo-salvia-texto);
+}
+.cor-amarelo {
+  --g-fundo: var(--grupo-amarelo-fundo);
+  --g-marca: var(--grupo-amarelo-marca);
+  --g-texto: var(--grupo-amarelo-texto);
+}
+.cor-pessego {
+  --g-fundo: var(--grupo-pessego-fundo);
+  --g-marca: var(--grupo-pessego-marca);
+  --g-texto: var(--grupo-pessego-texto);
+}
+.cor-rosa {
+  --g-fundo: var(--grupo-rosa-fundo);
+  --g-marca: var(--grupo-rosa-marca);
+  --g-texto: var(--grupo-rosa-texto);
+}
+.cor-indigo {
+  --g-fundo: var(--grupo-indigo-fundo);
+  --g-marca: var(--grupo-indigo-marca);
+  --g-texto: var(--grupo-indigo-texto);
 }
 
 @theme inline {
@@ -98,6 +220,16 @@
   --color-selecao: var(--selecao);
   --color-acao: var(--acao);
   --color-acao-texto: var(--acao-texto);
+  --color-acao-suave: var(--acao-suave);
+  --color-acao-suave-texto: var(--acao-suave-texto);
+  --color-ok-suave: var(--ok-suave);
+  --color-ok-suave-texto: var(--ok-suave-texto);
+  --color-divida-suave: var(--divida-suave);
+  --color-divida-suave-texto: var(--divida-suave-texto);
+  --color-grupo-fundo: var(--g-fundo);
+  --color-grupo-marca: var(--g-marca);
+  --color-grupo-texto: var(--g-texto);
+  --color-ceu-texto: var(--ceu-texto);
   --color-ok: var(--ok);
   --color-atencao: var(--atencao);
   --color-risco: var(--risco);

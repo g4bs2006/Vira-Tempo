@@ -255,7 +255,13 @@ function Interruptor({
 }
 
 /** Opções de uma seleção: cor, nome, tirar e acrescentar. */
-function EditorOpcoes({ opcoes, aoMudar }: { opcoes: Opcao[]; aoMudar: (o: Opcao[]) => void }) {
+export function EditorOpcoes({
+  opcoes,
+  aoMudar,
+}: {
+  opcoes: Opcao[]
+  aoMudar: (o: Opcao[]) => void
+}) {
   const [nova, setNova] = useState('')
   const acrescentar = () => {
     const nome = nova.trim()

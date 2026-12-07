@@ -1,3 +1,4 @@
+import { corDoGrupo } from '@/shared/lib/cores'
 import { diaDaSemana, somarDias, type Dia } from '@/shared/lib/datas'
 import type { Campo, Entrada, Espaco, Folga, Grupo, Meta, Periodo, Valores } from '../domain/tipos'
 
@@ -137,6 +138,7 @@ export function criarDadosExemplo(hoje: Dia): DadosExemplo {
     espacoId: E,
     nome,
     icone,
+    cor: corDoGrupo({ id, icone }),
     tipo,
     campoIds: campos.filter((c) => c.grupoId === id).map((c) => c.id),
   })

@@ -21,7 +21,7 @@ import { usePlanilha } from './contexto'
 import { CelulaEditavel, textoHorario } from './editores'
 import { BotoesFecharBloco, MarcadorEstado } from './estado-entrada'
 import { useFecharBloco } from './fechar-bloco'
-import { IconeGrupo, IconeTipoCampo } from './icones'
+import { IconeTipoCampo, LadrilhoGrupo } from './icones'
 import { useRegistrar } from './registrar'
 import { useEdicao } from './edicao'
 import { BotaoComecar } from './cronometro'
@@ -249,7 +249,7 @@ function GrupoColapsavel({
           >
             <ChevronRightIcon className="size-4 text-texto-3" />
           </motion.span>
-          <IconeGrupo icone={grupo.icone} className="text-texto-2" />
+          <LadrilhoGrupo grupo={grupo} tamanho="p" />
           <span className="truncate font-medium">{grupo.nome}</span>
           <span className="ml-1 numeros text-xs text-texto-4">{entradas.length}</span>
         </button>
@@ -554,7 +554,7 @@ function CabecalhoFicha({ grupo, dia }: { grupo: Grupo; dia: string }) {
         aria-label={`Editar ${grupo.nome}`}
         className="-ml-2 flex h-7 min-w-0 flex-1 cursor-pointer items-center gap-2 rounded-sm px-2 transition-colors hover:bg-hover"
       >
-        <IconeGrupo icone={grupo.icone} />
+        <LadrilhoGrupo grupo={grupo} tamanho="p" />
         <span className="truncate">{grupo.nome}</span>
       </button>
       <BotaoNovaColuna grupo={grupo} dia={dia} className="-mr-2 size-6" />

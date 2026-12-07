@@ -151,7 +151,7 @@ export function GraficoPlanejadoRealizado({
                         }}
                         style={{ originY: 1, transformBox: 'fill-box' }}
                         d={`M${cx - coluna / 2},${ALTURA} V${y(p.feito) + r} Q${cx - coluna / 2},${y(p.feito)} ${cx - coluna / 2 + r},${y(p.feito)} H${cx + coluna / 2 - r} Q${cx + coluna / 2},${y(p.feito)} ${cx + coluna / 2},${y(p.feito) + r} V${ALTURA} Z`}
-                        className="fill-texto-2"
+                        className="fill-grupo-marca"
                       />
                     )}
                     {!p.folga && p.meta > 0 && (
@@ -162,7 +162,7 @@ export function GraficoPlanejadoRealizado({
                         y2={y(p.meta)}
                         strokeWidth={2}
                         strokeLinecap="round"
-                        className="stroke-atencao"
+                        className="stroke-texto"
                       />
                     )}
                     {i % cada === 0 && (

@@ -75,13 +75,26 @@ export function TelaHoje() {
   )
 
   const periodo = dados?.dia.periodo
+  const minutos = minutosAgora()
+  const momento = minutos < 12 * 60 ? 'manha' : minutos < 18 * 60 ? 'tarde' : 'noite'
+  const saudacao = momento === 'manha' ? 'Bom dia' : momento === 'tarde' ? 'Boa tarde' : 'Boa noite'
   const dataTitulo = primeiraMaiuscula(formatarDia(hoje, "EEEE, d 'de' MMMM"))
 
   return (
     <div className="flex flex-col gap-6">
-      <header className="flex flex-wrap items-end gap-3">
+      {/* o céu muda com a hora: manhã pêssego, tarde azul, noite lavanda */}
+      <header
+        data-momento={momento}
+        className="-mx-4 -mt-5 flex flex-wrap items-end gap-3 bg-linear-to-br from-(--ceu-1) to-(--ceu-2) px-4 pt-6 pb-5 text-ceu-texto md:mx-0 md:mt-0 md:rounded-2xl md:px-6 md:py-6"
+        style={
+          {
+            '--ceu-1': `var(--ceu-${momento}-1)`,
+            '--ceu-2': `var(--ceu-${momento}-2)`,
+          } as React.CSSProperties
+        }
+      >
         <div className="flex min-w-0 flex-1 flex-col gap-1.5">
-          <p className="text-[13px] text-texto-4">Hoje</p>
+          <p className="text-[13px] opacity-70">{saudacao}</p>
           <h1 className="text-2xl leading-tight md:text-[28px]">{dataTitulo}</h1>
           <div className="flex h-6 items-center gap-2 text-[13px] text-texto-3">
             {periodo ? (

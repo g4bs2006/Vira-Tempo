@@ -11,7 +11,7 @@ import {
 } from 'lucide-react'
 import {
   formatarQuantidade,
-  IconeGrupo,
+  LadrilhoGrupo,
   lerRevisao,
   textoDoResumo,
   useAssinaturasPlanilha,
@@ -211,9 +211,7 @@ export function TelaRevisao() {
                 <ul className="grid gap-x-6 gap-y-4 sm:grid-cols-2">
                   {dados.grupos.map((g) => (
                     <li key={g.grupo.id} className="flex items-start gap-3">
-                      <span className="grid size-9 shrink-0 place-items-center rounded-lg bg-painel text-texto-2">
-                        <IconeGrupo icone={g.grupo.icone} className="size-4" />
-                      </span>
+                      <LadrilhoGrupo grupo={g.grupo} tamanho="m" className="size-9" />
                       <div className="flex min-w-0 flex-col gap-0.5">
                         <p className="text-[13px] text-texto-3">
                           {g.grupo.nome} · {g.campo.nome.toLowerCase()}

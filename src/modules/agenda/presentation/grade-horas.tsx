@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { motion } from 'motion/react'
-import { CheckIcon } from 'lucide-react'
+import { CheckIcon, CircleDashedIcon, Clock3Icon, XIcon } from 'lucide-react'
 import { Link } from 'react-router'
 import {
   Button,
@@ -18,12 +18,15 @@ import {
   NOMES_DIAS_CURTOS,
   type Dia,
 } from '@/shared/lib/datas'
+import { formatarDuracao } from '@/shared/lib/duracao'
 import { formatarHorario } from '@/shared/lib/horario'
 import {
   BotoesFecharBloco,
   formatarQuantidade,
   type Cobertura,
+  classeDaCor,
   IconeGrupo,
+  LadrilhoGrupo,
   ValorExibido,
   textoHorario,
   useFecharBloco,
@@ -126,7 +129,10 @@ export function GradeDeHoras({
             key={d}
             to={`/dia/${d}`}
             aria-label={`Abrir ${formatarDia(d, "EEEE, d 'de' MMMM")}`}
-            className="flex flex-col items-center gap-0.5 border-l border-linha py-2 transition-colors hover:bg-hover"
+            className={cn(
+              'flex flex-col items-center gap-0.5 border-l border-linha py-2 transition-colors hover:bg-hover',
+              d === hoje && 'bg-acao-suave/40',
+            )}
           >
             <span className="text-[12px] text-texto-4 capitalize">
               {NOMES_DIAS_CURTOS[diaDaSemana(d)]}
@@ -144,9 +150,12 @@ export function GradeDeHoras({
                 key={c.meta.id}
                 data-cobertura={c.meta.nome}
                 title={`${c.meta.nome}: meta ${formatarQuantidade(c.campo, c.pedido, c.meta.agregacao)}, planejado ${formatarQuantidade(c.campo, c.planejado + c.feito, c.meta.agregacao)}`}
-                className="max-w-full truncate px-1 text-[10px] text-atencao tabular-nums"
+                className={cn(
+                  classeDaCor(c.grupo),
+                  'mx-1 max-w-[calc(100%-8px)] truncate rounded-sm bg-grupo-fundo px-1.5 py-px text-[10px] text-grupo-texto tabular-nums',
+                )}
               >
-                {c.meta.nome} −{formatarQuantidade(c.campo, c.falta, c.meta.agregacao)}
+                faltam {formatarQuantidade(c.campo, c.falta, c.meta.agregacao)} {c.meta.nome}
               </span>
             ))}
           </Link>
@@ -200,6 +209,7 @@ export function GradeDeHoras({
               itens={itensDoDia(d, dados)}
               campos={dados.planilha.campos}
               agora={d === hoje ? agora : null}
+              passado={d < hoje}
               aoTocarVazio={aoTocarVazio}
               aoAbrirEvento={aoAbrirEvento}
             />
@@ -224,6 +234,7 @@ function ColunaDoDia({
   itens,
   campos,
   agora,
+  passado,
   aoTocarVazio,
   aoAbrirEvento,
 }: {
@@ -231,13 +242,17 @@ function ColunaDoDia({
   itens: ItemDaGrade[]
   campos: Map<string, Campo>
   agora: number | null
+  passado: boolean
   aoTocarVazio: (dia: Dia, minutos: number) => void
   aoAbrirEvento: (e: Evento) => void
 }) {
   const posicoes = arrumarNaGrade(itens)
   return (
     <div
-      className="relative cursor-cell border-l border-linha"
+      className={cn(
+        'relative cursor-cell border-l border-linha',
+        agora != null && 'bg-acao-suave/25',
+      )}
       data-dia={dia}
       data-coluna-dia={dia}
       onClick={(ev) => {
@@ -279,9 +294,9 @@ function ColunaDoDia({
                 type="button"
                 onClick={() => aoAbrirEvento(item.evento)}
                 data-tipo="evento"
-                className="flex size-full cursor-pointer flex-col overflow-hidden rounded-md border-l-[3px] border-opcao-azul bg-opcao-azul/12 px-1.5 py-1 text-left transition-colors hover:bg-opcao-azul/18"
+                className="flex size-full cursor-pointer flex-col overflow-hidden rounded-md border border-linha-2 bg-[repeating-linear-gradient(135deg,var(--cartao)_0_6px,var(--selecao)_6px_12px)] px-1.5 py-1 text-left transition-colors hover:border-texto-4"
               >
-                <span className="truncate text-[12px] leading-tight text-texto">
+                <span className="truncate text-[12px] leading-tight font-medium text-texto">
                   {item.evento.titulo}
                 </span>
                 <span className="truncate numeros text-[10px] text-texto-3">
@@ -289,7 +304,14 @@ function ColunaDoDia({
                 </span>
               </button>
             ) : (
-              <BlocoNaGrade entrada={item.entrada} grupo={item.grupo} campos={campos} />
+              <BlocoNaGrade
+                entrada={item.entrada}
+                grupo={item.grupo}
+                campos={campos}
+                agora={agora}
+                passado={passado}
+                altura={estilo.height}
+              />
             )}
           </motion.div>
         )
@@ -297,25 +319,82 @@ function ColunaDoDia({
       {agora != null && (
         <span
           aria-hidden
-          className="pointer-events-none absolute inset-x-0 z-10 border-t-2 border-risco"
+          className="pointer-events-none absolute inset-x-0 z-10 border-t-2 border-acao"
           style={{ top: (agora / 60) * HORA }}
         >
-          <span className="absolute -top-[5px] -left-[5px] size-2 rounded-full bg-risco" />
+          <span className="absolute -top-[5px] -left-[5px] size-2 rounded-full bg-acao" />
         </span>
       )}
     </div>
   )
 }
 
-/** Bloco na agenda: planejado com contorno, realizado preenchido. Tocar mostra as ações. */
+type Visual = 'feito' | 'parcial' | 'nao' | 'agora' | 'aberto' | 'planejado'
+
+/** O que o bloco tem a dizer: estado, quanto e o que falta. */
+function lerBloco(
+  e: Entrada,
+  campoTempo: Campo | undefined,
+  agora: number | null,
+  passado: boolean,
+) {
+  const planejado =
+    (campoTempo && typeof e.planejado[campoTempo.id] === 'number'
+      ? (e.planejado[campoTempo.id] as number)
+      : null) ?? (e.inicio != null && e.fim != null ? e.fim - e.inicio : null)
+  const feito =
+    campoTempo && typeof e.realizado[campoTempo.id] === 'number'
+      ? (e.realizado[campoTempo.id] as number)
+      : null
+  let visual: Visual = 'planejado'
+  let detalhe: string
+  let fracao = 0
+  if (e.estado === 'realizada') {
+    if (feito != null && planejado && feito < planejado * 0.95) {
+      visual = 'parcial'
+      fracao = feito / planejado
+      detalhe = `${formatarDuracao(feito)} de ${formatarDuracao(planejado)}`
+    } else {
+      visual = 'feito'
+      detalhe = feito != null ? `${formatarDuracao(feito)} feito` : 'feito'
+    }
+  } else if (e.estado === 'naofeita') {
+    visual = 'nao'
+    detalhe = 'não fiz'
+  } else if (
+    agora != null &&
+    e.inicio != null &&
+    e.fim != null &&
+    agora >= e.inicio &&
+    agora < e.fim
+  ) {
+    visual = 'agora'
+    fracao = (agora - e.inicio) / (e.fim - e.inicio)
+    detalhe = `agora · faltam ${formatarDuracao(e.fim - agora)}`
+  } else if (passado || (agora != null && e.fim != null && e.fim <= agora)) {
+    visual = 'aberto'
+    detalhe = 'passou · fechar?'
+  } else {
+    detalhe = planejado ? `planejado ${formatarDuracao(planejado)}` : 'planejado'
+  }
+  return { visual, detalhe, fracao }
+}
+
+/** Bloco na agenda, na cor do grupo. Tocar mostra as ações. */
 function BlocoNaGrade({
   entrada: e,
   grupo,
   campos,
+  agora,
+  passado,
+  altura,
 }: {
   entrada: Entrada
   grupo: Grupo
   campos: Map<string, Campo>
+  agora: number | null
+  passado: boolean
+  altura: number
 }) {
   const { editar } = useFecharBloco()
   const [aberto, setAberto] = useState(false)
@@ -333,6 +412,18 @@ function BlocoNaGrade({
     destaque && destaque.config.tipo === 'selecao'
       ? destaque.config.opcoes.find((o) => o.id === valores[destaque.id])
       : undefined
+  const campoTempo = lista.find((c) => c.config.tipo === 'duracao')
+  const { visual, detalhe, fracao } = lerBloco(e, campoTempo, agora, passado)
+  const IconeDoEstado =
+    visual === 'feito' || visual === 'parcial'
+      ? CheckIcon
+      : visual === 'nao'
+        ? XIcon
+        : visual === 'agora'
+          ? Clock3Icon
+          : visual === 'aberto'
+            ? CircleDashedIcon
+            : null
   return (
     <Popover open={aberto} onOpenChange={setAberto}>
       <PopoverTrigger asChild>
@@ -340,6 +431,7 @@ function BlocoNaGrade({
           type="button"
           data-tipo="bloco"
           data-estado={e.estado}
+          data-visual={visual}
           {...(arraste ? eventos : {})}
           onPointerDownCapture={(ev) => {
             agarre.current = ev.clientY - ev.currentTarget.getBoundingClientRect().top
@@ -358,36 +450,78 @@ function BlocoNaGrade({
               : undefined
           }
           aria-label={`${grupo.nome} ${textoHorario(e.inicio, e.fim)}`}
+          title={`${grupo.nome}${opcao ? ` · ${opcao.nome}` : ''} · ${detalhe} · ${textoHorario(e.inicio, e.fim)}`}
           className={cn(
-            'flex size-full cursor-pointer flex-col overflow-hidden rounded-md px-1.5 py-1 text-left transition-colors',
-            e.estado === 'planejada' &&
-              'border border-dashed border-texto-4 bg-cartao hover:bg-hover',
-            e.estado === 'realizada' && 'border border-linha-2 bg-selecao hover:bg-linha-2',
-            e.estado === 'naofeita' && 'border border-dashed border-linha-2 opacity-50',
+            classeDaCor(grupo),
+            'relative isolate flex size-full cursor-pointer flex-col overflow-hidden rounded-md py-1 pr-1.5 pl-2.5 text-left text-grupo-texto transition-[filter,transform] hover:brightness-[0.98] active:scale-[0.99]',
+            // a faixa na cor do grupo, à esquerda
+            "before:absolute before:inset-y-0 before:left-0 before:w-[3px] before:bg-grupo-marca before:content-['']",
+            (visual === 'feito' || visual === 'parcial' || visual === 'agora') && 'bg-grupo-fundo',
+            (visual === 'planejado' || visual === 'aberto') &&
+              'border border-dashed border-grupo-marca bg-[color-mix(in_srgb,var(--g-fundo)_45%,var(--cartao))] before:hidden',
+            visual === 'aberto' && 'border-texto-4',
+            visual === 'nao' &&
+              'bg-[color-mix(in_srgb,var(--g-fundo)_30%,var(--cartao))] text-texto-4 before:bg-linha-2',
+            visual === 'agora' && 'shadow-[0_0_0_2px_var(--acao),0_6px_16px_-8px_var(--acao)]',
           )}
         >
-          <span
-            className={cn(
-              'flex items-center gap-1 truncate text-[12px] leading-tight',
-              e.estado === 'naofeita' && 'line-through',
+          {visual === 'agora' && (
+            <span
+              aria-hidden
+              className="absolute inset-x-0 top-0 -z-10 bg-[color-mix(in_srgb,var(--g-marca)_32%,transparent)]"
+              style={{ height: `${Math.round(fracao * 100)}%` }}
+            />
+          )}
+          <span className="flex min-w-0 items-center gap-1 text-[12px] leading-tight font-medium">
+            <IconeGrupo icone={grupo.icone} className="size-3 text-current" />
+            <span className={cn('truncate', visual === 'nao' && 'line-through')}>{grupo.nome}</span>
+            {IconeDoEstado && (
+              <IconeDoEstado
+                aria-hidden
+                strokeWidth={2.5}
+                className={cn('ml-auto size-3 shrink-0', visual === 'aberto' && 'text-texto-3')}
+              />
             )}
-          >
-            {e.estado === 'realizada' ? (
-              <CheckIcon className="size-3 shrink-0" strokeWidth={2.5} />
-            ) : (
-              <IconeGrupo icone={grupo.icone} className="size-3" />
-            )}
-            <span className="truncate">{opcao?.nome ?? grupo.nome}</span>
           </span>
-          <span className="truncate numeros text-[10px] text-texto-3">
-            {textoHorario(e.inicio, e.fim)}
-          </span>
+          {altura >= 36 && (
+            <span
+              className={cn(
+                'truncate text-[11px] leading-snug',
+                visual === 'aberto' ? 'text-texto-3' : 'opacity-85',
+              )}
+            >
+              {detalhe}
+            </span>
+          )}
+          {visual === 'parcial' && altura >= 46 && (
+            <span
+              aria-hidden
+              className="mt-0.5 h-1 shrink-0 overflow-hidden rounded-full bg-[color-mix(in_srgb,var(--g-marca)_25%,transparent)]"
+            >
+              <span
+                className="block h-full bg-grupo-marca"
+                style={{ width: `${Math.round(fracao * 100)}%` }}
+              />
+            </span>
+          )}
+          {altura >= 62 && (
+            <span className="mt-auto flex min-w-0 items-center gap-1 pt-0.5">
+              {opcao && (
+                <span className="truncate rounded-sm bg-[color-mix(in_srgb,var(--g-marca)_26%,transparent)] px-1 text-[10px]">
+                  {opcao.nome}
+                </span>
+              )}
+              <span className="ml-auto shrink-0 numeros text-[10px] opacity-70">
+                {textoHorario(e.inicio, e.fim)}
+              </span>
+            </span>
+          )}
         </button>
       </PopoverTrigger>
       <PopoverContent className="w-72" align="start">
         <div className="flex flex-col gap-3">
           <div className="flex items-center gap-2">
-            <IconeGrupo icone={grupo.icone} className="text-texto-2" />
+            <LadrilhoGrupo grupo={grupo} tamanho="p" />
             <span className="text-[15px]">{grupo.nome}</span>
             <span className="ml-auto numeros text-[12px] text-texto-3">
               {textoHorario(e.inicio, e.fim)}

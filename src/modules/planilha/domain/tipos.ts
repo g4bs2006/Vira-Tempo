@@ -1,4 +1,4 @@
-import type { CorOpcao } from '@/shared/lib/cores'
+import type { CorGrupo, CorOpcao } from '@/shared/lib/cores'
 import type { Dia } from '@/shared/lib/datas'
 
 export type Id = string
@@ -56,6 +56,8 @@ export interface Grupo {
   nome: string
   /** Nome de um ícone do lucide. */
   icone: string
+  /** Cor do grupo (decisão 0012). Sem ela, vale a que combina com o ícone. */
+  cor?: CorGrupo
   tipo: TipoGrupo
   /** Ordem dos campos do grupo. */
   campoIds: Id[]

@@ -11,7 +11,7 @@ import { usePlanilha } from './contexto'
 import { CelulaEditavel, textoHorario } from './editores'
 import { BotoesFecharBloco, MarcadorEstado } from './estado-entrada'
 import { useFecharBloco } from './fechar-bloco'
-import { IconeGrupo, IconeTipoCampo } from './icones'
+import { IconeTipoCampo, LadrilhoGrupo } from './icones'
 import { useRegistrar } from './registrar'
 import { useEdicao } from './edicao'
 import { BotaoComecar } from './cronometro'
@@ -146,9 +146,7 @@ function CartaoGrupo({
           aria-expanded={aberto}
           className="flex min-h-12 min-w-0 flex-1 cursor-pointer items-center gap-3 rounded-lg px-2 text-left transition-colors active:bg-hover"
         >
-          <span className="grid size-9 shrink-0 place-items-center rounded-lg bg-painel shadow-[0_0_0_1px_var(--linha)]">
-            <IconeGrupo icone={grupo.icone} className="text-texto-2" />
-          </span>
+          <LadrilhoGrupo grupo={grupo} tamanho="m" className="size-9" />
           <span className="flex min-w-0 flex-1 flex-col">
             <span className="text-[15px]">{grupo.nome}</span>
             <span className="truncate numeros text-[13px] text-texto-3">
@@ -295,7 +293,7 @@ function BotaoEditarGrupo({ grupo, dia }: { grupo: Grupo; dia: string }) {
       aria-label={`Editar ${grupo.nome}`}
       className="flex min-h-9 w-full cursor-pointer items-center gap-2 rounded-md px-2 text-left text-[13px] text-texto-2 transition-colors active:bg-hover"
     >
-      <IconeGrupo icone={grupo.icone} className="size-3.5" />
+      <LadrilhoGrupo grupo={grupo} tamanho="p" />
       {grupo.nome}
       <PencilIcon className="ml-auto size-3.5 text-texto-4" />
     </button>

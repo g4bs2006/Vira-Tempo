@@ -13,6 +13,7 @@ import {
   SUAVE,
 } from '@/shared/design-system'
 import { cn } from '@/shared/lib/cn'
+import { CORES_GRUPO, NOMES_CORES_GRUPO, type CorGrupo } from '@/shared/lib/cores'
 import { NOMES_DIAS_CURTOS, type Dia } from '@/shared/lib/datas'
 import { formatarDuracao, lerDuracao } from '@/shared/lib/duracao'
 import { formatarNumero, lerNumero } from '@/shared/lib/numero'
@@ -30,7 +31,8 @@ import {
 } from '../domain/receitas'
 import type { Grupo, TipoCampo } from '../domain/tipos'
 import { usePlanilha } from './contexto'
-import { IconeGrupo, IconeTipoCampo, NOME_DO_TIPO } from './icones'
+import { EditorOpcoes } from './editar-campo'
+import { IconeTipoCampo, LadrilhoGrupo, NOME_DO_TIPO } from './icones'
 
 /** Cartão de uma receita (onboarding e assistente). */
 export function CartaoReceita({
@@ -58,17 +60,11 @@ export function CartaoReceita({
           : 'border-linha bg-painel hover:border-linha-2 hover:bg-hover',
       )}
     >
-      <span
-        className={cn(
-          'grid size-9 shrink-0 place-items-center rounded-md transition-colors',
-          marcado ? 'bg-acao text-acao-texto' : 'bg-cartao shadow-[0_0_0_1px_var(--linha)]',
-        )}
-      >
-        <IconeGrupo
-          icone={receita.icone}
-          className={cn(marcado ? 'text-acao-texto' : 'text-texto-2')}
-        />
-      </span>
+      <LadrilhoGrupo
+        grupo={{ id: receita.id, icone: receita.icone, cor: receita.cor }}
+        tamanho="g"
+        className={cn('rounded-lg transition-shadow', marcado && 'shadow-[0_0_0_2px_var(--acao)]')}
+      />
       <span className="flex min-w-0 flex-1 flex-col">
         <span className="text-sm">{receita.nome}</span>
         <span className="truncate text-[12px] text-texto-4">{receita.descricao}</span>
@@ -178,17 +174,52 @@ const TIPOS_RAPIDOS: TipoCampo[] = [
 ]
 
 /** A proposta do assistente, com cada pedaço ajustável no lugar. */
-function Proposta({
+function temOpcoes(c: CampoDeReceita) {
+  return c.config.tipo === 'selecao' || c.config.tipo === 'multiselecao'
+}
+
+/** A cor do grupo: oito tons pastel (decisão 0012). */
+export function EscolherCorDoGrupo({
+  cor,
+  aoMudar,
+}: {
+  cor: CorGrupo
+  aoMudar: (c: CorGrupo) => void
+}) {
+  return (
+    <div role="radiogroup" aria-label="Cor do grupo" className="flex flex-wrap gap-1.5">
+      {CORES_GRUPO.map((c) => (
+        <button
+          key={c}
+          type="button"
+          role="radio"
+          aria-checked={c === cor}
+          aria-label={NOMES_CORES_GRUPO[c]}
+          title={NOMES_CORES_GRUPO[c]}
+          onClick={() => aoMudar(c)}
+          className={cn(
+            `cor-${c}`,
+            'grid size-9 cursor-pointer place-items-center rounded-full bg-grupo-fundo transition-shadow',
+            c === cor && 'shadow-[0_0_0_2px_var(--cartao),0_0_0_4px_var(--g-marca)]',
+          )}
+        >
+          <span className="size-3.5 rounded-full bg-grupo-marca" />
+        </button>
+      ))}
+    </div>
+  )
+}
+
+/** As colunas da receita: tirar, acrescentar e, tocando, renomear e mexer nas opções. */
+export function ColunasDaReceita({
   ajuste,
   aoMudar,
-  periodoNomeado,
 }: {
   ajuste: ReceitaAjustada
   aoMudar: (a: ReceitaAjustada) => void
-  periodoNomeado?: string
 }) {
   const [novaColuna, setNovaColuna] = useState<{ nome: string; tipo: TipoCampo } | null>(null)
-  const metaCampo = ajuste.meta ? ajuste.campos[ajuste.meta.campo] : undefined
+  const [aberta, setAberta] = useState<number | null>(null)
   const tirarCampo = (i: number) => {
     const campos = ajuste.campos.filter((_, j) => j !== i)
     let meta = ajuste.meta
@@ -196,19 +227,11 @@ function Proposta({
     else if (meta && meta.campo > i) meta = { ...meta, campo: meta.campo - 1 }
     aoMudar({ ...ajuste, campos, meta })
   }
+  const mudarCampo = (i: number, c: CampoDeReceita) =>
+    aoMudar({ ...ajuste, campos: ajuste.campos.map((x, j) => (j === i ? c : x)) })
+  const campoAberto = aberta != null ? ajuste.campos[aberta] : undefined
   return (
-    <div className="flex flex-col gap-5">
-      <p className="text-[15px] leading-relaxed text-texto-2">
-        Vou criar o grupo{' '}
-        <input
-          aria-label="Nome do grupo"
-          value={ajuste.nome}
-          onChange={(e) => aoMudar({ ...ajuste, nome: e.target.value })}
-          className="w-[max(6ch,calc(var(--tamanho)*1ch))] rounded-sm border-b border-dashed border-texto-4 bg-transparent px-0.5 text-texto outline-none focus:border-acao"
-          style={{ ['--tamanho' as string]: Math.max(4, ajuste.nome.length + 1) }}
-        />{' '}
-        ({ajuste.receita.tipo === 'ficha' ? 'uma vez por dia' : 'várias vezes por dia'}) com:
-      </p>
+    <div className="flex flex-col gap-2">
       <ul className="flex flex-wrap gap-1.5">
         <AnimatePresence initial={false}>
           {ajuste.campos.map((c, i) => (
@@ -216,17 +239,33 @@ function Proposta({
               key={`${c.nome}-${i}`}
               layout
               {...ITEM_DE_LISTA}
-              className="flex h-9 items-center gap-1.5 rounded-md border border-linha bg-painel pr-1 pl-2.5 text-sm"
+              className={cn(
+                'flex h-9 items-center rounded-md border bg-painel pr-1 text-sm transition-colors',
+                aberta === i ? 'border-acao' : 'border-linha',
+              )}
             >
-              <IconeTipoCampo tipo={c.config.tipo} />
-              {c.nome}
-              <span className="text-[12px] text-texto-4">
-                {NOME_DO_TIPO[c.config.tipo].toLowerCase()}
-              </span>
+              <button
+                type="button"
+                aria-expanded={aberta === i}
+                aria-label={`Editar a coluna ${c.nome}`}
+                onClick={() => setAberta(aberta === i ? null : i)}
+                className="flex h-full cursor-pointer items-center gap-1.5 rounded-l-md pr-1 pl-2.5 hover:bg-hover"
+              >
+                <IconeTipoCampo tipo={c.config.tipo} />
+                {c.nome}
+                <span className="text-[12px] text-texto-4">
+                  {temOpcoes(c)
+                    ? `${c.config.tipo === 'selecao' || c.config.tipo === 'multiselecao' ? c.config.opcoes.length : 0} opções`
+                    : NOME_DO_TIPO[c.config.tipo].toLowerCase()}
+                </span>
+              </button>
               <button
                 type="button"
                 aria-label={`Tirar ${c.nome}`}
-                onClick={() => tirarCampo(i)}
+                onClick={() => {
+                  setAberta(null)
+                  tirarCampo(i)
+                }}
                 className="grid size-7 cursor-pointer place-items-center rounded-sm text-texto-4 hover:bg-hover hover:text-texto"
                 disabled={ajuste.campos.length === 1}
               >
@@ -303,6 +342,83 @@ function Proposta({
           </li>
         )}
       </ul>
+      <AnimatePresence initial={false}>
+        {campoAberto && aberta != null && (
+          <motion.div
+            key={aberta}
+            initial={{ opacity: 0, height: 0 }}
+            animate={{ opacity: 1, height: 'auto' }}
+            exit={{ opacity: 0, height: 0 }}
+            className="overflow-hidden"
+          >
+            <div className="flex flex-col gap-3 rounded-lg border border-linha bg-painel p-3">
+              <Input
+                aria-label="Nome da coluna"
+                defaultValue={campoAberto.nome}
+                key={`${aberta}-${campoAberto.nome}`}
+                onBlur={(e) => {
+                  const nome = e.target.value.trim()
+                  if (nome && nome !== campoAberto.nome)
+                    mudarCampo(aberta, { ...campoAberto, nome })
+                }}
+                className="h-9"
+              />
+              {(campoAberto.config.tipo === 'selecao' ||
+                campoAberto.config.tipo === 'multiselecao') && (
+                <EditorOpcoes
+                  opcoes={campoAberto.config.opcoes}
+                  aoMudar={(opcoes) =>
+                    campoAberto.config.tipo === 'selecao' ||
+                    campoAberto.config.tipo === 'multiselecao'
+                      ? mudarCampo(aberta, {
+                          ...campoAberto,
+                          config: { ...campoAberto.config, opcoes },
+                        })
+                      : undefined
+                  }
+                />
+              )}
+              <div className="flex justify-end">
+                <Button type="button" size="sm" variant="ghost" onClick={() => setAberta(null)}>
+                  Pronto
+                </Button>
+              </div>
+            </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+    </div>
+  )
+}
+
+function Proposta({
+  ajuste,
+  aoMudar,
+  periodoNomeado,
+}: {
+  ajuste: ReceitaAjustada
+  aoMudar: (a: ReceitaAjustada) => void
+  periodoNomeado?: string
+}) {
+  const metaCampo = ajuste.meta ? ajuste.campos[ajuste.meta.campo] : undefined
+  return (
+    <div className="flex flex-col gap-5">
+      <p className="text-[15px] leading-relaxed text-texto-2">
+        Vou criar o grupo{' '}
+        <input
+          aria-label="Nome do grupo"
+          value={ajuste.nome}
+          onChange={(e) => aoMudar({ ...ajuste, nome: e.target.value })}
+          className="w-[max(6ch,calc(var(--tamanho)*1ch))] rounded-sm border-b border-dashed border-texto-4 bg-transparent px-0.5 text-texto outline-none focus:border-acao"
+          style={{ ['--tamanho' as string]: Math.max(4, ajuste.nome.length + 1) }}
+        />{' '}
+        ({ajuste.receita.tipo === 'ficha' ? 'uma vez por dia' : 'várias vezes por dia'}) com:
+      </p>
+      <div className="flex flex-col gap-2">
+        <span className="text-[13px] text-texto-3">Cor</span>
+        <EscolherCorDoGrupo cor={ajuste.cor} aoMudar={(cor) => aoMudar({ ...ajuste, cor })} />
+      </div>
+      <ColunasDaReceita ajuste={ajuste} aoMudar={aoMudar} />
 
       <div className="flex flex-col gap-2 border-t border-linha pt-4">
         {ajuste.meta ? (
@@ -313,7 +429,7 @@ function Proposta({
                 type="button"
                 variant="ghost"
                 size="sm"
-                className="-mr-2 text-texto-4"
+                className="text-texto-4"
                 onClick={() => aoMudar({ ...ajuste, meta: null })}
               >
                 sem meta

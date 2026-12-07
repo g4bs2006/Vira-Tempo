@@ -1,3 +1,4 @@
+import type { CorGrupo } from '@/shared/lib/cores'
 import type { Linha } from '@/shared/infra/nuvem'
 import type { Campo, Entrada, Folga, Grupo, Meta, Periodo } from '../domain/tipos'
 import type { BlocoDeModelo, Modelo } from '../domain/modelos'
@@ -17,6 +18,7 @@ export const grupos = {
     espacoId: String(l.espaco_id),
     nome: String(l.nome),
     icone: String(l.icone),
+    ...(l.cor ? { cor: l.cor as CorGrupo } : {}),
     tipo: l.tipo as Grupo['tipo'],
     ordem: Number(l.ordem ?? 0),
     excluida: Boolean(l.excluida),
@@ -26,6 +28,7 @@ export const grupos = {
     espaco_id: g.espacoId,
     nome: g.nome,
     icone: g.icone,
+    cor: g.cor ?? null,
     tipo: g.tipo,
     ordem: g.ordem,
     excluida: g.excluida,

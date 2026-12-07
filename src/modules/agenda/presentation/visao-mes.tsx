@@ -3,6 +3,7 @@ import { Link } from 'react-router'
 import { cn } from '@/shared/lib/cn'
 import { formatarDia, NOMES_DIAS_CURTOS, type Dia } from '@/shared/lib/datas'
 import { formatarHorario } from '@/shared/lib/horario'
+import { classeDaCor } from '@/modules/planilha'
 import type { DadosDaAgenda } from './grade-horas'
 
 /** Mês: calendário com o que tem em cada dia. Tocar no dia abre a planilha dele. */
@@ -38,6 +39,26 @@ export function VisaoMes({
           )
           const feitos = blocos.filter((e) => e.estado === 'realizada').length
           const planejados = blocos.filter((e) => e.estado === 'planejada').length
+          // um ponto por bloco, na cor do grupo: cheio = feito, aro = planejado
+          const pontos = [...blocos]
+            .sort((a, b) => (a.inicio ?? 0) - (b.inicio ?? 0))
+            .slice(0, celular ? 4 : 8)
+            .map((e) => {
+              const g = dados.planilha.grupos.find((x) => x.id === e.grupoId)!
+              return (
+                <span
+                  key={e.id}
+                  title={`${g.nome}: ${e.estado === 'realizada' ? 'feito' : e.estado === 'naofeita' ? 'não fiz' : 'planejado'}`}
+                  className={cn(
+                    classeDaCor(g),
+                    'size-2 shrink-0 rounded-full',
+                    e.estado === 'realizada' && 'bg-grupo-marca',
+                    e.estado === 'planejada' && 'border-[1.5px] border-grupo-marca',
+                    e.estado === 'naofeita' && 'bg-linha-2',
+                  )}
+                />
+              )
+            })
           const tarefas = dados.tarefas.filter(
             (t) => !t.excluida && t.prazo === d && !t.feitaEm,
           ).length
@@ -74,9 +95,9 @@ export function VisaoMes({
                 </span>
                 {celular ? (
                   <span className="flex flex-wrap gap-0.5 px-0.5">
-                    {eventos.length > 0 && <span className="size-1.5 rounded-full bg-opcao-azul" />}
-                    {blocos.length > 0 && <span className="size-1.5 rounded-full bg-texto-3" />}
-                    {tarefas > 0 && <span className="size-1.5 rounded-full bg-risco" />}
+                    {pontos}
+                    {eventos.length > 0 && <span className="size-2 rounded-full bg-texto-4" />}
+                    {tarefas > 0 && <span className="size-2 rounded-full bg-risco" />}
                   </span>
                 ) : (
                   <span className="flex min-w-0 flex-col gap-0.5">
@@ -85,7 +106,7 @@ export function VisaoMes({
                         key={e.id}
                         className="flex min-w-0 items-center gap-1 text-[11px] text-texto-2"
                       >
-                        <span className="size-1.5 shrink-0 rounded-full bg-opcao-azul" />
+                        <span className="size-1.5 shrink-0 rounded-full bg-texto-4" />
                         <span className="shrink-0 numeros text-texto-4">
                           {formatarHorario(e.inicio)}
                         </span>
@@ -96,6 +117,9 @@ export function VisaoMes({
                       <span className="text-[11px] text-texto-4">
                         +{eventos.length - 2} eventos
                       </span>
+                    )}
+                    {pontos.length > 0 && (
+                      <span className="flex flex-wrap gap-1 py-0.5">{pontos}</span>
                     )}
                     {(feitos > 0 || planejados > 0) && (
                       <span className="text-[11px] text-texto-3 tabular-nums">

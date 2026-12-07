@@ -7,6 +7,8 @@ const ESTADO = {
   ok: 'text-ok',
   atencao: 'text-atencao',
   risco: 'text-risco',
+  /** Na cor do grupo de quem está em volta (classe cor-*). */
+  grupo: 'text-grupo-marca',
 } as const
 
 export type TomProgresso = keyof typeof ESTADO
@@ -42,7 +44,7 @@ export function AnelProgresso({
           r={r}
           fill="none"
           strokeWidth={espessura}
-          className="stroke-linha-2"
+          className={tom === 'grupo' ? 'stroke-grupo-fundo' : 'stroke-linha-2'}
         />
         <motion.circle
           cx={tamanho / 2}

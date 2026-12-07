@@ -25,8 +25,9 @@ em `docs/decisoes/`. **Leia os dois antes de qualquer trabalho.**
 
 ## Interface
 
-- Visual Notion + linguagem Lightfield: três cinzas de superfície, texto em
-  preto com opacidade, peso 400, cor só onde informa. Claro e escuro.
+- Visual Notion com a marca em **lavanda** e **uma cor pastel por grupo**
+  (decisão 0012): blocos, ícones e gráficos na cor do grupo; estados sempre com
+  texto ou ícone além da cor. Peso 400. Claro e escuro.
 - Cores só por token. Nada de hex solto em componente.
 - Nenhum controle nativo do navegador para data, horário, número ou lista.
   Componentes só do **shadcn/ui**; a agenda é construída sobre ele (0006).

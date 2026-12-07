@@ -4,7 +4,13 @@ import { AnelProgresso, NumeroAnimado, FILHO_DA_CASCATA } from '@/shared/design-
 import { cn } from '@/shared/lib/cn'
 import { diferencaEmDias, formatarDia, type Dia } from '@/shared/lib/datas'
 import { formatarNumero } from '@/shared/lib/numero'
-import { formatarQuantidade, IconeGrupo, useEdicao, type MetaDoDia } from '@/modules/planilha'
+import {
+  classeDaCor,
+  formatarQuantidade,
+  IconeGrupo,
+  useEdicao,
+  type MetaDoDia,
+} from '@/modules/planilha'
 
 /** De onde veio a dívida: "de ontem", "de sexta", "de antes". */
 function origemDaDivida(m: MetaDoDia, dia: Dia): string {
@@ -42,9 +48,12 @@ export function CartaoMeta({ meta: m, dia }: { meta: MetaDoDia; dia: Dia }) {
       aria-label={`Editar meta ${meta.nome}`}
       onClick={() => editarMeta(meta.id, dia)}
       whileTap={{ scale: 0.99 }}
-      className="flex cursor-pointer items-center gap-3.5 rounded-xl border border-linha bg-cartao p-3.5 text-left transition-colors duration-150 hover:border-linha-2"
+      className={cn(
+        classeDaCor(m.grupo),
+        'flex cursor-pointer items-center gap-3.5 rounded-xl border border-linha bg-cartao p-3.5 text-left transition-colors duration-150 hover:border-grupo-marca',
+      )}
     >
-      <AnelProgresso valor={m.fracao} tom={m.atingida ? 'ok' : 'neutro'} tamanho={46} espessura={4}>
+      <AnelProgresso valor={m.fracao} tom={m.atingida ? 'ok' : 'grupo'} tamanho={46} espessura={4}>
         {m.atingida ? (
           <motion.span
             initial={{ scale: 0 }}
@@ -54,7 +63,9 @@ export function CartaoMeta({ meta: m, dia }: { meta: MetaDoDia; dia: Dia }) {
             <CheckIcon className="size-4 text-ok" strokeWidth={2.5} />
           </motion.span>
         ) : (
-          <IconeGrupo icone={m.grupo.icone} className="size-4" />
+          <span className="grid size-[34px] place-items-center rounded-full bg-grupo-fundo">
+            <IconeGrupo icone={m.grupo.icone} className="size-4 text-grupo-texto" />
+          </span>
         )}
       </AnelProgresso>
       <div className="flex min-w-0 flex-1 flex-col gap-0.5">
@@ -74,12 +85,18 @@ export function CartaoMeta({ meta: m, dia }: { meta: MetaDoDia; dia: Dia }) {
           {comUnidade(<NumeroAnimado valor={o.metaDoDia} formatar={fmt} />)}
         </p>
         {m.divida > 0 && (
-          <p className="truncate text-[13px] text-texto-3" data-divida>
-            <span className="numeros">{fmt(o.base)}</span>
-            {unidade && ` ${unidade}`} +{' '}
-            <span className="numeros text-atencao">{fmt(m.divida)}</span>
-            {unidade && <span className="text-atencao"> {unidade}</span>} que ficou{' '}
-            {origemDaDivida(m, dia)}
+          <p className="flex min-w-0 items-center gap-1.5 text-[12px]" data-divida>
+            <span className="truncate rounded-md bg-divida-suave px-1.5 py-0.5 text-divida-suave-texto">
+              <span className="numeros">+{fmt(m.divida)}</span>
+              {unidade && ` ${unidade}`} que ficou {origemDaDivida(m, dia)}
+            </span>
+          </p>
+        )}
+        {m.atingida && m.divida === 0 && (
+          <p className="flex items-center gap-1.5 text-[12px]">
+            <span className="flex items-center gap-1 rounded-md bg-ok-suave px-1.5 py-0.5 text-ok-suave-texto">
+              <CheckIcon className="size-3" strokeWidth={2.5} /> cumprida
+            </span>
           </p>
         )}
       </div>

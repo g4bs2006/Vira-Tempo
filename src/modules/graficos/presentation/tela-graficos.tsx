@@ -4,6 +4,7 @@ import { Link } from 'react-router'
 import { ChevronRightIcon } from 'lucide-react'
 import {
   formatarQuantidade,
+  classeDaCor,
   IconeGrupo,
   lerSeries,
   useAssinaturasPlanilha,
@@ -89,13 +90,14 @@ export function TelaGraficos() {
                     aria-checked={!!ativa}
                     onClick={() => setEscolhida(chaveDe(m))}
                     className={cn(
+                      classeDaCor(m.grupo),
                       'flex h-10 shrink-0 items-center gap-1.5 rounded-full border px-3.5 text-sm transition-colors',
                       ativa
-                        ? 'border-texto bg-texto text-pagina'
+                        ? 'border-grupo-marca bg-grupo-fundo text-grupo-texto'
                         : 'border-linha-2 text-texto-2 hover:bg-painel',
                     )}
                   >
-                    <IconeGrupo icone={m.grupo.icone} className="size-4" />
+                    <IconeGrupo icone={m.grupo.icone} className="size-4 text-current" />
                     {m.meta.nome}
                   </button>
                 )
@@ -140,7 +142,10 @@ export function TelaGraficos() {
             exit={{ opacity: 0, y: -6 }}
             transition={{ duration: 0.18 }}
             // celular: um gráfico por vez, deslizando; computador: lado a lado
-            className="-mx-4 flex snap-x snap-mandatory gap-3 overflow-x-auto px-4 pb-1 lg:mx-0 lg:grid lg:grid-cols-2 lg:gap-4 lg:overflow-visible lg:px-0"
+            className={cn(
+              classeDaCor(atual.grupo),
+              '-mx-4 flex snap-x snap-mandatory gap-3 overflow-x-auto px-4 pb-1 lg:mx-0 lg:grid lg:grid-cols-2 lg:gap-4 lg:overflow-visible lg:px-0',
+            )}
           >
             <GraficoPlanejadoRealizado
               className="w-[calc(100vw-2.5rem)] shrink-0 snap-center lg:w-auto"

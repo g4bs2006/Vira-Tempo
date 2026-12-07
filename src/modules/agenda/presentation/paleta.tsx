@@ -1,6 +1,6 @@
 import { createPortal } from 'react-dom'
 import { cn } from '@/shared/lib/cn'
-import { IconeGrupo, type Grupo } from '@/modules/planilha'
+import { classeDaCor, IconeGrupo, type Grupo } from '@/modules/planilha'
 import { alvoNoPonto, useArraste, useArrastavel } from './arraste'
 
 /** Grupos para arrastar até a grade e planejar ali (jornada 4.5). Tocar sem arrastar abre o "Planejar". */
@@ -37,11 +37,12 @@ function ItemDaPaleta({ grupo, aoTocar }: { grupo: Grupo; aoTocar: () => void })
           if (!acabouDeArrastar.current) aoTocar()
         }}
         className={cn(
-          'flex h-8 cursor-grab touch-none items-center gap-1.5 rounded-md border border-dashed border-texto-4 bg-cartao px-2.5 text-[13px] transition-colors select-none hover:bg-hover',
+          classeDaCor(grupo),
+          'flex h-8 cursor-grab touch-none items-center gap-1.5 rounded-md bg-grupo-fundo px-2.5 text-[13px] text-grupo-texto transition-[filter] select-none hover:brightness-95',
           desloc && 'opacity-40',
         )}
       >
-        <IconeGrupo icone={grupo.icone} className="size-3.5" />
+        <IconeGrupo icone={grupo.icone} className="size-3.5 text-current" />
         {grupo.nome}
       </button>
       {desloc && createPortal(<PonteiroFantasma grupo={grupo} />, document.body)}
@@ -54,7 +55,10 @@ function PonteiroFantasma({ grupo }: { grupo: Grupo }) {
   return (
     <div
       aria-hidden
-      className="pointer-events-none fixed z-[60] flex h-10 items-center gap-1.5 rounded-md border border-dashed border-texto-3 bg-cartao/95 px-2.5 text-[13px] shadow-[0_12px_28px_-10px_rgb(0_0_0/0.4)]"
+      className={cn(
+        classeDaCor(grupo),
+        'pointer-events-none fixed z-[60] flex h-10 items-center gap-1.5 rounded-md border border-dashed border-grupo-marca bg-grupo-fundo px-2.5 text-[13px] text-grupo-texto shadow-[0_12px_28px_-10px_rgb(0_0_0/0.4)]',
+      )}
       style={{ left: 'var(--fantasma-x)', top: 'var(--fantasma-y)' }}
       ref={(el) => {
         if (!el) return
@@ -66,7 +70,7 @@ function PonteiroFantasma({ grupo }: { grupo: Grupo }) {
         return () => window.removeEventListener('pointermove', mover)
       }}
     >
-      <IconeGrupo icone={grupo.icone} className="size-3.5" />
+      <IconeGrupo icone={grupo.icone} className="size-3.5 text-current" />
       {grupo.nome}
     </div>
   )

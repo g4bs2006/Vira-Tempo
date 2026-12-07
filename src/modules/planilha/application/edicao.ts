@@ -1,3 +1,4 @@
+import type { CorGrupo } from '@/shared/lib/cores'
 import { hoje as hojeSP, type Dia } from '@/shared/lib/datas'
 import { novoId } from '@/shared/lib/id'
 import {
@@ -33,7 +34,7 @@ import type { RepositoriosPlanilha } from './repositorios'
 
 export async function criarGrupo(
   r: RepositoriosPlanilha,
-  dados: { nome: string; icone: string; tipo: TipoGrupo; dia: Dia },
+  dados: { nome: string; icone: string; cor?: CorGrupo; tipo: TipoGrupo; dia: Dia },
 ): Promise<Grupo> {
   const [espaco, periodos] = await Promise.all([r.biblioteca.espaco(), r.periodos.periodos()])
   const grupo: Grupo = {
@@ -41,6 +42,7 @@ export async function criarGrupo(
     espacoId: espaco.id,
     nome: dados.nome.trim(),
     icone: dados.icone,
+    ...(dados.cor ? { cor: dados.cor } : {}),
     tipo: dados.tipo,
     campoIds: [],
   }
@@ -77,7 +79,7 @@ export async function criarGrupo(
 export async function editarGrupo(
   r: RepositoriosPlanilha,
   grupo: Grupo,
-  mudancas: Partial<Pick<Grupo, 'nome' | 'icone' | 'campoIds'>>,
+  mudancas: Partial<Pick<Grupo, 'nome' | 'icone' | 'cor' | 'campoIds'>>,
 ) {
   await r.biblioteca.salvarGrupo({
     ...grupo,

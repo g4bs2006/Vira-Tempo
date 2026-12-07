@@ -42,7 +42,7 @@ test('mudar o valor de uma meta vale de hoje em diante', async ({ page }) => {
   await folha.getByRole('button', { name: 'Salvar' }).click()
   // 40 de hoje + 15 que ficou de ontem (calculado com a meta antiga)
   await expect(ler).toContainText('de 55')
-  await expect(ler).toContainText('40 pág. + 15 pág. que ficou de ontem')
+  await expect(ler).toContainText('+15 pág. que ficou de ontem')
 })
 
 test('excluir meta e desfazer', async ({ page }) => {

@@ -1,3 +1,4 @@
+import type { CorGrupo } from '@/shared/lib/cores'
 import type { Dia } from '@/shared/lib/datas'
 import { novoId } from '@/shared/lib/id'
 import { periodoDoDia } from '../domain/metas'
@@ -10,6 +11,7 @@ export interface ReceitaAjustada {
   receita: Receita
   nome: string
   icone: string
+  cor: CorGrupo
   campos: CampoDeReceita[]
   meta: MetaDeReceita | null
   /** "Vale só para as Férias ou para sempre?" */
@@ -21,6 +23,7 @@ export function ajustarReceita(receita: Receita): ReceitaAjustada {
     receita,
     nome: receita.nome,
     icone: receita.icone,
+    cor: receita.cor,
     campos: receita.campos,
     meta: receita.meta ?? null,
     onde: 'sempre',
@@ -71,6 +74,7 @@ export async function aplicarReceita(
     espacoId: espaco.id,
     nome: a.nome.trim() || a.receita.nome,
     icone: a.icone,
+    cor: a.cor,
     tipo: a.receita.tipo,
     campoIds: [],
   }

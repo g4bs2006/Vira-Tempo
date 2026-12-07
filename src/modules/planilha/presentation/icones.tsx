@@ -33,7 +33,8 @@ import {
   type LucideIcon,
 } from 'lucide-react'
 import { cn } from '@/shared/lib/cn'
-import type { TipoCampo } from '../domain/tipos'
+import { corDoGrupo, type CorGrupo } from '@/shared/lib/cores'
+import type { Grupo, TipoCampo } from '../domain/tipos'
 
 const GRUPOS: Record<string, LucideIcon> = {
   livro: BookOpenIcon,
@@ -68,6 +69,44 @@ export const ICONES_DE_GRUPO = Object.keys(GRUPOS)
 export function IconeGrupo({ icone, className }: { icone: string; className?: string }) {
   const I = GRUPOS[icone] ?? CircleDotIcon
   return <I className={cn('size-4 shrink-0 text-texto-3', className)} aria-hidden />
+}
+
+/** A classe que põe a cor do grupo em tudo dentro (bg-grupo-fundo, text-grupo-texto…). */
+export function classeDaCor(g: { id: string; icone: string; cor?: CorGrupo | null }) {
+  return `cor-${corDoGrupo(g)}`
+}
+
+/** O ícone do grupo num quadradinho na cor dele. */
+export function LadrilhoGrupo({
+  grupo,
+  tamanho = 'm',
+  className,
+}: {
+  grupo: Pick<Grupo, 'id' | 'icone' | 'cor'>
+  tamanho?: 'p' | 'm' | 'g'
+  className?: string
+}) {
+  return (
+    <span
+      aria-hidden
+      className={cn(
+        classeDaCor(grupo),
+        'grid shrink-0 place-items-center bg-grupo-fundo text-grupo-texto',
+        tamanho === 'p' && 'size-6 rounded-md',
+        tamanho === 'm' && 'size-8 rounded-lg',
+        tamanho === 'g' && 'size-10 rounded-xl',
+        className,
+      )}
+    >
+      <IconeGrupo
+        icone={grupo.icone}
+        className={cn(
+          'text-grupo-texto',
+          tamanho === 'p' ? 'size-3.5' : tamanho === 'g' ? 'size-5' : 'size-4',
+        )}
+      />
+    </span>
+  )
 }
 
 const TIPOS: Record<TipoCampo, LucideIcon> = {
