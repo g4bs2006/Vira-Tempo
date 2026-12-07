@@ -1,7 +1,7 @@
 -- Lembretes por pessoa (decisão 0013, etapa 6): o bloco avisa só quem é o
 -- autor dele; cada pessoa recebe nos próprios aparelhos.
-drop function vira_tempo_privado.lembretes_devidos(timestamptz);
-create function vira_tempo_privado.lembretes_devidos(p_agora timestamptz default now())
+-- Função nova ao lado da antiga (que fica sem uso), sem apagar nada.
+create function vira_tempo_privado.lembretes_devidos_por_pessoa(p_agora timestamptz default now())
 returns table (chave text, espaco_id uuid, usuario_id uuid, titulo text, corpo text, url text)
 language sql
 security definer
@@ -54,4 +54,4 @@ as $$
   select c.chave, c.espaco_id, c.usuario_id, c.titulo, c.corpo, c.url
   from candidatos c join marcados m on m.chave = c.chave
 $$;
-revoke execute on function vira_tempo_privado.lembretes_devidos(timestamptz) from public, anon, authenticated;
+revoke execute on function vira_tempo_privado.lembretes_devidos_por_pessoa(timestamptz) from public, anon, authenticated;

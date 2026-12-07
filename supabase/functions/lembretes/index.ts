@@ -23,7 +23,7 @@ Deno.serve(async () => {
   // contato exigido pelo protocolo; os serviços de push usam só em caso de abuso
   webpush.setVapidDetails(Deno.env.get('VIRA_TEMPO_CONTATO') ?? 'mailto:lembretes@example.com', publica, privada)
 
-  const devidos = await sql`select * from vira_tempo_privado.lembretes_devidos()`
+  const devidos = await sql`select * from vira_tempo_privado.lembretes_devidos_por_pessoa()`
   let enviados = 0
   let removidos = 0
   if (devidos.length) {
