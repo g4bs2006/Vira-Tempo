@@ -19,14 +19,14 @@ test('um dia comum: fechar bloco, ver a meta avançar, abrir o dia, registrar e 
   await page.getByRole('link', { name: 'Abrir a planilha' }).click()
   await expect(page).toHaveURL(/\/dia$/)
   const treino = page.getByRole('region', { name: 'Treino' })
-  await expect(treino).toHaveAttribute('data-aberto', 'false')
-
-  // Abrir e fechar um grupo
-  await page.getByRole('button', { name: 'Abrir Treino' }).click()
+  // grupos com algo no dia já abrem, um embaixo do outro
   await expect(treino).toHaveAttribute('data-aberto', 'true')
-  await expect(treino.getByRole('columnheader', { name: /Intensidade/ })).toBeVisible()
+
+  // Fechar e abrir um grupo
   await page.getByRole('button', { name: 'Fechar Treino' }).click()
   await expect(treino).toHaveAttribute('data-aberto', 'false')
+  await page.getByRole('button', { name: 'Abrir Treino' }).click()
+  await expect(treino).toHaveAttribute('data-aberto', 'true')
 
   // Registrar uma entrada: + Registrar → Estudos → valores já preenchidos → Registrar
   const estudos = page.getByRole('region', { name: 'Estudos' })
@@ -78,6 +78,8 @@ test.describe('com prefers-reduced-motion', () => {
   test('grupos abrem e fecham sem movimento', async ({ page }) => {
     await page.goto('/dia')
     const leitura = page.getByRole('region', { name: 'Leitura' })
+    await page.getByRole('button', { name: 'Fechar Leitura' }).click()
+    await expect(leitura).toHaveAttribute('data-aberto', 'false')
     await page.getByRole('button', { name: 'Abrir Leitura' }).click()
     await expect(leitura).toHaveAttribute('data-aberto', 'true')
     const largura = await leitura.evaluate((el) => el.getBoundingClientRect().width)

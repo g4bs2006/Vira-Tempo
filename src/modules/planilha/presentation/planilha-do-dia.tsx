@@ -39,7 +39,6 @@ const LARGURA: Record<TipoCampo, number> = {
 const L_ESTADO = 40
 const L_HORARIO = 116
 const L_ACOES = 160
-const L_FECHADO = 240
 
 function camposDoGrupo(grupo: Grupo, campos: Map<string, Campo>): Campo[] {
   return grupo.campoIds.map((id) => campos.get(id)).filter((c): c is Campo => !!c)
@@ -97,11 +96,13 @@ function BotaoNovaColuna({
   )
 }
 
-/** Planilha do dia (computador): ficha no topo, grupos repetíveis colapsáveis lado a lado. */
+/** Planilha do dia (computador): ficha no topo, grupos repetíveis um embaixo do outro. */
 export function PlanilhaDoDia({ dados }: { dados: DadosDoDia }) {
-  const [abertos, setAbertos] = useState<Set<string>>(
-    () => new Set(dados.repetiveis.slice(0, 1).map((g) => g.id)),
-  )
+  // abrem os grupos que têm algo no dia; sem nada, só o primeiro
+  const [abertos, setAbertos] = useState<Set<string>>(() => {
+    const comAlgo = dados.repetiveis.filter((g) => dados.entradas.some((e) => e.grupoId === g.id))
+    return new Set((comAlgo.length ? comAlgo : dados.repetiveis.slice(0, 1)).map((g) => g.id))
+  })
   const alternar = (id: string) =>
     setAbertos((s) => {
       const n = new Set(s)
@@ -112,7 +113,7 @@ export function PlanilhaDoDia({ dados }: { dados: DadosDoDia }) {
   return (
     <div className="flex flex-col gap-5">
       <FichaDoDia dados={dados} />
-      <div className="-mx-1 flex barra-rolagem-fina items-start gap-3 overflow-x-auto px-1 pb-3">
+      <div className="flex flex-col gap-3">
         {dados.repetiveis.map((g) => (
           <GrupoColapsavel
             key={g.id}
@@ -229,10 +230,9 @@ function GrupoColapsavel({
     <motion.section
       aria-label={grupo.nome}
       data-aberto={aberto}
-      className="shrink-0 overflow-hidden rounded-lg border border-linha bg-cartao"
-      initial={false}
-      animate={{ width: aberto ? larguraAberta : L_FECHADO }}
+      layout="position"
       transition={transicaoLargura}
+      className="w-full overflow-hidden rounded-lg border border-linha bg-cartao"
     >
       <header className="flex h-11 items-center gap-1 border-b border-linha pr-2 pl-1">
         <button
@@ -286,16 +286,18 @@ function GrupoColapsavel({
           <TooltipContent>Nova entrada</TooltipContent>
         </Tooltip>
       </header>
-      <AnimatePresence mode="popLayout" initial={false}>
+      <AnimatePresence mode="wait" initial={false}>
         {aberto ? (
           <motion.div
             key="tabela"
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1, transition: { ...SUAVE, delay: 0.08 } }}
-            exit={{ opacity: 0, transition: { duration: DURACAO.saida } }}
-            style={{ width: larguraAberta - 2 }}
+            initial={{ opacity: 0, height: 0 }}
+            animate={{ opacity: 1, height: 'auto', transition: SUAVE }}
+            exit={{ opacity: 0, height: 0, transition: { duration: DURACAO.saida } }}
+            className="barra-rolagem-fina overflow-x-auto"
           >
-            <TabelaDoGrupo grupo={grupo} campos={campos} entradas={entradas} dia={dia} />
+            <div style={{ minWidth: larguraAberta - 2 }}>
+              <TabelaDoGrupo grupo={grupo} campos={campos} entradas={entradas} dia={dia} />
+            </div>
           </motion.div>
         ) : (
           <motion.div
@@ -303,8 +305,7 @@ function GrupoColapsavel({
             initial={{ opacity: 0 }}
             animate={{ opacity: 1, transition: { ...SUAVE, delay: 0.08 } }}
             exit={{ opacity: 0, transition: { duration: DURACAO.saida } }}
-            style={{ width: L_FECHADO - 2 }}
-            className="flex flex-col gap-0.5 p-2"
+            className="flex flex-wrap gap-x-6 gap-y-0.5 px-2 py-1.5"
           >
             {campos.map((c) => {
               const texto = textoDoResumo(

@@ -13,7 +13,6 @@ test('nova coluna num grupo, direto da planilha', async ({ page }) => {
   // volta para o grupo, já com a coluna nova na lista
   await expect(folha.getByRole('button', { name: 'Texto Local' })).toBeVisible()
   await page.keyboard.press('Escape')
-  await page.getByRole('button', { name: 'Abrir Treino' }).click()
   await expect(
     page
       .getByRole('region', { name: 'Treino' })

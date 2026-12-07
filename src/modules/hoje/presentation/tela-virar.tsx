@@ -1,11 +1,27 @@
 import { useState } from 'react'
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react'
-import { ArrowRightIcon, CheckIcon, XIcon } from 'lucide-react'
-import { Link, useNavigate } from 'react-router'
+import { ArrowRightIcon, CheckIcon, ChevronLeftIcon, ChevronRightIcon, XIcon } from 'lucide-react'
+import { Link, useNavigate, useSearchParams } from 'react-router'
 import { toast } from 'sonner'
-import { Ampulheta, Button, Label, Skeleton, DURACAO, SUAVE } from '@/shared/design-system'
+import {
+  Ampulheta,
+  Button,
+  Label,
+  SeletorData,
+  Skeleton,
+  DURACAO,
+  SUAVE,
+} from '@/shared/design-system'
 import { cn } from '@/shared/lib/cn'
-import { formatarDia, hoje as hojeSP, primeiraMaiuscula, somarDias } from '@/shared/lib/datas'
+import {
+  ehDia,
+  formatarDia,
+  hoje as hojeSP,
+  minutosAgora,
+  primeiraMaiuscula,
+  somarDias,
+  type Dia,
+} from '@/shared/lib/datas'
 import { useConsulta } from '@/shared/lib/use-consulta'
 import {
   BotoesFecharBloco,
@@ -23,15 +39,26 @@ import {
   type MetaDoDia,
 } from '@/modules/planilha'
 
-const PASSOS = ['Blocos de hoje', 'Ficha do dia', 'Resumo', 'Amanhã'] as const
+const PASSOS = ['Blocos do dia', 'Ficha do dia', 'Resumo', 'Amanhã'] as const
 
 /** Virar a ampulheta (jornada 4.3): a revisão curta da noite. */
 export function TelaVirar() {
   const r = usePlanilha()
   const assinaturas = useAssinaturasPlanilha()
   const navegar = useNavigate()
-  const hoje = hojeSP()
+  const hojeDeVerdade = hojeSP()
+  const [busca] = useSearchParams()
+  // de madrugada, o dia a fechar ainda é o de ontem
+  const [hoje, setDia] = useState<Dia>(() => {
+    const pedido = busca.get('dia')
+    if (pedido && ehDia(pedido) && pedido <= hojeDeVerdade) return pedido
+    return minutosAgora() < 5 * 60 ? somarDias(hojeDeVerdade, -1) : hojeDeVerdade
+  })
   const amanha = somarDias(hoje, 1)
+  const trocarDia = (d: Dia) => {
+    setDia(d)
+    setPasso(0)
+  }
   const [passo, setPasso] = useState(0)
   const [direcao, setDirecao] = useState(1)
   const [virando, setVirando] = useState(false)
@@ -79,9 +106,38 @@ export function TelaVirar() {
           <Ampulheta className="size-5 text-texto-2" />
           <div className="flex min-w-0 flex-1 flex-col">
             <h1 className="text-[17px]">Virar a ampulheta</h1>
-            <p className="text-[13px] text-texto-3">
-              {primeiraMaiuscula(formatarDia(hoje, "EEEE, d 'de' MMMM"))}
-            </p>
+            <div className="-ml-2 flex items-center">
+              <Button
+                variant="ghost"
+                size="icon"
+                className="size-8 text-texto-3"
+                aria-label="Dia anterior"
+                onClick={() => trocarDia(somarDias(hoje, -1))}
+              >
+                <ChevronLeftIcon />
+              </Button>
+              <SeletorData valor={hoje} aoMudar={(d) => d && d <= hojeDeVerdade && trocarDia(d)}>
+                <button
+                  type="button"
+                  aria-label="Escolher o dia"
+                  className="h-8 cursor-pointer rounded-md px-1.5 text-[13px] text-texto-2 transition-colors hover:bg-hover"
+                >
+                  {hoje === hojeDeVerdade
+                    ? `Hoje, ${formatarDia(hoje, "d 'de' MMMM")}`
+                    : primeiraMaiuscula(formatarDia(hoje, "EEEE, d 'de' MMMM"))}
+                </button>
+              </SeletorData>
+              <Button
+                variant="ghost"
+                size="icon"
+                className="size-8 text-texto-3"
+                aria-label="Dia seguinte"
+                disabled={hoje >= hojeDeVerdade}
+                onClick={() => trocarDia(somarDias(hoje, 1))}
+              >
+                <ChevronRightIcon />
+              </Button>
+            </div>
           </div>
           <Button variant="ghost" size="icon" asChild aria-label="Fechar">
             <Link to="/">
@@ -178,7 +234,7 @@ function PassoBlocos({ dia }: { dia: Awaited<ReturnType<typeof lerDia>> }) {
       <p className="text-sm text-texto-3">
         {abertos.length
           ? 'O que ainda está em aberto: feito, ajustar ou não fiz.'
-          : 'Nenhum bloco em aberto. Tudo fechado por hoje.'}
+          : 'Nenhum bloco em aberto. Tudo fechado nesse dia.'}
       </p>
       <ul className="flex flex-col gap-2">
         <AnimatePresence initial={false}>
@@ -209,7 +265,7 @@ function PassoBlocos({ dia }: { dia: Awaited<ReturnType<typeof lerDia>> }) {
       {fechados.length > 0 && (
         <p className="flex items-center gap-1.5 text-[13px] text-texto-4">
           <CheckIcon className="size-3.5" />
-          {fechados.length} {fechados.length === 1 ? 'bloco fechado' : 'blocos fechados'} hoje
+          {fechados.length} {fechados.length === 1 ? 'bloco fechado' : 'blocos fechados'} nesse dia
         </p>
       )}
     </>
@@ -273,7 +329,7 @@ function PassoResumo({ metas, metasAmanha }: { metas: MetaDoDia[]; metasAmanha: 
     <>
       <p className="text-sm text-texto-3">
         {metas.length === 0
-          ? 'Nenhuma meta valia hoje.'
+          ? 'Nenhuma meta valia nesse dia.'
           : `${cumpridas} de ${metas.length} ${metas.length === 1 ? 'meta cumprida' : 'metas cumpridas'}.`}
       </p>
       <ul className="flex flex-col rounded-xl border border-linha bg-cartao">
