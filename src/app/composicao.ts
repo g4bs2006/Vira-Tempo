@@ -43,8 +43,18 @@ export interface Repositorios {
   fila: Fila | null
 }
 
-export function repositoriosDeExemplo(): Repositorios {
-  const espaco = 'espaco-pessoal'
+const exemplos = new Map<string, Repositorios>()
+
+/** Dados de exemplo por espaço: trocar e voltar mantém o que foi feito na sessão. */
+export function repositoriosDeExemplo(espaco = 'espaco-pessoal'): Repositorios {
+  const ja = exemplos.get(espaco)
+  if (ja) return ja
+  const r = criarExemplo(espaco)
+  exemplos.set(espaco, r)
+  return r
+}
+
+function criarExemplo(espaco: string): Repositorios {
   return {
     planilha: criarRepositoriosPlanilhaExemplo(),
     tarefas: criarRepositorioTarefasExemplo(espaco),
@@ -55,9 +65,12 @@ export function repositoriosDeExemplo(): Repositorios {
   }
 }
 
-export async function repositoriosDaNuvem(): Promise<Repositorios> {
+/** Os repositórios de um espaço (o pessoal ou um compartilhado, decisão 0013). */
+export async function repositoriosDaNuvem(espaco: {
+  id: string
+  nome: string
+}): Promise<Repositorios> {
   const cliente = criarClienteSupabase()
-  const espaco = await cliente.meuEspaco()
   const armazem = criarArmazemIndexedDB()
   const chaveDaFila = `vira-tempo:fila:${espaco.id}`
   await trazerFilaAntiga(armazem, chaveDaFila)
@@ -85,6 +98,16 @@ export async function repositoriosDaNuvem(): Promise<Repositorios> {
  * ainda não subiu vem para o banco local (como linhas inteiras); as cópias são
  * baixadas de novo do servidor.
  */
+/** Preferências do aparelho que continuam no localStorage. */
+const FICAM_NO_LOCALSTORAGE = [
+  'vira-tempo:tema',
+  'vira-tempo:sessao',
+  'vira-tempo:barra-recolhida',
+  'vira-tempo:espacos',
+  'vira-tempo:espaco-ativo',
+  'vira-tempo:membros:',
+]
+
 async function trazerFilaAntiga(armazem: Armazem, chave: string) {
   try {
     const antiga = localStorage.getItem(chave)
@@ -99,9 +122,14 @@ async function trazerFilaAntiga(armazem: Armazem, chave: string) {
       await armazem.gravar(chave, convertidos)
     }
     for (const k of Object.keys(localStorage))
-      if (k.startsWith('vira-tempo:') && k !== 'vira-tempo:tema' && k !== 'vira-tempo:sessao')
+      if (k.startsWith('vira-tempo:') && !FICAM_NO_LOCALSTORAGE.some((f) => k.startsWith(f)))
         localStorage.removeItem(k)
   } catch {
     /* sem localStorage: nada a trazer */
   }
+}
+
+/** Garante o espaço pessoal (criado na primeira vez) antes de listar os espaços. */
+export async function garantirEspacoPessoal(): Promise<void> {
+  await criarClienteSupabase().meuEspaco()
 }

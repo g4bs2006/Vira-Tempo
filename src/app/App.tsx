@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useState } from 'react'
 import { MotionConfig } from 'motion/react'
 import { createBrowserRouter, RouterProvider } from 'react-router'
 import {
@@ -15,6 +15,18 @@ import { TelaMais } from '@/modules/ajustes'
 import { ContaProvider, criarContaSupabase, TelaEntrar, useConta } from '@/modules/conta'
 import { TelaHoje, TelaVirar } from '@/modules/hoje'
 import { TelaBoasVindas } from '@/modules/boas-vindas'
+import {
+  criarRepositorioEspacosExemplo,
+  criarRepositorioEspacosSupabase,
+  escolherEspaco,
+  EspacosProvider,
+  EU_EXEMPLO,
+  lerEspacoAtivo,
+  TelaConvite,
+  TelaEspaco,
+  type EspacoDoUsuario,
+  type RepositorioEspacos,
+} from '@/modules/espacos'
 import { TelaGraficos, TelaRevisao } from '@/modules/graficos'
 import { LembretesProvider } from '@/modules/lembretes'
 import {
@@ -28,7 +40,13 @@ import {
   TelaPeriodos,
 } from '@/modules/planilha'
 import { TarefasProvider, TelaTarefas } from '@/modules/tarefas'
-import { MODO, repositoriosDaNuvem, repositoriosDeExemplo, type Repositorios } from './composicao'
+import {
+  garantirEspacoPessoal,
+  MODO,
+  repositoriosDaNuvem,
+  repositoriosDeExemplo,
+  type Repositorios,
+} from './composicao'
 import { Layout } from './layout'
 
 function Aplicativo({ repositorios }: { repositorios: Repositorios }) {
@@ -72,6 +90,8 @@ function Aplicativo({ repositorios }: { repositorios: Repositorios }) {
             { path: '/mais', element: <TelaMais /> },
             { path: '/mais/periodos', element: <TelaPeriodos /> },
             { path: '/mais/grupos', element: <TelaGrupos /> },
+            { path: '/mais/espaco', element: <TelaEspaco /> },
+            { path: '/convite/:codigo', element: <TelaConvite /> },
             { path: '*', element: <TelaHoje /> },
           ],
         },
@@ -100,27 +120,31 @@ function Abrindo({ erro, tentarDeNovo }: { erro?: boolean; tentarDeNovo?: () => 
   )
 }
 
-function EspacoNaNuvem({ usuarioId }: { usuarioId: string }) {
+/** Abre um espaço: monta os repositórios dele e o app. Trocar de espaço remonta (key). */
+function EspacoAberto({
+  abrir,
+  espaco,
+}: {
+  abrir: (e: EspacoDoUsuario) => Promise<Repositorios>
+  espaco: EspacoDoUsuario
+}) {
   const [estado, setEstado] = useState<{
-    usuarioId: string
     tentativa: number
     repositorios?: Repositorios
     erro?: boolean
   }>({
-    usuarioId,
     tentativa: 0,
   })
-  if (estado.usuarioId !== usuarioId) setEstado({ usuarioId, tentativa: 0 })
   useEffect(() => {
     let vivo = true
-    repositoriosDaNuvem().then(
+    abrir(espaco).then(
       (repositorios) => vivo && setEstado((e) => ({ ...e, repositorios, erro: false })),
       () => vivo && setEstado((e) => ({ ...e, erro: true })),
     )
     return () => {
       vivo = false
     }
-  }, [usuarioId, estado.tentativa])
+  }, [abrir, espaco, estado.tentativa])
   if (estado.repositorios) return <Aplicativo repositorios={estado.repositorios} />
   return (
     <Abrindo
@@ -130,15 +154,89 @@ function EspacoNaNuvem({ usuarioId }: { usuarioId: string }) {
   )
 }
 
+/** Escolhe o espaço (o último aberto neste aparelho, ou o pessoal) e o mantém trocável. */
+function Espacos({
+  repositorio,
+  eu,
+  preparar,
+  abrir,
+}: {
+  repositorio: RepositorioEspacos
+  eu: string
+  preparar?: () => Promise<void>
+  abrir: (e: EspacoDoUsuario) => Promise<Repositorios>
+}) {
+  const [inicio, setInicio] = useState<{ lista: EspacoDoUsuario[]; atual: string } | null>(null)
+  const [erro, setErro] = useState(false)
+  const [tentativa, setTentativa] = useState(0)
+  useEffect(() => {
+    let vivo = true
+    ;(async () => {
+      // o pessoal é criado na primeira vez; sem internet, segue com a lista guardada
+      await preparar?.().catch(() => {})
+      const lista = await repositorio.meusEspacos()
+      const atual = escolherEspaco(lista, lerEspacoAtivo())
+      if (!atual) throw new Error('sem espaço')
+      if (vivo) setInicio({ lista, atual: atual.id })
+    })().catch(() => vivo && setErro(true))
+    return () => {
+      vivo = false
+    }
+  }, [repositorio, preparar, tentativa])
+  const trocar = useCallback(
+    (id: string) =>
+      void repositorio
+        .meusEspacos()
+        .catch(() => inicio?.lista ?? [])
+        .then((lista) => setInicio({ lista, atual: id })),
+    [repositorio, inicio],
+  )
+  if (!inicio)
+    return (
+      <Abrindo
+        erro={erro}
+        tentarDeNovo={() => {
+          setErro(false)
+          setTentativa((t) => t + 1)
+        }}
+      />
+    )
+  const espaco = inicio.lista.find((e) => e.id === inicio.atual) ?? inicio.lista[0]!
+  return (
+    <EspacosProvider
+      key={espaco.id}
+      repositorio={repositorio}
+      eu={eu}
+      listaInicial={inicio.lista}
+      atualId={espaco.id}
+      aoTrocar={trocar}
+    >
+      <EspacoAberto key={espaco.id} abrir={abrir} espaco={espaco} />
+    </EspacosProvider>
+  )
+}
+
+const espacosDaNuvem = MODO === 'nuvem' ? criarRepositorioEspacosSupabase() : null
+const espacosDeExemplo = MODO === 'exemplo' ? criarRepositorioEspacosExemplo() : null
+const abrirNaNuvem = (e: EspacoDoUsuario) => repositoriosDaNuvem(e)
+const abrirExemplo = async (e: EspacoDoUsuario) => repositoriosDeExemplo(e.id)
+
 function Portao() {
   const conta = useConta()
   if (!conta || conta.sessao === undefined) return <Abrindo />
   if (!conta.sessao) return <TelaEntrar />
-  return <EspacoNaNuvem key={conta.sessao.usuarioId} usuarioId={conta.sessao.usuarioId} />
+  return (
+    <Espacos
+      key={conta.sessao.usuarioId}
+      repositorio={espacosDaNuvem!}
+      eu={conta.sessao.usuarioId}
+      preparar={garantirEspacoPessoal}
+      abrir={abrirNaNuvem}
+    />
+  )
 }
 
 const contaSupabase = MODO === 'nuvem' ? criarContaSupabase() : null
-const exemplo = MODO === 'exemplo' ? repositoriosDeExemplo() : null
 
 function Notificacoes() {
   const { efetivo } = useTema()
@@ -158,8 +256,8 @@ export function App() {
       {/* prefers-reduced-motion: sem movimento, só opacidade */}
       <MotionConfig reducedMotion="user">
         <TooltipProvider>
-          {exemplo ? (
-            <Aplicativo repositorios={exemplo} />
+          {espacosDeExemplo ? (
+            <Espacos repositorio={espacosDeExemplo} eu={EU_EXEMPLO} abrir={abrirExemplo} />
           ) : (
             <ContaProvider repositorio={contaSupabase!}>
               <Portao />

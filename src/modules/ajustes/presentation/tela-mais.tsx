@@ -18,6 +18,7 @@ import {
 import { armazenamento } from '@/shared/infra/armazenamento'
 import { usePendentes } from '@/shared/infra/sincronizacao'
 import { useConta } from '@/modules/conta'
+import { SeletorDeEspaco } from '@/modules/espacos'
 import { useEdicao } from '@/modules/planilha'
 import { SecaoLembretes } from '@/modules/lembretes'
 import { hoje as hojeSP } from '@/shared/lib/datas'
@@ -84,6 +85,15 @@ export function TelaMais() {
         <p className="text-[13px] text-texto-4">Mais</p>
         <h1 className="text-2xl leading-tight md:text-[28px]">Ajustes</h1>
       </header>
+
+      <motion.section
+        variants={FILHO_DA_CASCATA}
+        aria-label="Espaço"
+        className="flex flex-col gap-2"
+      >
+        <h2 className="px-1 text-[15px]">Espaço</h2>
+        <SeletorDeEspaco className="min-h-12 text-[15px]" />
+      </motion.section>
 
       <motion.section
         variants={FILHO_DA_CASCATA}

@@ -22,6 +22,7 @@ import {
 } from '@/shared/design-system'
 import { cn } from '@/shared/lib/cn'
 import { useEstadoDaSincronizacao } from '@/shared/infra/sincronizacao'
+import { SeletorDeEspaco } from '@/modules/espacos'
 import { useCronometro, useRegistrar } from '@/modules/planilha'
 
 interface Item {
@@ -146,7 +147,8 @@ export function BarraLateral() {
           </TooltipContent>
         </Tooltip>
       </div>
-      <nav aria-label="Principal" className="flex flex-col gap-0.5">
+      <SeletorDeEspaco compacto={recolhida} />
+      <nav aria-label="Principal" className="-mt-3 flex flex-col gap-0.5">
         {ITENS.map((item) => {
           const ativo = item.ativo(pathname)
           return (

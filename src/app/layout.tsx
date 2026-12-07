@@ -27,7 +27,7 @@ function useBoasVindasNaPrimeiraVez(pathname: string) {
   const r = usePlanilha()
   const navegar = useNavigate()
   useEffect(() => {
-    if (pathname === '/boas-vindas') return
+    if (pathname === '/boas-vindas' || pathname.startsWith('/convite')) return
     let vivo = true
     void r.biblioteca.grupos().then((g) => {
       if (vivo && g.length === 0) navegar('/boas-vindas', { replace: true })
