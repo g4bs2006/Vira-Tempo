@@ -1,6 +1,6 @@
 import { AnimatePresence, motion } from 'motion/react'
 import { ChevronLeftIcon, ChevronRightIcon, PalmtreeIcon, PlusIcon } from 'lucide-react'
-import { useNavigate, useParams } from 'react-router'
+import { useNavigate, useLocation } from 'react-router'
 import { Badge, Button, SeletorData, Skeleton, SUAVE, DURACAO } from '@/shared/design-system'
 import { cn } from '@/shared/lib/cn'
 import {
@@ -26,10 +26,13 @@ import { useRegistrar } from './registrar'
 
 /** Tela Dia: a planilha (computador) ou os cartões (celular) de um dia. */
 export function TelaDia() {
-  const params = useParams()
+  // o dia vem do endereço atual: a tela fica congelada durante a transição entre
+  // seções, e os parâmetros da rota congelariam junto (a troca de dia anima por dentro)
+  const { pathname } = useLocation()
   const navegar = useNavigate()
   const hoje = hojeSP()
-  const dia: Dia = params.dia && ehDia(params.dia) ? params.dia : hoje
+  const doEndereco = /^\/dia\/([^/]+)/.exec(pathname)?.[1]
+  const dia: Dia = doEndereco && ehDia(doEndereco) ? doEndereco : hoje
   const r = usePlanilha()
   const assinaturas = useAssinaturasPlanilha()
   const celular = useEhCelular()

@@ -86,3 +86,18 @@ test.describe('com prefers-reduced-motion', () => {
     expect(largura).toBeGreaterThan(400)
   })
 })
+
+test('trocar de dia na planilha: setas e calendário', async ({ page }) => {
+  await page.goto('/dia')
+  const titulo = page.getByRole('main').getByRole('heading', { level: 1 }).last()
+  await expect(titulo).toContainText('Hoje')
+  await page.getByRole('button', { name: 'Próximo dia' }).click()
+  await expect(page).toHaveURL(/\/dia\/\d{4}-\d{2}-\d{2}$/)
+  await expect(titulo).toContainText('Amanhã')
+  await page.getByRole('button', { name: 'Dia anterior' }).click()
+  await page.getByRole('button', { name: 'Dia anterior' }).click()
+  await expect(titulo).toContainText('Ontem')
+  await page.getByRole('button', { name: 'Escolher o dia' }).click()
+  await page.getByRole('gridcell').filter({ hasText: /^15$/ }).first().click()
+  await expect(titulo).toContainText('15 de')
+})
