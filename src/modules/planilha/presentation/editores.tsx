@@ -11,13 +11,13 @@ import {
   Popover,
   PopoverContent,
   PopoverTrigger,
+  SeletorDuracao,
   SeletorHorario,
   SeletorOpcoes,
   Textarea,
   RAPIDO,
 } from '@/shared/design-system'
 import { cn } from '@/shared/lib/cn'
-import { formatarDuracao, lerDuracao } from '@/shared/lib/duracao'
 import { formatarHorario } from '@/shared/lib/horario'
 import { formatarNumero, lerNumero } from '@/shared/lib/numero'
 import type { Campo, Opcao, Valor } from '../domain/tipos'
@@ -123,12 +123,13 @@ export function CelulaEditavel({
     )
   }
   return (
-    <EditorEmPopover nome={nome} gatilho={exibido}>
+    <EditorEmPopover nome={nome} gatilho={exibido} largo={c.tipo === 'duracao'}>
       {(fechar) => (
         <EditorDeCampo
           campo={campo}
           valor={valor}
-          aoMudar={(v) => (aoMudar(v), fechar())}
+          // duração escolhe horas e depois minutos: fica aberto até tocar fora
+          aoMudar={(v) => (aoMudar(v), c.tipo !== 'duracao' && fechar())}
           compacto
           autoFocus
         />
@@ -140,10 +141,12 @@ export function CelulaEditavel({
 function EditorEmPopover({
   nome,
   gatilho,
+  largo,
   children,
 }: {
   nome: string
   gatilho: ReactNode
+  largo?: boolean
   children: (fechar: () => void) => ReactNode
 }) {
   const [aberto, setAberto] = useState(false)
@@ -154,14 +157,12 @@ function EditorEmPopover({
           {gatilho}
         </button>
       </PopoverTrigger>
-      <PopoverContent className="w-64 p-2" align="start">
+      <PopoverContent className={cn('p-2', largo ? 'w-[360px] p-3' : 'w-64')} align="start">
         {children(() => setAberto(false))}
       </PopoverContent>
     </Popover>
   )
 }
-
-const ATALHOS_DURACAO = [30, 60, 90, 120]
 
 /** Editor de um campo em tamanho de formulário. */
 export function EditorDeCampo({
@@ -183,25 +184,13 @@ export function EditorDeCampo({
   switch (c.tipo) {
     case 'duracao':
       return (
-        <div className="flex flex-col gap-2">
-          <CampoTextoLido<number>
-            id={id}
-            aria-label={campo.nome}
-            valor={typeof valor === 'number' ? valor : null}
-            aoMudar={aoMudar}
-            ler={lerDuracao}
-            formatar={formatarDuracao}
-            placeholder="1h30"
-            autoFocus={autoFocus}
-          />
-          <div className="flex gap-1.5">
-            {ATALHOS_DURACAO.map((m) => (
-              <AtalhoValor key={m} ativo={valor === m} onClick={() => aoMudar(m)}>
-                {formatarDuracao(m)}
-              </AtalhoValor>
-            ))}
-          </div>
-        </div>
+        <SeletorDuracao
+          id={id}
+          rotulo={campo.nome}
+          valor={typeof valor === 'number' ? valor : null}
+          aoMudar={aoMudar}
+          autoFocus={autoFocus}
+        />
       )
     case 'numero':
       return (

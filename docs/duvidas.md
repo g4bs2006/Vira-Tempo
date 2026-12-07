@@ -303,3 +303,10 @@ o que foi escolhido (a opção mais simples) e por quê. O Gabriel responde depo
     metas dele (com Desfazer). O grupo e o que foi registrado ficam; ele aparece
     em Mais → Grupos e colunas → Não acompanhados. "Acompanhar de novo" põe no
     período de hoje, sem as metas antigas.
+
+71. **Duração em horas e minutos**: o editor de tempo tem uma fileira de horas
+    (0 a 8h) e uma de minutos (0, 5, 10, 15, 20, 30, 40, 45, 50) que se
+    combinam (2h + 30 = 2h30). Digitando, um número sozinho até 12 é lido como
+    horas ("2" = 2h) e acima como minutos ("45" = 45min); "1h30", "1:30" e
+    "1,5" continuam valendo. Na planilha, o editor de tempo fica aberto até
+    tocar fora, para dar os dois toques.

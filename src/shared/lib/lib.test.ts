@@ -34,6 +34,11 @@ describe('duração', () => {
     ['2h', 120],
     ['1,5h', 90],
     ['45', 45],
+    ['2', 120],
+    ['8', 480],
+    ['12', 720],
+    ['13', 13],
+    ['0', 0],
     ['1h 30', 90],
   ])('lê %s', (texto, minutos) => {
     expect(lerDuracao(texto)).toBe(minutos)

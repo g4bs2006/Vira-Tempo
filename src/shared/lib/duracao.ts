@@ -1,6 +1,9 @@
+/** Até quanto um número sozinho é lido como horas ("2" = 2h; "45" = 45min). */
+export const HORAS_ATE = 12
+
 /**
  * Duração é guardada em minutos. Aceita "1h30", "1h", "90min", "1:30",
- * "1,5h" e número puro (inteiro = minutos; com vírgula = horas).
+ * "1,5h" e número puro: até 12 são horas, acima são minutos; com vírgula, horas.
  */
 export function lerDuracao(texto: string): number | null {
   const t = texto.trim().toLowerCase().replace(/\s+/g, '')
@@ -14,7 +17,10 @@ export function lerDuracao(texto: string): number | null {
   m = /^(\d+[.,]\d+)h?$/.exec(t)
   if (m) return Math.round(Number(m[1]!.replace(',', '.')) * 60)
   m = /^(\d+)$/.exec(t)
-  if (m) return Number(m[1])
+  if (m) {
+    const n = Number(m[1])
+    return n > 0 && n <= HORAS_ATE ? n * 60 : n
+  }
   return null
 }
 

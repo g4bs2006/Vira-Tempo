@@ -26,7 +26,10 @@ test('celular: cartões do dia, + sessão e folha de baixo', async ({ page }) =>
     'aria-pressed',
     'true',
   )
-  await folha.getByRole('button', { name: '1h30' }).click()
+  // duração em dois toques: 2h + 30 = 2h30
+  await folha.getByRole('button', { name: '2 horas' }).click()
+  await folha.getByRole('button', { name: '30 minutos' }).click()
+  await expect(folha.getByLabel('Tempo')).toHaveValue('2h30')
   await folha.getByRole('button', { name: 'Registrar' }).click()
   await expect(page.getByText('Estudos registrado')).toBeVisible()
 })

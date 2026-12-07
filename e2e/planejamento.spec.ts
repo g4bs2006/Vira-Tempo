@@ -57,6 +57,9 @@ test('arrastar um grupo da paleta para a grade planeja ali', async ({ page }) =>
   await page.goto('/agenda?v=dia')
   const coluna = page.locator('[data-coluna-dia]').first()
   await expect(coluna).toBeVisible()
+  await expect(page.locator('[data-paleta="Treino"]')).toBeVisible()
+  // espera a grade terminar de entrar e rolar até a hora atual antes de medir
+  await page.waitForTimeout(600)
   const chip = (await page.locator('[data-paleta="Treino"]').boundingBox())!
   const c = (await coluna.boundingBox())!
   const grade = (await page
