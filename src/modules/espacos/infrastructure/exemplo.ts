@@ -36,6 +36,9 @@ export function criarRepositorioEspacosExemplo(): RepositorioEspacos {
     },
   ]
   const convites = new Map<string, string>()
+  let minhaFoto: string | null = null
+  const minhasLinhas = () =>
+    espacos.flatMap((e) => e.membrosLista.filter((m) => m.usuarioId === EU_EXEMPLO))
   const achar = (id: string) => {
     const e = espacos.find((x) => x.id === id)
     if (!e) throw new Error('espaço não encontrado')
@@ -120,6 +123,22 @@ export function criarRepositorioEspacosExemplo(): RepositorioEspacos {
       const e = achar(id)
       if (nomeDigitado.trim() !== e.nome) throw new Error('o nome não confere')
       espacos.splice(espacos.indexOf(e), 1)
+      avisador.avisar()
+    },
+    async minhaFoto() {
+      return minhaFoto
+    },
+    async mudarFoto(imagem) {
+      if (minhaFoto) URL.revokeObjectURL(minhaFoto)
+      minhaFoto = URL.createObjectURL(imagem)
+      for (const m of minhasLinhas()) m.foto = minhaFoto
+      avisador.avisar()
+      return minhaFoto
+    },
+    async tirarFoto() {
+      if (minhaFoto) URL.revokeObjectURL(minhaFoto)
+      minhaFoto = null
+      for (const m of minhasLinhas()) m.foto = null
       avisador.avisar()
     },
     async mudarMeuPerfil(id, dados) {

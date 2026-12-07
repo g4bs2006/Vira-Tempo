@@ -18,7 +18,7 @@ import {
 import { armazenamento } from '@/shared/infra/armazenamento'
 import { usePendentes } from '@/shared/infra/sincronizacao'
 import { useConta } from '@/modules/conta'
-import { SeletorDeEspaco } from '@/modules/espacos'
+import { EditorDeFoto, SeletorDeEspaco } from '@/modules/espacos'
 import { useEdicao } from '@/modules/planilha'
 import { SecaoLembretes } from '@/modules/lembretes'
 import { hoje as hojeSP } from '@/shared/lib/datas'
@@ -242,6 +242,7 @@ function Conta() {
           Sair
         </Button>
       </div>
+      <EditorDeFoto nome={conta.sessao.email ?? 'Eu'} />
       <p className="flex items-center gap-2 text-[13px] text-texto-3" data-sincronizacao>
         {pendentes ? (
           <>

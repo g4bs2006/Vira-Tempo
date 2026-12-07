@@ -54,6 +54,10 @@ interface ValorEspacos {
   membroDe: (usuarioId: string | null | undefined) => Membro | undefined
   trocar: (id: string) => void
   recarregar: () => Promise<void>
+  /** A minha foto de perfil (a mesma em todos os espaços). */
+  minhaFoto: string | null
+  mudarFoto: (imagem: Blob) => Promise<void>
+  tirarFoto: () => Promise<void>
 }
 
 const Contexto = createContext<ValorEspacos | null>(null)
@@ -93,6 +97,18 @@ export function EspacosProvider({
       return []
     }
   })
+
+  const [minhaFoto, setMinhaFoto] = useState<string | null>(null)
+  useEffect(() => {
+    let vivo = true
+    void repositorio
+      .minhaFoto()
+      .catch(() => null)
+      .then((f) => vivo && setMinhaFoto(f))
+    return () => {
+      vivo = false
+    }
+  }, [repositorio])
 
   const recarregar = useCallback(async () => {
     const [l, m] = await Promise.all([
@@ -144,8 +160,18 @@ export function EspacosProvider({
         aoTrocar(id)
       },
       recarregar,
+      minhaFoto,
+      mudarFoto: async (imagem) => {
+        setMinhaFoto(await repositorio.mudarFoto(imagem))
+        await recarregar()
+      },
+      tirarFoto: async () => {
+        await repositorio.tirarFoto()
+        setMinhaFoto(null)
+        await recarregar()
+      },
     }
-  }, [repositorio, lista, atual, todos, eu, aoTrocar, recarregar])
+  }, [repositorio, lista, atual, todos, eu, aoTrocar, recarregar, minhaFoto])
 
   return <Contexto.Provider value={valor}>{children}</Contexto.Provider>
 }

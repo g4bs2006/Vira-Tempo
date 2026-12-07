@@ -19,6 +19,8 @@ export interface Membro {
   cor: CorGrupo
   /** Saiu ou foi removida: os registros dela ficam, com o nome. */
   saiu: boolean
+  /** Endereço da foto de perfil (a mesma em todos os espaços); sem foto, as iniciais. */
+  foto?: string | null
 }
 
 export interface Convite {

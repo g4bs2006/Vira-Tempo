@@ -29,6 +29,7 @@ import { CORES_GRUPO, NOMES_CORES_GRUPO } from '@/shared/lib/cores'
 import type { Convite, Membro } from '../domain/espaco'
 import { Avatar } from './avatar'
 import { useEspacos } from './contexto'
+import { EditorDeFoto } from './editor-de-foto'
 
 function linkDoConvite(codigo: string) {
   return `${window.location.origin}/convite/${codigo}`
@@ -166,6 +167,7 @@ export function TelaEspaco() {
           className="flex flex-col gap-3 rounded-xl border border-linha bg-cartao p-4"
         >
           <h2 className="text-[15px]">Você neste espaço</h2>
+          <EditorDeFoto nome={euMembro.nome} />
           <div className="flex flex-col gap-2">
             <Label htmlFor="meu-nome">Como você aparece</Label>
             <Input

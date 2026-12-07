@@ -18,4 +18,9 @@ export interface RepositorioEspacos {
   renomear(espacoId: string, nome: string): Promise<void>
   apagar(espacoId: string, nomeDigitado: string): Promise<void>
   mudarMeuPerfil(espacoId: string, dados: { nome?: string; cor?: CorGrupo }): Promise<void>
+  /** A minha foto de perfil (endereço para mostrar) ou null. */
+  minhaFoto(): Promise<string | null>
+  /** Troca a foto (já recortada e reduzida no aparelho). Devolve o endereço novo. */
+  mudarFoto(imagem: Blob): Promise<string>
+  tirarFoto(): Promise<void>
 }

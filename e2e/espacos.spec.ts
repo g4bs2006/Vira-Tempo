@@ -127,3 +127,43 @@ test('registrar por outra pessoa, meta de uma pessoa e tarefa com responsável',
     .click()
   await expect(page.getByText('Lavar a louça')).toHaveCount(0)
 })
+
+test('foto de perfil: pôr, aparecer no lugar das iniciais e tirar', async ({ page }) => {
+  await abrirCasa(page)
+  await seletor(page).click()
+  await page.getByRole('link', { name: /Pessoas e ajustes/ }).click()
+  // uma imagem de verdade, feita no navegador (40x30, retangular: o app recorta o centro)
+  const png = await page.evaluate(async () => {
+    const c = document.createElement('canvas')
+    c.width = 40
+    c.height = 30
+    const g = c.getContext('2d')!
+    g.fillStyle = '#6a55d4'
+    g.fillRect(0, 0, 40, 30)
+    const b = await new Promise<Blob>((ok) => c.toBlob((x) => ok(x!), 'image/png'))
+    return Array.from(new Uint8Array(await b.arrayBuffer()))
+  })
+  await page.getByLabel('Escolher foto').setInputFiles({
+    name: 'eu.png',
+    mimeType: 'image/png',
+    buffer: Buffer.from(png),
+  })
+  await expect(page.getByText('Foto trocada')).toBeVisible()
+  const pessoas = page.getByRole('region', { name: 'Pessoas' })
+  await expect(pessoas.getByRole('img', { name: 'Ana' }).locator('img')).toBeVisible()
+  // na agenda, os blocos da Ana mostram a foto
+  await page
+    .getByRole('navigation', { name: 'Principal' })
+    .getByRole('link', { name: 'Agenda' })
+    .click()
+  await expect(page.locator('[data-tipo="bloco"] [aria-label="Ana"] img').first()).toBeVisible()
+  // tirar
+  await page
+    .getByRole('navigation', { name: 'Principal' })
+    .getByRole('link', { name: 'Mais' })
+    .click()
+  await seletor(page).click()
+  await page.getByRole('link', { name: /Pessoas e ajustes/ }).click()
+  await page.getByRole('button', { name: 'Tirar', exact: true }).click()
+  await expect(pessoas.getByRole('img', { name: 'Ana' }).locator('img')).toHaveCount(0)
+})

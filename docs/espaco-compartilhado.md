@@ -240,3 +240,37 @@ As propostas abaixo foram aceitas como estão.
    Proposta: não na primeira versão (só o "entrou no espaço").
 5. **Copiar um grupo** do espaço pessoal para o compartilhado (ex.: "meus
    Estudos")? Proposta: depois; por enquanto as receitas resolvem.
+
+---
+
+## 9. Como ficou (construído em 07/12/2026)
+
+As seis etapas estão no ar. Diferenças e detalhes em relação ao desenho:
+
+- **Banco:** migrações `vira_tempo_espaco_compartilhado`, `vira_tempo_espacos_dono_le`
+  (o dono sempre lê o próprio espaço: sem isso, criar o espaço pessoal de uma
+  conta nova falhava) e `vira_tempo_lembretes_por_pessoa`. A RLS foi testada com
+  três usuários numa transação desfeita.
+- **Lembretes:** a função de envio usa `lembretes_devidos_por_pessoa` (criada ao
+  lado da antiga, sem apagar nada). Lembrete de tarefa para o responsável ainda
+  não existe — não há lembrete de tarefa no app.
+- **App:** módulo `src/modules/espacos` (lista, membros, convites, seletor,
+  telas `/mais/espaco` e `/convite/:codigo`). O espaço ativo fica no aparelho
+  (`vira-tempo:espaco-ativo`); trocar remonta os repositórios do outro espaço.
+- **Limitação:** a fila de envio é por espaço. Mudanças feitas sem internet num
+  espaço sobem quando esse espaço é aberto de novo (não em segundo plano).
+- **Modo de exemplo:** traz a "Casa da Rua 7" (Ana, Bruno, Carla) para testar
+  sem servidor.
+
+## 10. Foto de perfil
+
+- Uma foto por pessoa, **a mesma em todos os espaços** (tabela `vira_tempo.perfis`
+  e bucket privado `vira-tempo-fotos`, pasta `<usuario_id>/`).
+- Quem vê: a própria pessoa e quem divide algum espaço ativo com ela
+  (`vira_tempo.divide_espaco_com`). Quem troca: só ela.
+- O aparelho recorta o centro em quadrado e reduz para 320px em WebP antes de
+  enviar (limite do bucket: 1 MB). Cada troca usa um nome novo de arquivo e
+  apaga a antiga.
+- Aparece no lugar das iniciais (agenda, tarefas, metas, pessoas). Sem foto,
+  ou se não carregar, voltam as iniciais na cor da pessoa.
+- Onde trocar: Mais → Conta, e Pessoas e ajustes → Você neste espaço.

@@ -4,6 +4,9 @@ import type { RepositorioEspacos } from '../application/repositorio'
 import type { ConviteVisto, EspacoDoUsuario, Membro } from '../domain/espaco'
 
 const CHAVE_LISTA = 'vira-tempo:espacos'
+const BUCKET = 'vira-tempo-fotos'
+/** Endereços assinados valem 7 dias (ficam guardados com a lista de membros). */
+const VALIDADE = 7 * 24 * 60 * 60
 
 function lerGuardados(): EspacoDoUsuario[] | null {
   try {
@@ -21,6 +24,44 @@ function erro(e: { message?: string } | null): never {
 
 export function criarRepositorioEspacosSupabase(): RepositorioEspacos {
   const sb = supabase()
+
+  async function eu(): Promise<string> {
+    const { data } = await sb.auth.getSession()
+    const id = data.session?.user.id
+    if (!id) erro({ message: 'é preciso entrar' })
+    return id
+  }
+
+  /** As fotos de quem tem, num pedido só (sem foto ou sem internet: as iniciais). */
+  async function comFotos(membros: Membro[]): Promise<Membro[]> {
+    try {
+      const { data } = await sb
+        .from('perfis')
+        .select('usuario_id, foto')
+        .in(
+          'usuario_id',
+          membros.map((m) => m.usuarioId),
+        )
+      const caminhos = (data ?? []).filter((p) => p.foto) as { usuario_id: string; foto: string }[]
+      if (!caminhos.length) return membros
+      const { data: urls } = await sb.storage.from(BUCKET).createSignedUrls(
+        caminhos.map((p) => p.foto),
+        VALIDADE,
+      )
+      const porUsuario = new Map(
+        caminhos.map((p, i) => [p.usuario_id, urls?.[i]?.signedUrl ?? null] as const),
+      )
+      return membros.map((m) => ({ ...m, foto: porUsuario.get(m.usuarioId) ?? null }))
+    } catch {
+      return membros
+    }
+  }
+
+  async function caminhoDaMinhaFoto(id: string): Promise<string | null> {
+    const { data } = await sb.from('perfis').select('foto').eq('usuario_id', id).maybeSingle()
+    return (data?.foto as string | null) ?? null
+  }
+
   return {
     async meusEspacos() {
       const { data, error } = await sb.rpc('meus_espacos')
@@ -50,13 +91,14 @@ export function criarRepositorioEspacosSupabase(): RepositorioEspacos {
         .select('usuario_id, nome, papel, cor, saiu_em')
         .eq('espaco_id', espacoId)
       if (error) erro(error)
-      return (data ?? []).map((l): Membro => ({
+      const membros = (data ?? []).map((l): Membro => ({
         usuarioId: String(l.usuario_id),
         nome: String(l.nome),
         papel: l.papel === 'dono' ? 'dono' : 'membro',
         cor: l.cor as CorGrupo,
         saiu: l.saiu_em != null,
       }))
+      return comFotos(membros)
     },
     ouvirMembros(espacoId, aoMudar) {
       const canal = sb
@@ -132,6 +174,34 @@ export function criarRepositorioEspacosSupabase(): RepositorioEspacos {
         p_nome_digitado: nomeDigitado,
       })
       if (error) erro(error)
+    },
+    async minhaFoto() {
+      const caminho = await caminhoDaMinhaFoto(await eu())
+      if (!caminho) return null
+      const { data } = await sb.storage.from(BUCKET).createSignedUrl(caminho, VALIDADE)
+      return data?.signedUrl ?? null
+    },
+    async mudarFoto(imagem) {
+      const id = await eu()
+      const antiga = await caminhoDaMinhaFoto(id)
+      // nome novo a cada troca: nenhum cache mostra a foto antiga
+      const caminho = `${id}/foto-${Date.now()}.webp`
+      const { error } = await sb.storage
+        .from(BUCKET)
+        .upload(caminho, imagem, { contentType: imagem.type || 'image/webp', upsert: false })
+      if (error) erro(error)
+      const { error: e2 } = await sb.from('perfis').upsert({ usuario_id: id, foto: caminho })
+      if (e2) erro(e2)
+      if (antiga) await sb.storage.from(BUCKET).remove([antiga])
+      const { data } = await sb.storage.from(BUCKET).createSignedUrl(caminho, VALIDADE)
+      return data?.signedUrl ?? ''
+    },
+    async tirarFoto() {
+      const id = await eu()
+      const antiga = await caminhoDaMinhaFoto(id)
+      const { error } = await sb.from('perfis').upsert({ usuario_id: id, foto: null })
+      if (error) erro(error)
+      if (antiga) await sb.storage.from(BUCKET).remove([antiga])
     },
     async mudarMeuPerfil(espacoId, dados) {
       const { data: s } = await sb.auth.getSession()
