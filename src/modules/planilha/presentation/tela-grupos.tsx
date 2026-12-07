@@ -1,9 +1,11 @@
 import { motion } from 'motion/react'
 import { ArrowLeftIcon, ChevronRightIcon, PlusIcon } from 'lucide-react'
 import { Link } from 'react-router'
+import { toast } from 'sonner'
 import { Button, CASCATA, FILHO_DA_CASCATA, Skeleton } from '@/shared/design-system'
 import { hoje as hojeSP } from '@/shared/lib/datas'
 import { useConsulta } from '@/shared/lib/use-consulta'
+import { acompanharDeNovo } from '../application/edicao'
 import type { Campo } from '../domain/tipos'
 import { useAssinaturasPlanilha, usePlanilha } from './contexto'
 import { useEdicao } from './edicao'
@@ -25,8 +27,17 @@ export function TelaGrupos() {
   const hoje = hojeSP()
   const { dados } = useConsulta(
     async () => {
-      const [grupos, campos] = await Promise.all([r.biblioteca.grupos(), r.biblioteca.campos()])
-      return { grupos, campos: new Map(campos.map((c) => [c.id, c])) }
+      const [grupos, campos, periodos] = await Promise.all([
+        r.biblioteca.grupos(),
+        r.biblioteca.campos(),
+        r.periodos.periodos(),
+      ])
+      const acompanhados = new Set(periodos.flatMap((p) => p.grupoIds))
+      return {
+        grupos: grupos.filter((g) => acompanhados.has(g.id)),
+        parados: grupos.filter((g) => !acompanhados.has(g.id)),
+        campos: new Map(campos.map((c) => [c.id, c])),
+      }
     },
     ['grupos-e-colunas'],
     assinaturas,
@@ -130,6 +141,39 @@ export function TelaGrupos() {
             )
           })}
         </motion.ul>
+      )}
+
+      {dados && dados.parados.length > 0 && (
+        <section aria-label="Não acompanhados" className="flex flex-col gap-2">
+          <h2 className="px-1 text-[15px]">Não acompanhados</h2>
+          <p className="px-1 text-[13px] text-texto-3">
+            Fora de todos os períodos. O que foi registrado continua guardado.
+          </p>
+          <ul className="flex flex-col overflow-hidden rounded-xl border border-linha bg-cartao">
+            {dados.parados.map((g) => (
+              <li
+                key={g.id}
+                className="flex items-center gap-3 border-b border-linha px-3.5 py-2.5 last:border-b-0"
+              >
+                <LadrilhoGrupo grupo={g} tamanho="m" className="opacity-60" />
+                <span className="flex-1 truncate text-texto-2">{g.nome}</span>
+                <Button
+                  variant="outline"
+                  size="sm"
+                  onClick={() =>
+                    void acompanharDeNovo(r, g.id, hoje).then(() =>
+                      toast(`${g.nome} voltou para o período de hoje`, {
+                        description: 'As metas dele dá para criar de novo no Hoje.',
+                      }),
+                    )
+                  }
+                >
+                  Acompanhar de novo
+                </Button>
+              </li>
+            ))}
+          </ul>
+        </section>
       )}
     </div>
   )

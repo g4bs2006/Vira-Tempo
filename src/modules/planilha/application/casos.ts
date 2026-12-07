@@ -58,6 +58,8 @@ export interface DadosDoIntervalo {
   campos: Map<Id, Campo>
   entradas: Entrada[]
   folgas: Folga[]
+  /** Grupos acompanhados (em algum período): os outros não aparecem para planejar. */
+  acompanhados: Set<Id>
 }
 
 /** Entradas de vários dias, para a agenda. */
@@ -66,14 +68,16 @@ export async function lerIntervalo(
   de: Dia,
   ate: Dia,
 ): Promise<DadosDoIntervalo> {
-  const [grupos, campos, entradas, folgas] = await Promise.all([
+  const [grupos, campos, entradas, folgas, periodos] = await Promise.all([
     r.biblioteca.grupos(),
     r.biblioteca.campos(),
     r.entradas.entradas(de, ate),
     r.periodos.folgas(),
+    r.periodos.periodos(),
   ])
   return {
     grupos,
+    acompanhados: new Set(periodos.flatMap((p) => p.grupoIds)),
     campos: new Map(campos.map((c) => [c.id, c])),
     entradas,
     folgas: folgas.filter((f) => f.dia >= de && f.dia <= ate),

@@ -5,6 +5,7 @@ import { Link } from 'react-router'
 import {
   Button,
   Checkbox,
+  PontoDeCor,
   Popover,
   PopoverContent,
   PopoverTrigger,
@@ -18,6 +19,7 @@ import {
   NOMES_DIAS_CURTOS,
   type Dia,
 } from '@/shared/lib/datas'
+import type { CorOpcao } from '@/shared/lib/cores'
 import { formatarDuracao } from '@/shared/lib/duracao'
 import { formatarHorario } from '@/shared/lib/horario'
 import {
@@ -329,6 +331,18 @@ function ColunaDoDia({
   )
 }
 
+/** Faixa da esquerda na cor da opção (Push 1, Cálculo): o fundo diz o grupo, a faixa diz qual. */
+const FAIXA_DA_OPCAO: Record<CorOpcao, string> = {
+  azul: 'before:bg-opcao-azul',
+  verde: 'before:bg-opcao-verde',
+  amarelo: 'before:bg-opcao-amarelo',
+  roxo: 'before:bg-opcao-roxo',
+  rosa: 'before:bg-opcao-rosa',
+  laranja: 'before:bg-opcao-laranja',
+  menta: 'before:bg-opcao-menta',
+  cinza: 'before:bg-opcao-cinza',
+}
+
 type Visual = 'feito' | 'parcial' | 'nao' | 'agora' | 'aberto' | 'planejado'
 
 /** O que o bloco tem a dizer: estado, quanto e o que falta. */
@@ -413,6 +427,12 @@ function BlocoNaGrade({
       ? destaque.config.opcoes.find((o) => o.id === valores[destaque.id])
       : undefined
   const campoTempo = lista.find((c) => c.config.tipo === 'duracao')
+  // o que diferencia um bloco do outro do mesmo grupo: a opção (Push 1, Cálculo) e a nota
+  const campoTexto = lista.find((c) => c.config.tipo === 'texto')
+  const nota =
+    campoTexto && typeof valores[campoTexto.id] === 'string'
+      ? (valores[campoTexto.id] as string).trim()
+      : ''
   const { visual, detalhe, fracao } = lerBloco(e, campoTempo, agora, passado)
   const IconeDoEstado =
     visual === 'feito' || visual === 'parcial'
@@ -456,9 +476,12 @@ function BlocoNaGrade({
             'relative isolate flex size-full cursor-pointer flex-col overflow-hidden rounded-md py-1 pr-1.5 pl-2.5 text-left text-grupo-texto transition-[filter,transform] hover:brightness-[0.98] active:scale-[0.99]',
             // a faixa na cor do grupo, à esquerda
             "before:absolute before:inset-y-0 before:left-0 before:w-[3px] before:bg-grupo-marca before:content-['']",
+            opcao && 'before:w-1',
+            opcao && FAIXA_DA_OPCAO[opcao.cor],
             (visual === 'feito' || visual === 'parcial' || visual === 'agora') && 'bg-grupo-fundo',
             (visual === 'planejado' || visual === 'aberto') &&
-              'border border-dashed border-grupo-marca bg-[color-mix(in_srgb,var(--g-fundo)_45%,var(--cartao))] before:hidden',
+              'border border-dashed border-grupo-marca bg-[color-mix(in_srgb,var(--g-fundo)_45%,var(--cartao))]',
+            (visual === 'planejado' || visual === 'aberto') && !opcao && 'before:hidden',
             visual === 'aberto' && 'border-texto-4',
             visual === 'nao' &&
               'bg-[color-mix(in_srgb,var(--g-fundo)_30%,var(--cartao))] text-texto-4 before:bg-linha-2',
@@ -474,7 +497,10 @@ function BlocoNaGrade({
           )}
           <span className="flex min-w-0 items-center gap-1 text-[12px] leading-tight font-medium">
             <IconeGrupo icone={grupo.icone} className="size-3 text-current" />
-            <span className={cn('truncate', visual === 'nao' && 'line-through')}>{grupo.nome}</span>
+            {opcao && <PontoDeCor cor={opcao.cor} className="size-2" />}
+            <span className={cn('truncate', visual === 'nao' && 'line-through')}>
+              {opcao?.nome ?? grupo.nome}
+            </span>
             {IconeDoEstado && (
               <IconeDoEstado
                 aria-hidden
@@ -504,13 +530,12 @@ function BlocoNaGrade({
               />
             </span>
           )}
-          {altura >= 62 && (
+          {nota && altura >= 48 && (
+            <span className="truncate text-[11px] leading-snug opacity-75">{nota}</span>
+          )}
+          {altura >= 76 && (
             <span className="mt-auto flex min-w-0 items-center gap-1 pt-0.5">
-              {opcao && (
-                <span className="truncate rounded-sm bg-[color-mix(in_srgb,var(--g-marca)_26%,transparent)] px-1 text-[10px]">
-                  {opcao.nome}
-                </span>
-              )}
+              {opcao && <span className="truncate text-[10px] opacity-70">{grupo.nome}</span>}
               <span className="ml-auto shrink-0 numeros text-[10px] opacity-70">
                 {textoHorario(e.inicio, e.fim)}
               </span>

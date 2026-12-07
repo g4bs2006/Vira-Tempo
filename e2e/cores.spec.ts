@@ -63,3 +63,36 @@ test('Mais → Grupos e colunas: tirar uma matéria e trocar a cor do grupo', as
     page.getByRole('listitem', { name: 'Estudos' }).locator('.cor-menta').first(),
   ).toBeVisible()
 })
+
+test('deixar de acompanhar um grupo e acompanhar de novo', async ({ page }) => {
+  await page.goto('/')
+  await page
+    .getByRole('navigation', { name: 'Principal' })
+    .getByRole('link', { name: 'Mais' })
+    .click()
+  await page.getByRole('link', { name: /Grupos e colunas/ }).click()
+  await page.getByRole('button', { name: 'Editar Leitura' }).click()
+  await page
+    .getByRole('dialog')
+    .getByRole('button', { name: 'Deixar de acompanhar' })
+    .first()
+    .click()
+  await expect(page.getByText('Você deixou de acompanhar Leitura')).toBeVisible()
+  const parados = page.getByRole('region', { name: 'Não acompanhados' })
+  await expect(parados).toContainText('Leitura')
+  // a meta de Ler some do Hoje
+  await page
+    .getByRole('navigation', { name: 'Principal' })
+    .getByRole('link', { name: 'Hoje' })
+    .click()
+  await expect(page.locator('[data-meta="Ler"]')).toHaveCount(0)
+
+  await page
+    .getByRole('navigation', { name: 'Principal' })
+    .getByRole('link', { name: 'Mais' })
+    .click()
+  await page.getByRole('link', { name: /Grupos e colunas/ }).click()
+  await parados.getByRole('button', { name: 'Acompanhar de novo' }).click()
+  await expect(parados).toHaveCount(0)
+  await expect(page.getByRole('button', { name: 'Editar Leitura' })).toBeVisible()
+})

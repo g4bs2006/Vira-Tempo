@@ -293,3 +293,13 @@ o que foi escolhido (a opção mais simples) e por quê. O Gabriel responde depo
     cores e ícones sem abrir a planilha. Tirar um grupo do período continua no
     próprio grupo; apagar grupo de vez ainda não existe (os dados ficariam
     órfãos).
+
+69. **Bloco diz qual é**: o título do bloco na agenda é a opção (Cálculo, Push 1,
+    Sapiens), com um ponto e a faixa da esquerda na cor da opção; o fundo
+    continua na cor do grupo. A nota (Conteúdo, O que fiz) aparece quando cabe.
+    Bloco planejado sem opção escolhida continua com o nome do grupo.
+
+70. **Deixar de acompanhar** um grupo tira de todos os períodos e desliga as
+    metas dele (com Desfazer). O grupo e o que foi registrado ficam; ele aparece
+    em Mais → Grupos e colunas → Não acompanhados. "Acompanhar de novo" põe no
+    período de hoje, sem as metas antigas.

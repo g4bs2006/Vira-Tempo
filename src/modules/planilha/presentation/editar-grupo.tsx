@@ -2,12 +2,19 @@ import { corDoGrupo, type CorGrupo } from '@/shared/lib/cores'
 import { EscolherCorDoGrupo } from './assistente'
 import { useState } from 'react'
 import { AnimatePresence, motion } from 'motion/react'
-import { ArrowDownIcon, ArrowUpIcon, ChevronRightIcon, PlusIcon } from 'lucide-react'
+import { ArrowDownIcon, ArrowUpIcon, ChevronRightIcon, EyeOffIcon, PlusIcon } from 'lucide-react'
 import { toast } from 'sonner'
 import { Button, Input, Label, ITEM_DE_LISTA } from '@/shared/design-system'
 import { cn } from '@/shared/lib/cn'
 import type { Dia } from '@/shared/lib/datas'
-import { criarGrupo, editarGrupo, tirarGrupoDoPeriodo, voltarPeriodo } from '../application/edicao'
+import {
+  criarGrupo,
+  deixarDeAcompanhar,
+  desfazerParada,
+  editarGrupo,
+  tirarGrupoDoPeriodo,
+  voltarPeriodo,
+} from '../application/edicao'
 import type { Campo, Grupo, TipoGrupo } from '../domain/tipos'
 import { usePlanilha } from './contexto'
 import { ICONES_DE_GRUPO, IconeGrupo, IconeTipoCampo } from './icones'
@@ -212,22 +219,42 @@ export function EditarGrupo({
           Coluna
         </Button>
       </div>
-      <Button
-        variant="ghost"
-        className="w-fit px-2 text-risco hover:text-risco"
-        onClick={() => {
-          void tirarGrupoDoPeriodo(r, grupo.id, dia).then((antes) => {
-            if (!antes) return
-            toast(`${grupo.nome} saiu do período ${antes.padrao ? 'padrão' : antes.nome}`, {
-              description: 'O que já foi registrado continua guardado.',
-              action: { label: 'Desfazer', onClick: () => void voltarPeriodo(r, antes) },
+      <div className="flex flex-col gap-1 border-t border-linha pt-3">
+        <Button
+          variant="ghost"
+          className="w-fit gap-1.5 px-2 text-risco hover:text-risco"
+          onClick={() => {
+            void deixarDeAcompanhar(r, grupo.id).then((parada) => {
+              toast(`Você deixou de acompanhar ${grupo.nome}`, {
+                description:
+                  'O que já foi registrado continua guardado. Volta em Mais → Grupos e colunas.',
+                action: { label: 'Desfazer', onClick: () => void desfazerParada(r, parada) },
+              })
             })
-          })
-          aoTirar()
-        }}
-      >
-        Tirar deste período
-      </Button>
+            aoTirar()
+          }}
+        >
+          <EyeOffIcon />
+          Deixar de acompanhar
+        </Button>
+        <Button
+          variant="ghost"
+          size="sm"
+          className="w-fit px-2 text-texto-3"
+          onClick={() => {
+            void tirarGrupoDoPeriodo(r, grupo.id, dia).then((antes) => {
+              if (!antes) return
+              toast(`${grupo.nome} saiu do período ${antes.padrao ? 'padrão' : antes.nome}`, {
+                description: 'Nos outros períodos continua.',
+                action: { label: 'Desfazer', onClick: () => void voltarPeriodo(r, antes) },
+              })
+            })
+            aoTirar()
+          }}
+        >
+          Tirar só do período deste dia
+        </Button>
+      </div>
     </div>
   )
 }

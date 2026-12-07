@@ -261,7 +261,9 @@ export function TelaAgenda() {
           <div className="flex flex-col gap-2">
             {!celular && (
               <PaletaDeGrupos
-                grupos={dados.planilha.grupos.filter((g) => g.tipo === 'repetivel')}
+                grupos={dados.planilha.grupos.filter(
+                  (g) => g.tipo === 'repetivel' && dados.planilha.acompanhados.has(g.id),
+                )}
                 aoTocar={(grupoId) => registrar({ grupoId, dia: ref, planejar: true })}
               />
             )}

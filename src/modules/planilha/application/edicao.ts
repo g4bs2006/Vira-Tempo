@@ -106,6 +106,38 @@ export async function tirarGrupoDoPeriodo(
   return periodo
 }
 
+/** O que "Deixar de acompanhar" mudou, para o Desfazer. */
+export interface Parada {
+  periodos: Periodo[]
+  metaIds: Id[]
+}
+
+/**
+ * Deixar de acompanhar um grupo: sai de todos os períodos e as metas dele
+ * deixam de valer. Nada do que foi registrado é apagado (decisão 0003).
+ */
+export async function deixarDeAcompanhar(r: RepositoriosPlanilha, grupoId: Id): Promise<Parada> {
+  const [periodos, metas] = await Promise.all([r.periodos.periodos(), r.periodos.metas()])
+  const afetados = periodos.filter((p) => p.grupoIds.includes(grupoId))
+  for (const p of afetados)
+    await r.periodos.salvarPeriodo({ ...p, grupoIds: p.grupoIds.filter((id) => id !== grupoId) })
+  const doGrupo = metas.filter((m) => m.grupoId === grupoId)
+  for (const m of doGrupo) await r.periodos.excluirMeta(m.id)
+  return { periodos: afetados, metaIds: doGrupo.map((m) => m.id) }
+}
+
+export async function desfazerParada(r: RepositoriosPlanilha, parada: Parada) {
+  for (const p of parada.periodos) await r.periodos.salvarPeriodo(p)
+  for (const id of parada.metaIds) await r.periodos.restaurarMeta(id)
+}
+
+/** Voltar a acompanhar: entra no período do dia (as metas antigas não voltam sozinhas). */
+export async function acompanharDeNovo(r: RepositoriosPlanilha, grupoId: Id, dia: Dia) {
+  const periodo = periodoDoDia(await r.periodos.periodos(), dia)
+  if (!periodo || periodo.grupoIds.includes(grupoId)) return
+  await r.periodos.salvarPeriodo({ ...periodo, grupoIds: [...periodo.grupoIds, grupoId] })
+}
+
 export async function voltarPeriodo(r: RepositoriosPlanilha, periodo: Periodo) {
   await r.periodos.salvarPeriodo(periodo)
 }

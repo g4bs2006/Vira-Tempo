@@ -2,6 +2,9 @@ import { describe, expect, it } from 'vitest'
 import { criarRepositoriosPlanilhaExemplo } from '../infrastructure/repositorio-exemplo'
 import { lerDia, lerMetasDoDia, registrar } from './casos'
 import {
+  acompanharDeNovo,
+  deixarDeAcompanhar,
+  desfazerParada,
   alternarFolga,
   criarCampo,
   criarGrupo,
@@ -140,5 +143,28 @@ describe('editar no lugar', () => {
     })
     await criarCampo(r, g, { nome: 'Nota', tipo: 'texto' })
     expect((await lerDia(r, HOJE)).entradas.filter((e) => e.grupoId === g.id)).toHaveLength(1)
+  })
+
+  it('deixar de acompanhar tira de todos os períodos e desliga as metas; desfazer volta', async () => {
+    const r = criarRepositoriosPlanilhaExemplo(HOJE)
+    const leitura = (await r.biblioteca.grupos()).find((g) => g.nome === 'Leitura')!
+    const metasAntes = (await r.periodos.metas()).filter((m) => m.grupoId === leitura.id).length
+    expect(metasAntes).toBeGreaterThan(0)
+    const parada = await deixarDeAcompanhar(r, leitura.id)
+    expect((await r.periodos.periodos()).some((p) => p.grupoIds.includes(leitura.id))).toBe(false)
+    expect((await r.periodos.metas()).filter((m) => m.grupoId === leitura.id)).toHaveLength(0)
+    expect((await lerDia(r, HOJE)).repetiveis.map((g) => g.nome)).not.toContain('Leitura')
+    // o grupo continua na biblioteca
+    expect((await r.biblioteca.grupos()).map((g) => g.nome)).toContain('Leitura')
+
+    await desfazerParada(r, parada)
+    expect((await r.periodos.metas()).filter((m) => m.grupoId === leitura.id)).toHaveLength(
+      metasAntes,
+    )
+    expect((await lerDia(r, HOJE)).repetiveis.map((g) => g.nome)).toContain('Leitura')
+
+    await deixarDeAcompanhar(r, leitura.id)
+    await acompanharDeNovo(r, leitura.id, HOJE)
+    expect((await lerDia(r, HOJE)).repetiveis.map((g) => g.nome)).toContain('Leitura')
   })
 })
