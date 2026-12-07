@@ -1,3 +1,4 @@
+import { FiltroPessoa, useEspacosOpcional } from '@/modules/espacos'
 import { useMemo, useState } from 'react'
 import { toast } from 'sonner'
 import {
@@ -97,6 +98,10 @@ export function FormularioMeta({
   const [politica, setPolitica] = useState<PoliticaSaldo>(
     meta?.politica ?? (campo ? politicaPadrao(campo.config.tipo) : { tipo: 'divida' }),
   )
+  // espaço compartilhado: de quem é a meta (decisão 0013)
+  const espacos = useEspacosOpcional()
+  const [pessoa, setPessoa] = useState<string | null>(meta?.pessoaId ?? null)
+  const [umaParaCada, setUmaParaCada] = useState(false)
   const teto = politica.tipo === 'sem' ? null : (politica.tetoPorOcorrencia ?? null)
   const valorAntigo = meta ? alvoAtual(meta, dia) : null
 
@@ -116,12 +121,13 @@ export function FormularioMeta({
           frequencia,
           diasDaSemana: frequencia === 'dia' ? dias : [],
           politica,
+          ...(espacos?.compartilhado ? { pessoaId: pessoa } : {}),
         },
         dia,
       )
       toast('Meta salva')
     } else {
-      await criarMeta(r, {
+      const base = {
         nome: nomeFinal,
         grupoId,
         campoId,
@@ -131,8 +137,18 @@ export function FormularioMeta({
         politica,
         valor,
         dia,
-      })
-      toast('Meta criada')
+      }
+      // "cada um estuda 4h": uma meta por pessoa, de uma vez
+      if (espacos?.compartilhado && umaParaCada) {
+        for (const m of espacos.membros) await criarMeta(r, { ...base, pessoaId: m.usuarioId })
+        toast(`${espacos.membros.length} metas criadas, uma para cada pessoa`)
+      } else {
+        await criarMeta(r, {
+          ...base,
+          ...(espacos?.compartilhado && pessoa ? { pessoaId: pessoa } : {}),
+        })
+        toast('Meta criada')
+      }
     }
     aoTerminar()
   }
@@ -147,6 +163,30 @@ export function FormularioMeta({
         void salvar()
       }}
     >
+      {espacos?.compartilhado && (
+        <div className="flex flex-col gap-2">
+          <Label>De quem</Label>
+          {!umaParaCada && (
+            <FiltroPessoa valor={pessoa} aoMudar={setPessoa} todos="A casa toda" rotulo="De quem" />
+          )}
+          {!meta && (
+            <button
+              type="button"
+              role="switch"
+              aria-checked={umaParaCada}
+              onClick={() => setUmaParaCada((v) => !v)}
+              className={cn(
+                'flex h-9 w-fit cursor-pointer items-center gap-2 rounded-full border px-3 text-[13px] transition-colors',
+                umaParaCada
+                  ? 'border-acao bg-acao-suave text-acao-suave-texto'
+                  : 'border-dashed border-linha-2 text-texto-3 hover:bg-hover',
+              )}
+            >
+              Uma meta para cada pessoa
+            </button>
+          )}
+        </div>
+      )}
       {!meta && (
         <div className="flex flex-col gap-2">
           <Label>O que conta</Label>

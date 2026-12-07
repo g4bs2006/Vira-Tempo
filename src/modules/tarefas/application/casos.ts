@@ -5,7 +5,7 @@ import type { RepositorioTarefas } from './repositorio'
 
 export async function criarTarefa(
   r: RepositorioTarefas,
-  dados: { titulo: string; prazo: Dia | null; subitens: string[] },
+  dados: { titulo: string; prazo: Dia | null; subitens: string[]; responsavelId?: string | null },
 ) {
   const tarefa: Tarefa = {
     id: novoId(),
@@ -18,6 +18,7 @@ export async function criarTarefa(
       .map((titulo) => ({ id: novoId(), titulo: titulo.trim(), feito: false })),
     excluida: false,
     criadaEm: Date.now(),
+    ...(dados.responsavelId ? { responsavelId: dados.responsavelId } : {}),
   }
   await r.salvar(tarefa)
   return tarefa

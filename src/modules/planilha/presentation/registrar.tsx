@@ -1,3 +1,4 @@
+import { FiltroPessoa, useEspacosOpcional } from '@/modules/espacos'
 import { createContext, useCallback, useContext, useMemo, useState, type ReactNode } from 'react'
 import { AnimatePresence, motion } from 'motion/react'
 import { ChevronLeftIcon, ChevronRightIcon } from 'lucide-react'
@@ -249,6 +250,9 @@ function FormularioPreenchido({
   const [dia, setDia] = useState<Dia>(diaInicial)
   // Horário é opcional: sem ele, a entrada não vira bloco na agenda.
   const [horario, setHorario] = useState<Horario>({ inicio: inicio ?? null, fim: null })
+  // espaço compartilhado: dá para registrar por outra pessoa (decisão 0013)
+  const espacos = useEspacosOpcional()
+  const [autorId, setAutorId] = useState<string | null>(espacos?.eu ?? null)
   const faltando = useMemo(
     () =>
       grupo.campoIds
@@ -266,6 +270,7 @@ function FormularioPreenchido({
       inicio: horario.inicio,
       fim,
       planejar,
+      ...(autorId ? { autorId } : {}),
     })
     aoRegistrar()
     toast(`${grupo.nome} ${planejar ? 'planejado' : 'registrado'}`, {
@@ -291,6 +296,17 @@ function FormularioPreenchido({
         horario={horario}
         aoMudarHorario={setHorario}
       />
+      {espacos?.compartilhado && (
+        <div className="flex flex-col gap-2">
+          <span className="text-[13px] text-texto-3">{planejar ? 'De quem' : 'Quem fez'}</span>
+          <FiltroPessoa
+            valor={autorId}
+            aoMudar={setAutorId}
+            todos={false}
+            rotulo={planejar ? 'De quem' : 'Quem fez'}
+          />
+        </div>
+      )}
       <Button type="submit" size="lg" disabled={faltando.length > 0} className="w-full">
         {planejar ? 'Planejar' : 'Registrar'}
       </Button>

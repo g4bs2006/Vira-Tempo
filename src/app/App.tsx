@@ -124,9 +124,11 @@ function Abrindo({ erro, tentarDeNovo }: { erro?: boolean; tentarDeNovo?: () => 
 function EspacoAberto({
   abrir,
   espaco,
+  eu,
 }: {
-  abrir: (e: EspacoDoUsuario) => Promise<Repositorios>
+  abrir: (e: EspacoDoUsuario, eu: string) => Promise<Repositorios>
   espaco: EspacoDoUsuario
+  eu: string
 }) {
   const [estado, setEstado] = useState<{
     tentativa: number
@@ -137,14 +139,14 @@ function EspacoAberto({
   })
   useEffect(() => {
     let vivo = true
-    abrir(espaco).then(
+    abrir(espaco, eu).then(
       (repositorios) => vivo && setEstado((e) => ({ ...e, repositorios, erro: false })),
       () => vivo && setEstado((e) => ({ ...e, erro: true })),
     )
     return () => {
       vivo = false
     }
-  }, [abrir, espaco, estado.tentativa])
+  }, [abrir, espaco, eu, estado.tentativa])
   if (estado.repositorios) return <Aplicativo repositorios={estado.repositorios} />
   return (
     <Abrindo
@@ -164,7 +166,7 @@ function Espacos({
   repositorio: RepositorioEspacos
   eu: string
   preparar?: () => Promise<void>
-  abrir: (e: EspacoDoUsuario) => Promise<Repositorios>
+  abrir: (e: EspacoDoUsuario, eu: string) => Promise<Repositorios>
 }) {
   const [inicio, setInicio] = useState<{ lista: EspacoDoUsuario[]; atual: string } | null>(null)
   const [erro, setErro] = useState(false)
@@ -211,14 +213,14 @@ function Espacos({
       atualId={espaco.id}
       aoTrocar={trocar}
     >
-      <EspacoAberto key={espaco.id} abrir={abrir} espaco={espaco} />
+      <EspacoAberto key={espaco.id} abrir={abrir} espaco={espaco} eu={eu} />
     </EspacosProvider>
   )
 }
 
 const espacosDaNuvem = MODO === 'nuvem' ? criarRepositorioEspacosSupabase() : null
 const espacosDeExemplo = MODO === 'exemplo' ? criarRepositorioEspacosExemplo() : null
-const abrirNaNuvem = (e: EspacoDoUsuario) => repositoriosDaNuvem(e)
+const abrirNaNuvem = (e: EspacoDoUsuario, eu: string) => repositoriosDaNuvem(e, eu)
 const abrirExemplo = async (e: EspacoDoUsuario) => repositoriosDeExemplo(e.id)
 
 function Portao() {

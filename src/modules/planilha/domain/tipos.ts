@@ -96,6 +96,8 @@ export interface Entrada {
   /** Lápide: excluída, mas guardada por causa da sincronização. */
   excluida: boolean
   criadaEm: number
+  /** Quem fez (espaço compartilhado, decisão 0013). Sem autor: vale para quem usa. */
+  autorId?: Id | null
   /**
    * Cronômetro rodando nesta entrada: o instante (ms) em que começou. Guarda a
    * hora de início, não um contador (decisão 0001), então sobrevive a fechar o
@@ -134,6 +136,8 @@ export interface Meta {
   /** Dias da semana em que vale (0 = domingo). Só para metas diárias. */
   diasDaSemana: number[]
   politica: PoliticaSaldo
+  /** De quem é a meta (decisão 0013); sem pessoa, é da turma toda. */
+  pessoaId?: Id | null
 }
 
 /** Folga: as metas não valem e não geram dívida. */
@@ -142,4 +146,6 @@ export interface Folga {
   espacoId: Id
   dia: Dia
   motivo?: string
+  /** De quem é a folga (decisão 0013); sem pessoa, vale para todos. */
+  pessoaId?: Id | null
 }

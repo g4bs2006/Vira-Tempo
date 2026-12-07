@@ -97,6 +97,7 @@ export const metas = {
     frequencia: l.frequencia as Meta['frequencia'],
     diasDaSemana: ((l.dias_da_semana as number[] | null) ?? []).map(Number),
     politica: l.politica as Meta['politica'],
+    pessoaId: s(l.pessoa_id),
     excluida: Boolean(l.excluida),
   }),
   paraLinha: (m: ComLapide<Meta>): Linha => ({
@@ -112,6 +113,7 @@ export const metas = {
     frequencia: m.frequencia,
     dias_da_semana: m.diasDaSemana,
     politica: m.politica,
+    pessoa_id: m.pessoaId ?? null,
     excluida: m.excluida,
   }),
 }
@@ -122,6 +124,7 @@ export const folgas = {
     espacoId: String(l.espaco_id),
     dia: String(l.dia),
     ...(l.motivo ? { motivo: String(l.motivo) } : {}),
+    pessoaId: s(l.pessoa_id),
     excluida: Boolean(l.excluida),
   }),
   paraLinha: (f: ComLapide<Folga>): Linha => ({
@@ -129,6 +132,7 @@ export const folgas = {
     espaco_id: f.espacoId,
     dia: f.dia,
     motivo: f.motivo ?? null,
+    pessoa_id: f.pessoaId ?? null,
     excluida: f.excluida,
   }),
 }
@@ -148,6 +152,7 @@ export const entradas = {
     criadaEm:
       typeof l.criado_em === 'number' ? l.criado_em : Date.parse(String(l.criado_em ?? '')) || 0,
     cronometroDesde: l.cronometro_inicio ? Date.parse(String(l.cronometro_inicio)) || null : null,
+    autorId: s(l.autor_id),
   }),
   paraLinha: (e: Entrada): Linha => ({
     id: e.id,
@@ -162,6 +167,7 @@ export const entradas = {
     excluida: e.excluida,
     criado_em: new Date(e.criadaEm || Date.now()).toISOString(),
     cronometro_inicio: e.cronometroDesde ? new Date(e.cronometroDesde).toISOString() : null,
+    ...(e.autorId ? { autor_id: e.autorId } : {}),
   }),
 }
 

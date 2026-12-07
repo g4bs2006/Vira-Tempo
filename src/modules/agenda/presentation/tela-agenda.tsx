@@ -49,6 +49,7 @@ import {
 import { ArrasteProvider } from './arraste'
 import { FolhaModelos } from './modelos'
 import { PaletaDeGrupos } from './paleta'
+import { FiltroPessoa, useEspacosOpcional } from '@/modules/espacos'
 import { useRepositorioTarefas } from '@/modules/tarefas'
 import type { Visao } from '../domain/grade'
 import type { Evento } from '../domain/evento'
@@ -133,6 +134,23 @@ export function TelaAgenda() {
     },
     [de, ate, visao],
     [...assinaturas, eventos.assinar, tarefas.assinar],
+  )
+
+  // espaço compartilhado: ver os blocos de uma pessoa só (decisão 0013)
+  const espacos = useEspacosOpcional()
+  const [pessoa, setPessoa] = useState<string | null>(null)
+  const vistos = useMemo(
+    () =>
+      dados && pessoa
+        ? {
+            ...dados,
+            planilha: {
+              ...dados.planilha,
+              entradas: dados.planilha.entradas.filter((e) => e.autorId === pessoa),
+            },
+          }
+        : dados,
+    [dados, pessoa],
   )
 
   const [folhaEvento, setFolhaEvento] = useState<{
@@ -257,6 +275,9 @@ export function TelaAgenda() {
           </div>
         </header>
 
+        {espacos?.compartilhado && (
+          <FiltroPessoa valor={pessoa} aoMudar={setPessoa} rotulo="Blocos de quem" />
+        )}
         {dados && visao !== 'mes' && (
           <div className="flex flex-col gap-2">
             {!celular && (
@@ -310,14 +331,14 @@ export function TelaAgenda() {
                   <VisaoMes
                     dias={dias}
                     mes={ref.slice(0, 7)}
-                    dados={dados}
+                    dados={vistos!}
                     hoje={hoje}
                     celular={celular}
                   />
                 ) : (
                   <GradeDeHoras
                     dias={dias}
-                    dados={dados}
+                    dados={vistos!}
                     hoje={hoje}
                     cobertura={dados.cobertura?.porDia}
                     aoAbrirEvento={(evento) => abrirEvento({ evento, dia: evento.dia })}

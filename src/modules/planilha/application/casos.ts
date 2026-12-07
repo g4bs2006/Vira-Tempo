@@ -27,6 +27,15 @@ export interface DadosDoDia {
   folga: Folga | undefined
 }
 
+/** É de quem está usando? Sem autor (dados antigos, exemplo) conta como meu. */
+export function ehMinha(
+  r: Pick<RepositoriosPlanilha, 'eu'>,
+  e: Pick<Entrada, 'autorId'>,
+  eu = r.eu,
+): boolean {
+  return !eu || !e.autorId || e.autorId === eu
+}
+
 /** Tudo o que a tela Dia precisa. */
 export async function lerDia(r: RepositoriosPlanilha, dia: Dia): Promise<DadosDoDia> {
   const [espaco, grupos, campos, periodos, folgas, entradas] = await Promise.all([
@@ -39,6 +48,9 @@ export async function lerDia(r: RepositoriosPlanilha, dia: Dia): Promise<DadosDo
   ])
   const periodo = periodoDoDia(periodos, dia)
   const doPeriodo = grupos.filter((g) => !periodo || periodo.grupoIds.includes(g.id))
+  // ficha do dia é de cada um (decisão 0013): só a minha aparece
+  const fichaIds = new Set(grupos.filter((g) => g.tipo === 'ficha').map((g) => g.id))
+  const visiveis = entradas.filter((e) => !fichaIds.has(e.grupoId) || ehMinha(r, e))
   return {
     espaco,
     dia,
@@ -46,10 +58,10 @@ export async function lerDia(r: RepositoriosPlanilha, dia: Dia): Promise<DadosDo
     fichas: doPeriodo.filter((g) => g.tipo === 'ficha'),
     repetiveis: doPeriodo.filter((g) => g.tipo === 'repetivel'),
     campos: new Map(campos.map((c) => [c.id, c])),
-    entradas: entradas.sort(
+    entradas: visiveis.sort(
       (a, b) => (a.inicio ?? 1440) - (b.inicio ?? 1440) || a.criadaEm - b.criadaEm,
     ),
-    folga: folgas.find((f) => f.dia === dia),
+    folga: folgas.find((f) => f.dia === dia && (!f.pessoaId || f.pessoaId === r.eu)),
   }
 }
 
@@ -182,14 +194,17 @@ export async function registrar(
     inicio: number | null
     fim: number | null
     planejar?: boolean
+    /** Registrar por outra pessoa do espaço (padrão: quem está usando). */
+    autorId?: Id
   },
 ): Promise<Entrada> {
+  const autorId = dados.autorId ?? r.eu
   const [espaco, grupos] = await Promise.all([r.biblioteca.espaco(), r.biblioteca.grupos()])
   const planejar = dados.planejar ?? false
   // Ficha: uma entrada por dia. Registrar de novo completa a mesma entrada.
   if (grupos.find((g) => g.id === dados.grupoId)?.tipo === 'ficha') {
     const existente = (await r.entradas.entradas(dados.dia, dados.dia)).find(
-      (e) => e.grupoId === dados.grupoId,
+      (e) => e.grupoId === dados.grupoId && ehMinha(r, e, autorId),
     )
     if (existente) {
       const atualizada: Entrada = {
@@ -213,6 +228,7 @@ export async function registrar(
     fim: dados.fim,
     excluida: false,
     criadaEm: Date.now(),
+    ...(autorId ? { autorId } : {}),
   }
   await r.entradas.salvar(entrada)
   return entrada

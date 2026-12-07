@@ -1,3 +1,4 @@
+import { useEspacosOpcional } from '@/modules/espacos'
 import { AnimatePresence, motion } from 'motion/react'
 import { ChevronLeftIcon, ChevronRightIcon, PalmtreeIcon, PlusIcon } from 'lucide-react'
 import { useNavigate, useLocation } from 'react-router'
@@ -37,6 +38,7 @@ export function TelaDia() {
   const assinaturas = useAssinaturasPlanilha()
   const celular = useEhCelular()
   const registrarNovo = useRegistrar()
+  const espacos = useEspacosOpcional()
   const { dados, carregando } = useConsulta(() => lerDia(r, dia), [dia], assinaturas)
 
   // Direção da animação: para a frente ou para trás no tempo.
@@ -113,7 +115,12 @@ export function TelaDia() {
               size="sm"
               aria-pressed={!!dados.folga}
               onClick={() =>
-                void alternarFolga(r, dia).then(({ ligada, folga }) =>
+                void alternarFolga(
+                  r,
+                  dia,
+                  undefined,
+                  espacos?.compartilhado ? espacos.eu : undefined,
+                ).then(({ ligada, folga }) =>
                   toast(
                     ligada
                       ? 'Dia de folga: as metas não valem e não geram dívida'

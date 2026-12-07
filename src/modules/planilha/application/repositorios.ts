@@ -61,6 +61,8 @@ export interface RepositorioModelos extends Assinavel {
 }
 
 export interface RepositoriosPlanilha {
+  /** Quem está usando (decisão 0013): autor das entradas novas, ficha e folga "minhas". */
+  eu?: Id
   biblioteca: RepositorioBiblioteca
   periodos: RepositorioPeriodos
   entradas: RepositorioEntradas

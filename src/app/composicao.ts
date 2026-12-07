@@ -56,7 +56,11 @@ export function repositoriosDeExemplo(espaco = 'espaco-pessoal'): Repositorios {
 
 function criarExemplo(espaco: string): Repositorios {
   return {
-    planilha: criarRepositoriosPlanilhaExemplo(),
+    // a casa de exemplo divide os registros entre Ana (quem usa), Bruno e Carla
+    planilha: criarRepositoriosPlanilhaExemplo(undefined, {
+      eu: 'eu',
+      ...(espaco === 'espaco-casa' ? { pessoas: ['eu', 'bruno', 'carla'] } : {}),
+    }),
     tarefas: criarRepositorioTarefasExemplo(espaco),
     eventos: criarRepositorioEventosExemplo(espaco),
     lembretes: criarRepositorioLembretesExemplo(espaco),
@@ -66,10 +70,10 @@ function criarExemplo(espaco: string): Repositorios {
 }
 
 /** Os repositórios de um espaço (o pessoal ou um compartilhado, decisão 0013). */
-export async function repositoriosDaNuvem(espaco: {
-  id: string
-  nome: string
-}): Promise<Repositorios> {
+export async function repositoriosDaNuvem(
+  espaco: { id: string; nome: string },
+  eu?: string,
+): Promise<Repositorios> {
   const cliente = criarClienteSupabase()
   const armazem = criarArmazemIndexedDB()
   const chaveDaFila = `vira-tempo:fila:${espaco.id}`
@@ -77,7 +81,7 @@ export async function repositoriosDaNuvem(espaco: {
   const fila = criarFila(cliente, chaveDaFila, { armazem })
   await fila.carregar()
   const [planilha, tarefas, eventos, lembretes] = await Promise.all([
-    criarRepositoriosPlanilhaNuvem(cliente, espaco, fila),
+    criarRepositoriosPlanilhaNuvem(cliente, espaco, fila, eu),
     criarRepositorioTarefasNuvem(cliente, espaco.id, fila),
     criarRepositorioEventosNuvem(cliente, espaco.id, fila),
     criarRepositorioLembretesNuvem(cliente, espaco.id, fila),

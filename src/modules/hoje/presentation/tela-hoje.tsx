@@ -1,3 +1,4 @@
+import { useMemo, useState } from 'react'
 import { AnimatePresence, motion } from 'motion/react'
 import {
   ArrowRightIcon,
@@ -18,6 +19,8 @@ import {
   SUAVE,
   DURACAO,
   FILHO_DA_CASCATA,
+  ToggleGroup,
+  ToggleGroupItem,
 } from '@/shared/design-system'
 import {
   diferencaEmDias,
@@ -43,7 +46,8 @@ import {
   type Campo,
   type DadosDoDia,
 } from '@/modules/planilha'
-import { tarefasDoDia, useRepositorioTarefas } from '@/modules/tarefas'
+import { useEspacosOpcional } from '@/modules/espacos'
+import { ehMinhaTarefa, tarefasDoDia, useRepositorioTarefas } from '@/modules/tarefas'
 import { useRepositorioEventos, type Evento } from '@/modules/agenda'
 import { opcoesDoCampo } from '@/modules/planilha'
 import { CartaoMeta } from './cartao-meta'
@@ -73,6 +77,24 @@ export function TelaHoje() {
     [hoje, 'hoje'],
     [...assinaturas, tarefas.assinar, eventos.assinar],
   )
+
+  // espaço compartilhado: "Eu" mostra o que é meu; "Todos", a casa inteira (decisão 0013)
+  const espacos = useEspacosOpcional()
+  const [quem, setQuem] = useState<'eu' | 'todos'>('eu')
+  const soEu = !!espacos?.compartilhado && quem === 'eu'
+  const vistos = useMemo(() => {
+    if (!dados || !soEu || !espacos) return dados
+    const eu = espacos.eu
+    return {
+      ...dados,
+      metas: dados.metas.filter((m) => !m.meta.pessoaId || m.meta.pessoaId === eu),
+      tarefas: dados.tarefas.filter((t) => ehMinhaTarefa(t, eu)),
+      dia: {
+        ...dados.dia,
+        entradas: dados.dia.entradas.filter((e) => !e.autorId || e.autorId === eu),
+      },
+    }
+  }, [dados, soEu, espacos])
 
   const periodo = dados?.dia.periodo
   const minutos = minutosAgora()
@@ -109,6 +131,22 @@ export function TelaHoje() {
                     dia {diferencaEmDias(periodo.inicio, hoje) + 1} de{' '}
                     {diferencaEmDias(periodo.inicio, periodo.fim) + 1}
                   </span>
+                )}
+                {espacos?.compartilhado && (
+                  <ToggleGroup
+                    type="single"
+                    value={quem}
+                    onValueChange={(v) => v && setQuem(v as 'eu' | 'todos')}
+                    aria-label="Mostrar"
+                    className="h-7 bg-cartao/60"
+                  >
+                    <ToggleGroupItem value="eu" className="h-6 px-2.5 text-[12px]">
+                      Eu
+                    </ToggleGroupItem>
+                    <ToggleGroupItem value="todos" className="h-6 px-2.5 text-[12px]">
+                      Todos
+                    </ToggleGroupItem>
+                  </ToggleGroup>
                 )}
                 {dados?.dia.folga && (
                   <Badge variant="atencao">
@@ -185,7 +223,7 @@ export function TelaHoje() {
                     </Button>
                   </div>
                 </div>
-                {dados.metas.length === 0 ? (
+                {vistos!.metas.length === 0 ? (
                   <p className="rounded-xl border border-linha bg-cartao p-4 text-sm text-texto-3">
                     {dados.dia.folga
                       ? 'Hoje é folga: as metas não valem.'
@@ -198,27 +236,27 @@ export function TelaHoje() {
                     animate="animate"
                     className="grid gap-2 sm:grid-cols-2"
                   >
-                    {dados.metas.map((m) => (
+                    {vistos!.metas.map((m) => (
                       <CartaoMeta key={m.meta.id} meta={m} dia={hoje} />
                     ))}
                   </motion.div>
                 )}
               </section>
-              {celular && <ProximoBloco dia={dados.dia} />}
+              {celular && <ProximoBloco dia={vistos!.dia} />}
               <Checklist
                 hoje={hoje}
                 itens={montarChecklist({
-                  tarefas: dados.tarefas,
-                  entradas: dados.dia.entradas,
+                  tarefas: vistos!.tarefas,
+                  entradas: vistos!.dia.entradas,
                   grupos: dados.dia.repetiveis,
                   campos: dados.dia.campos,
-                  metas: dados.metas,
+                  metas: vistos!.metas,
                   hoje,
                 })}
               />
             </div>
             <aside className="flex flex-col gap-6">
-              {!celular && <ProximoBloco dia={dados.dia} />}
+              {!celular && <ProximoBloco dia={vistos!.dia} />}
               <AgendaDeHoje eventos={dados.eventos} />
             </aside>
           </motion.div>

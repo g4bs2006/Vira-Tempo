@@ -35,12 +35,25 @@ function bate(v: unknown, opcaoId: string): boolean {
   return v === opcaoId || (Array.isArray(v) && v.includes(opcaoId))
 }
 
+/** A entrada conta para a meta? Meta de uma pessoa só conta o que ela fez (decisão 0013). */
+export function contaParaAMeta(meta: Pick<Meta, 'pessoaId'>, e: Pick<Entrada, 'autorId'>): boolean {
+  return !meta.pessoaId || !e.autorId || e.autorId === meta.pessoaId
+}
+
+/** Os dias de folga que valem para a meta: os da turma e, numa meta de pessoa, os dela. */
+export function folgasDaMeta(meta: Pick<Meta, 'pessoaId'>, folgas: Folga[]): Set<Dia> {
+  return new Set(
+    folgas.filter((f) => !f.pessoaId || f.pessoaId === meta.pessoaId).map((f) => f.dia),
+  )
+}
+
 /** Quanto da meta foi feito num dia: soma ou contagem das entradas realizadas. */
 export function feitoNoDia(meta: Meta, entradas: Entrada[], dia: Dia): number {
   let total = 0
   for (const e of entradas) {
     if (e.excluida || e.dia !== dia || e.grupoId !== meta.grupoId || e.estado !== 'realizada')
       continue
+    if (!contaParaAMeta(meta, e)) continue
     if (meta.filtro && !bate(e.realizado[meta.filtro.campoId], meta.filtro.opcaoId)) continue
     const v = e.realizado[meta.campoId]
     if (meta.agregacao === 'soma') total += typeof v === 'number' ? v : 0
@@ -55,6 +68,7 @@ export function planejadoNoDia(meta: Meta, entradas: Entrada[], dia: Dia): numbe
   for (const e of entradas) {
     if (e.excluida || e.dia !== dia || e.grupoId !== meta.grupoId || e.estado !== 'planejada')
       continue
+    if (!contaParaAMeta(meta, e)) continue
     const v = e.planejado[meta.campoId]
     if (meta.agregacao === 'soma') total += typeof v === 'number' ? v : 0
     else total += 1
@@ -86,7 +100,6 @@ export function progressoDasMetas(e: {
 }): ProgressoDaMeta[] {
   const periodo = periodoDoDia(e.periodos, e.dia)
   if (!periodo) return []
-  const folgas = new Set(e.folgas.map((f) => f.dia))
   const desde = inicioDaContagem(e.periodos, periodo, e.dia, e.inicioDoHistorico)
   const resultado: ProgressoDaMeta[] = []
   for (const meta of e.metas) {
@@ -97,7 +110,7 @@ export function progressoDasMetas(e: {
       ate: e.dia,
       hoje: e.hoje,
       feitoNoDia: (d) => feitoNoDia(meta, e.entradas, d),
-      folgas,
+      folgas: folgasDaMeta(meta, e.folgas),
     })
     const ocorrencia = ocorrenciaDoDia(ocorrencias, e.dia)
     if (!ocorrencia || ocorrencia.folga) continue

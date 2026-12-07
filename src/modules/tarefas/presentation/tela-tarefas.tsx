@@ -1,6 +1,7 @@
+import { Avatar, FiltroPessoa, useEspacosOpcional } from '@/modules/espacos'
 import { useState } from 'react'
 import { AnimatePresence, motion } from 'motion/react'
-import { ChevronDownIcon, PlusIcon, Trash2Icon, XIcon } from 'lucide-react'
+import { ChevronDownIcon, PlusIcon, Trash2Icon, UserRoundPlusIcon, XIcon } from 'lucide-react'
 import { toast } from 'sonner'
 import {
   Badge,
@@ -9,6 +10,9 @@ import {
   Folha,
   Input,
   Label,
+  Popover,
+  PopoverContent,
+  PopoverTrigger,
   SeletorData,
   Skeleton,
   DURACAO,
@@ -28,7 +32,7 @@ import {
 import { useConsulta } from '@/shared/lib/use-consulta'
 import { useEhCelular } from '@/shared/lib/use-eh-celular'
 import { alternarFeita, alternarSubitem, criarTarefa } from '../application/casos'
-import { agruparTarefas, type Tarefa } from '../domain/tarefa'
+import { agruparTarefas, ehMinhaTarefa, type Tarefa } from '../domain/tarefa'
 import { useRepositorioTarefas } from './contexto'
 import { useCronometro } from '@/modules/planilha'
 
@@ -48,7 +52,11 @@ export function TelaTarefas() {
   const cronometroRodando = !!useCronometro().rodando
   const [chaveFolha, setChaveFolha] = useState(0)
   const { dados, carregando } = useConsulta(() => r.listar(), ['tarefas'], r.assinar)
-  const g = dados ? agruparTarefas(dados, hoje) : null
+  // espaço compartilhado: ver as de uma pessoa (as sem responsável aparecem para todos)
+  const espacos = useEspacosOpcional()
+  const [pessoa, setPessoa] = useState<string | null>(null)
+  const vistas = dados && pessoa ? dados.filter((t) => ehMinhaTarefa(t, pessoa)) : dados
+  const g = vistas ? agruparTarefas(vistas, hoje) : null
   const pendentes = g
     ? g.atrasadas.length + g.hoje.length + g.proximas.length + g.semData.length
     : 0
@@ -80,6 +88,9 @@ export function TelaTarefas() {
           </Button>
         )}
       </header>
+      {espacos?.compartilhado && (
+        <FiltroPessoa valor={pessoa} aoMudar={setPessoa} rotulo="Tarefas de quem" />
+      )}
 
       <AnimatePresence mode="wait" initial={false}>
         {carregando || !g ? (
@@ -303,6 +314,7 @@ function ItemTarefa({ tarefa: t, hoje }: { tarefa: Tarefa; hoje: Dia }) {
         {t.prazo && (
           <Badge variant={atrasada ? 'risco' : 'default'}>{textoPrazo(t.prazo, hoje)}</Badge>
         )}
+        <Responsavel tarefa={t} />
         <Button
           variant="ghost"
           size="icon"
@@ -346,6 +358,40 @@ function ItemTarefa({ tarefa: t, hoje }: { tarefa: Tarefa; hoje: Dia }) {
   )
 }
 
+/** Quem cuida da tarefa: as iniciais; tocar troca (espaço compartilhado). */
+function Responsavel({ tarefa: t }: { tarefa: Tarefa }) {
+  const r = useRepositorioTarefas()
+  const espacos = useEspacosOpcional()
+  if (!espacos?.compartilhado) return null
+  const membro = espacos.membroDe(t.responsavelId)
+  return (
+    <Popover>
+      <PopoverTrigger asChild>
+        <button
+          type="button"
+          aria-label={membro ? `Responsável: ${membro.nome}. Trocar` : 'Escolher quem cuida'}
+          className="grid size-9 shrink-0 cursor-pointer place-items-center rounded-full hover:bg-hover"
+        >
+          {membro ? (
+            <Avatar membro={membro} tamanho="m" />
+          ) : (
+            <UserRoundPlusIcon className="size-4 text-texto-4" />
+          )}
+        </button>
+      </PopoverTrigger>
+      <PopoverContent align="end" className="w-72 p-3">
+        <p className="mb-2 text-[13px] text-texto-3">Quem cuida</p>
+        <FiltroPessoa
+          valor={t.responsavelId ?? null}
+          aoMudar={(id) => void r.salvar({ ...t, responsavelId: id })}
+          todos="Qualquer um"
+          rotulo="Quem cuida"
+        />
+      </PopoverContent>
+    </Popover>
+  )
+}
+
 function FolhaNovaTarefa({
   aberta,
   aoMudarAberta,
@@ -359,10 +405,17 @@ function FolhaNovaTarefa({
   const [titulo, setTitulo] = useState('')
   const [prazo, setPrazo] = useState<Dia | null>(hoje)
   const [subitens, setSubitens] = useState<{ id: number; texto: string }[]>([])
+  const espacos = useEspacosOpcional()
+  const [responsavel, setResponsavel] = useState<string | null>(null)
 
   async function salvar() {
     if (!titulo.trim()) return
-    await criarTarefa(r, { titulo, prazo, subitens: subitens.map((s) => s.texto) })
+    await criarTarefa(r, {
+      titulo,
+      prazo,
+      subitens: subitens.map((s) => s.texto),
+      responsavelId: responsavel,
+    })
     aoMudarAberta(false)
     toast('Tarefa criada')
   }
@@ -423,6 +476,17 @@ function FolhaNovaTarefa({
             <SeletorData valor={prazo} aoMudar={setPrazo} limpar className="flex-1" />
           </div>
         </div>
+        {espacos?.compartilhado && (
+          <div className="flex flex-col gap-2">
+            <Label>Quem cuida</Label>
+            <FiltroPessoa
+              valor={responsavel}
+              aoMudar={setResponsavel}
+              todos="Qualquer um"
+              rotulo="Quem cuida"
+            />
+          </div>
+        )}
         <div className="flex flex-col gap-2">
           <Label>Subitens</Label>
           <AnimatePresence initial={false}>

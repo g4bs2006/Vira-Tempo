@@ -216,10 +216,13 @@ export async function salvarMetaEditada(
     diasDaSemana?: number[]
     frequencia?: Meta['frequencia']
     politica?: Meta['politica']
+    /** De quem é a meta; null = da turma (decisão 0013). */
+    pessoaId?: Id | null
   },
   hoje: Dia = hojeSP(),
 ) {
   let m: Meta = { ...meta }
+  if (mudancas.pessoaId !== undefined) m.pessoaId = mudancas.pessoaId
   if (mudancas.nome != null) m.nome = mudancas.nome.trim()
   if (mudancas.diasDaSemana) m.diasDaSemana = [...mudancas.diasDaSemana].sort()
   if (mudancas.frequencia) m.frequencia = mudancas.frequencia
@@ -317,14 +320,22 @@ export async function alternarFolga(
   r: RepositoriosPlanilha,
   dia: Dia,
   motivo?: string,
+  /** Num espaço compartilhado, a folga é de quem tirou (decisão 0013). */
+  pessoaId?: Id,
 ): Promise<{ ligada: boolean; folga: Folga }> {
   const [espaco, folgas] = await Promise.all([r.biblioteca.espaco(), r.periodos.folgas()])
-  const existente = folgas.find((f) => f.dia === dia)
+  const existente = folgas.find((f) => f.dia === dia && (!f.pessoaId || f.pessoaId === pessoaId))
   if (existente) {
     await r.periodos.excluirFolga(existente.id)
     return { ligada: false, folga: existente }
   }
-  const folga: Folga = { id: novoId(), espacoId: espaco.id, dia, ...(motivo ? { motivo } : {}) }
+  const folga: Folga = {
+    id: novoId(),
+    espacoId: espaco.id,
+    dia,
+    ...(motivo ? { motivo } : {}),
+    ...(pessoaId ? { pessoaId } : {}),
+  }
   await r.periodos.salvarFolga(folga)
   return { ligada: true, folga }
 }

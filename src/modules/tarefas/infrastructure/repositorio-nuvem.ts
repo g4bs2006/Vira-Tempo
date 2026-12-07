@@ -14,6 +14,7 @@ const linhas = {
     subitens: (l.subitens as Subitem[] | null) ?? [],
     excluida: Boolean(l.excluida),
     criadaEm: Date.parse(String(l.criado_em ?? '')) || 0,
+    responsavelId: l.responsavel_id == null ? null : String(l.responsavel_id),
   }),
   paraLinha: (t: Tarefa): Linha => ({
     id: t.id,
@@ -24,6 +25,7 @@ const linhas = {
     subitens: t.subitens,
     excluida: t.excluida,
     criado_em: new Date(t.criadaEm || Date.now()).toISOString(),
+    responsavel_id: t.responsavelId ?? null,
   }),
 }
 

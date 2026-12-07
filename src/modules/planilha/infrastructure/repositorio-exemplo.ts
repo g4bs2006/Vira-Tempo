@@ -10,8 +10,22 @@ import { criarDadosExemplo } from './dados-exemplo'
  * Adaptador de exemplo: implementa os repositórios em memória, com atraso
  * simulado. As mudanças valem enquanto a página estiver aberta.
  */
-export function criarRepositoriosPlanilhaExemplo(hoje: Dia = hojeSP()): RepositoriosPlanilha {
+/**
+ * `pessoas`: num espaço compartilhado de exemplo, os blocos e registros se
+ * dividem entre elas (o primeiro é quem usa), para ver "quem fez".
+ */
+export function criarRepositoriosPlanilhaExemplo(
+  hoje: Dia = hojeSP(),
+  opcoes: { eu?: string; pessoas?: string[] } = {},
+): RepositoriosPlanilha {
   const dados = criarDadosExemplo(hoje)
+  const { eu, pessoas } = opcoes
+  if (pessoas?.length) {
+    const fichas = new Set(dados.grupos.filter((g) => g.tipo === 'ficha').map((g) => g.id))
+    dados.entradas.forEach((e, i) => {
+      e.autorId = fichas.has(e.grupoId) ? pessoas[0]! : pessoas[i % pessoas.length]!
+    })
+  } else if (eu) for (const e of dados.entradas) e.autorId = eu
   const avisador = criarAvisador()
   const copia = <T>(v: T): T => structuredClone(v)
   const ler = async <T>(f: () => T): Promise<T> => {
@@ -54,6 +68,7 @@ export function criarRepositoriosPlanilhaExemplo(hoje: Dia = hojeSP()): Reposito
     })
 
   return {
+    ...(eu ? { eu } : {}),
     biblioteca: {
       assinar: avisador.assinar,
       espaco: () => ler(() => dados.espaco),
@@ -108,8 +123,10 @@ export function criarRepositoriosPlanilhaExemplo(hoje: Dia = hojeSP()): Reposito
       salvar: (entrada: Entrada) =>
         escrever(() => {
           const i = dados.entradas.findIndex((e) => e.id === entrada.id)
-          if (i >= 0) dados.entradas[i] = copia(entrada)
-          else dados.entradas.push(copia(entrada))
+          const autorId = entrada.autorId ?? (i >= 0 ? dados.entradas[i]!.autorId : undefined) ?? eu
+          const nova = copia({ ...entrada, ...(autorId ? { autorId } : {}) })
+          if (i >= 0) dados.entradas[i] = nova
+          else dados.entradas.push(nova)
         }),
       excluir: (id) =>
         escrever(() => {

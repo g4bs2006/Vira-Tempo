@@ -22,6 +22,7 @@ import { CelulaEditavel, textoHorario } from './editores'
 import { BotoesFecharBloco, MarcadorEstado } from './estado-entrada'
 import { useFecharBloco } from './fechar-bloco'
 import { IconeTipoCampo, LadrilhoGrupo } from './icones'
+import { AutorDaEntrada } from './autor'
 import { useRegistrar } from './registrar'
 import { useEdicao } from './edicao'
 import { BotaoComecar } from './cronometro'
@@ -368,7 +369,15 @@ function TabelaDoGrupo({
         id: 'estado',
         size: L_ESTADO,
         header: () => <span className="sr-only">Estado</span>,
-        cell: ({ row }) => <MarcadorEstado estado={row.original.estado} className="mx-auto" />,
+        cell: ({ row }) => (
+          <span className="relative mx-auto block w-fit">
+            <MarcadorEstado estado={row.original.estado} />
+            <AutorDaEntrada
+              autorId={row.original.autorId}
+              className="absolute -right-2 -bottom-1.5"
+            />
+          </span>
+        ),
       },
       {
         id: 'horario',

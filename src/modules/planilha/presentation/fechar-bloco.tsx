@@ -1,3 +1,4 @@
+import { FiltroPessoa, useEspacosOpcional } from '@/modules/espacos'
 import { createContext, useCallback, useContext, useMemo, useState, type ReactNode } from 'react'
 import { RotateCcwIcon } from 'lucide-react'
 import { toast } from 'sonner'
@@ -105,7 +106,7 @@ export function FecharBlocoProvider({ children }: { children: ReactNode }) {
           entrada={folha.entrada}
           aberta={aberta}
           aoMudarAberta={setAberta}
-          aoSalvar={async (valores, horario) => {
+          aoSalvar={async (valores, horario, autorId) => {
             setAberta(false)
             if (folha.modo === 'ajustar') {
               const anterior = await ajustarEFechar(r, folha.entrada, valores, horario)
@@ -115,7 +116,12 @@ export function FecharBlocoProvider({ children }: { children: ReactNode }) {
             } else {
               const e = folha.entrada
               const chave = e.estado === 'planejada' ? 'planejado' : 'realizado'
-              await editarEntrada(r, { ...e, [chave]: valores, ...horario })
+              await editarEntrada(r, {
+                ...e,
+                [chave]: valores,
+                ...horario,
+                ...(autorId ? { autorId } : {}),
+              })
               toast('Salvo', { action: { label: 'Desfazer', onClick: desfazer(e) } })
             }
           }}
@@ -146,7 +152,7 @@ function FolhaEntrada({
   entrada: Entrada
   aberta: boolean
   aoMudarAberta: (a: boolean) => void
-  aoSalvar: (v: Valores, h: Horario) => void
+  aoSalvar: (v: Valores, h: Horario, autorId?: string | null) => void
   aoExcluir: () => void
   aoReabrir: () => void
 }) {
@@ -162,6 +168,9 @@ function FolhaEntrada({
     modo === 'ajustar' || entrada.estado === 'planejada' ? entrada.planejado : entrada.realizado
   const [valores, setValores] = useState<Valores>({ ...inicial })
   const [horario, setHorario] = useState<Horario>({ inicio: entrada.inicio, fim: entrada.fim })
+  // espaço compartilhado: corrigir quem fez (decisão 0013)
+  const espacos = useEspacosOpcional()
+  const [autorId, setAutorId] = useState<string | null>(entrada.autorId ?? espacos?.eu ?? null)
   const grupo = dados?.grupo
 
   return (
@@ -209,6 +218,7 @@ function FolhaEntrada({
                         fimPelaDuracao(grupo, dados.campos, valores, horario.inicio) ?? horario.fim,
                     }
                   : horario,
+                autorId,
               )
             }
             className="max-md:flex-1"
@@ -231,6 +241,12 @@ function FolhaEntrada({
         />
       ) : (
         <div className="h-48" />
+      )}
+      {grupo && espacos?.compartilhado && (
+        <div className="mt-5 flex flex-col gap-2">
+          <span className="text-[13px] text-texto-3">Quem fez</span>
+          <FiltroPessoa valor={autorId} aoMudar={setAutorId} todos={false} rotulo="Quem fez" />
+        </div>
       )}
     </Folha>
   )

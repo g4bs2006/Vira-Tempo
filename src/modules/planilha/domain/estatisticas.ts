@@ -1,5 +1,5 @@
 import { inicioDaSemana, somarDias, type Dia } from '@/shared/lib/datas'
-import { feitoNoDia, inicioDaContagem, periodoDoDia } from './metas'
+import { contaParaAMeta, feitoNoDia, folgasDaMeta, inicioDaContagem, periodoDoDia } from './metas'
 import { resumirCampo, type Resumo } from './resumo'
 import { calcularSaldo } from './saldo'
 import type { Campo, Entrada, Folga, Grupo, Meta, Periodo } from './tipos'
@@ -27,7 +27,8 @@ export function planejadoTotalNoDia(meta: Meta, entradas: Entrada[], dia: Dia): 
       e.excluida ||
       e.dia !== dia ||
       e.grupoId !== meta.grupoId ||
-      !Object.keys(e.planejado).length
+      !Object.keys(e.planejado).length ||
+      !contaParaAMeta(meta, e)
     )
       continue
     const v = e.planejado[meta.campoId]
@@ -64,7 +65,7 @@ export function serieDaMeta(e: {
     ate,
     hoje: e.hoje,
     feitoNoDia: (d) => feitoNoDia(e.meta, e.entradas, d),
-    folgas: new Set(e.folgas.map((f) => f.dia)),
+    folgas: folgasDaMeta(e.meta, e.folgas),
   })
   return ocorrencias
     .filter((o) => o.fim >= e.de && o.inicio <= e.ate)

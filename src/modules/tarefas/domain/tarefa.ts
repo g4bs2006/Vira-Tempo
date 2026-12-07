@@ -16,6 +16,13 @@ export interface Tarefa {
   subitens: Subitem[]
   excluida: boolean
   criadaEm: number
+  /** Quem cuida (espaço compartilhado, decisão 0013). Sem responsável: qualquer um. */
+  responsavelId?: string | null
+}
+
+/** É minha? Sem responsável, é de todos (aparece no "Eu"). */
+export function ehMinhaTarefa(t: Pick<Tarefa, 'responsavelId'>, eu: string): boolean {
+  return !t.responsavelId || t.responsavelId === eu
 }
 
 export interface TarefasAgrupadas {

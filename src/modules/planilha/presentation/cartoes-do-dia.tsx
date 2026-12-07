@@ -12,6 +12,7 @@ import { CelulaEditavel, textoHorario } from './editores'
 import { BotoesFecharBloco, MarcadorEstado } from './estado-entrada'
 import { useFecharBloco } from './fechar-bloco'
 import { IconeTipoCampo, LadrilhoGrupo } from './icones'
+import { AutorDaEntrada } from './autor'
 import { useRegistrar } from './registrar'
 import { useEdicao } from './edicao'
 import { BotaoComecar } from './cronometro'
@@ -233,7 +234,10 @@ function EntradaNoCartao({ entrada: e, campos }: { entrada: Entrada; campos: Cam
         className="flex w-full cursor-pointer items-start gap-3 text-left"
         aria-label="Editar entrada"
       >
-        <MarcadorEstado estado={e.estado} className="mt-0.5" />
+        <span className="relative mt-0.5 shrink-0">
+          <MarcadorEstado estado={e.estado} />
+          <AutorDaEntrada autorId={e.autorId} className="absolute -right-2 -bottom-1.5" />
+        </span>
         <span className="flex min-w-0 flex-1 flex-col gap-1">
           <span
             className={cn('flex items-baseline gap-2', e.estado === 'naofeita' && 'line-through')}

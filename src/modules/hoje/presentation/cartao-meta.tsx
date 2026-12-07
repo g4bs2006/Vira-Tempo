@@ -2,6 +2,7 @@ import { CheckIcon } from 'lucide-react'
 import { motion } from 'motion/react'
 import { AnelProgresso, NumeroAnimado, FILHO_DA_CASCATA } from '@/shared/design-system'
 import { cn } from '@/shared/lib/cn'
+import { Avatar, useEspacosOpcional } from '@/modules/espacos'
 import { diferencaEmDias, formatarDia, type Dia } from '@/shared/lib/datas'
 import { formatarNumero } from '@/shared/lib/numero'
 import {
@@ -38,6 +39,8 @@ export function CartaoMeta({ meta: m, dia }: { meta: MetaDoDia; dia: Dia }) {
     </>
   )
   const semanal = meta.frequencia === 'semana'
+  const espacos = useEspacosOpcional()
+  const dono = espacos?.compartilhado && meta.pessoaId ? espacos.membroDe(meta.pessoaId) : undefined
   const { editarMeta } = useEdicao()
   return (
     <motion.button
@@ -70,7 +73,10 @@ export function CartaoMeta({ meta: m, dia }: { meta: MetaDoDia; dia: Dia }) {
       </AnelProgresso>
       <div className="flex min-w-0 flex-1 flex-col gap-0.5">
         <div className="flex items-baseline justify-between gap-2">
-          <h3 className="truncate text-[15px] font-normal">{meta.nome}</h3>
+          <h3 className="flex min-w-0 items-center gap-1.5 text-[15px] font-normal">
+            {dono && <Avatar membro={dono} tamanho="p" className="size-5" />}
+            <span className="truncate">{meta.nome}</span>
+          </h3>
           {semanal && <span className="shrink-0 text-xs text-texto-4">na semana</span>}
         </div>
         <p className="numeros text-[15px] text-texto-2">

@@ -37,6 +37,7 @@ import {
   type Entrada,
   type Grupo,
 } from '@/modules/planilha'
+import { Avatar, useEspacosOpcional } from '@/modules/espacos'
 import { alternarFeita, useRepositorioTarefas, type Tarefa } from '@/modules/tarefas'
 import { arrumarNaGrade } from '../domain/grade'
 import { alvoNoPonto, HORA, useArraste, useArrastavel } from './arraste'
@@ -427,6 +428,9 @@ function BlocoNaGrade({
       ? destaque.config.opcoes.find((o) => o.id === valores[destaque.id])
       : undefined
   const campoTempo = lista.find((c) => c.config.tipo === 'duracao')
+  // espaço compartilhado: as iniciais de quem é o bloco (decisão 0013)
+  const espacos = useEspacosOpcional()
+  const autor = espacos?.compartilhado ? espacos.membroDe(e.autorId) : undefined
   // o que diferencia um bloco do outro do mesmo grupo: a opção (Push 1, Cálculo) e a nota
   const campoTexto = lista.find((c) => c.config.tipo === 'texto')
   const nota =
@@ -501,6 +505,7 @@ function BlocoNaGrade({
             <span className={cn('truncate', visual === 'nao' && 'line-through')}>
               {opcao?.nome ?? grupo.nome}
             </span>
+            {autor && <Avatar membro={autor} tamanho="p" className="ml-auto" />}
             {IconeDoEstado && (
               <IconeDoEstado
                 aria-hidden

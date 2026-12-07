@@ -15,6 +15,7 @@ export async function criarRepositoriosPlanilhaNuvem(
   cliente: ClienteNuvem,
   espaco: Espaco,
   fila: Fila,
+  eu?: string,
 ): Promise<RepositoriosPlanilha> {
   const base = { espacoId: espaco.id, cliente, fila }
   const t = {
@@ -45,6 +46,7 @@ export async function criarRepositoriosPlanilhaNuvem(
   }
 
   return {
+    ...(eu ? { eu } : {}),
     biblioteca: {
       assinar,
       espaco: async () => espaco,
@@ -132,7 +134,13 @@ export async function criarRepositoriosPlanilhaNuvem(
           .filter((e) => !e.excluida && e.grupoId === grupoId && e.dia <= hojeSP())
           .sort((a, b) => (a.dia === b.dia ? b.criadaEm - a.criadaEm : a.dia < b.dia ? 1 : -1))
           .slice(0, quantas),
-      salvar: async (e) => t.entradas.salvar({ ...e, espacoId: espaco.id }),
+      // entrada nova sem autor: é de quem está usando (decisão 0013)
+      salvar: async (e) =>
+        t.entradas.salvar({
+          ...e,
+          espacoId: espaco.id,
+          autorId: e.autorId ?? t.entradas.obter(e.id)?.autorId ?? eu ?? null,
+        }),
       excluir: async (id) => {
         const e = t.entradas.obter(id)
         if (e) t.entradas.salvar({ ...e, excluida: true })
