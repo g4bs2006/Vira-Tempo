@@ -28,12 +28,13 @@ Deno.serve(async () => {
   let removidos = 0
   if (devidos.length) {
     const espacos = [...new Set(devidos.map((d) => d.espaco_id as string))]
-    const inscricoes = await sql`select id, espaco_id, endpoint, p256dh, auth
+    const inscricoes = await sql`select id, espaco_id, usuario_id, endpoint, p256dh, auth
                                  from vira_tempo.inscricoes_push where espaco_id = any(${espacos}::uuid[])`
     await Promise.all(
       devidos.flatMap((d) =>
         inscricoes
-          .filter((i) => i.espaco_id === d.espaco_id)
+          // cada pessoa recebe só nos próprios aparelhos (decisão 0013)
+          .filter((i) => i.espaco_id === d.espaco_id && (!d.usuario_id || i.usuario_id === d.usuario_id))
           .map(async (i) => {
             try {
               await webpush.sendNotification(
