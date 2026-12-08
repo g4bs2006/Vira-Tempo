@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { proximoBloco, valoresPadrao } from './padroes'
+import { blocosSeguintes, proximoBloco, valoresPadrao } from './padroes'
 import type { Campo, Entrada, Grupo } from './tipos'
 
 const GRUPO: Grupo = {
@@ -73,5 +73,17 @@ describe('proximoBloco', () => {
     const b = entrada({ id: 'b', estado: 'planejada', inicio: 840, fim: 900 })
     expect(proximoBloco([b, a], 600)?.id).toBe('b')
     expect(proximoBloco([b, a], 1000)?.id).toBe('a')
+  })
+})
+
+describe('blocosSeguintes', () => {
+  it('lista os blocos em aberto depois do próximo, em ordem', () => {
+    const a = entrada({ id: 'a', estado: 'planejada', inicio: 480, fim: 540 })
+    const b = entrada({ id: 'b', estado: 'planejada', inicio: 840, fim: 900 })
+    const c = entrada({ id: 'c', estado: 'planejada', inicio: 960, fim: 1020 })
+    const feito = entrada({ id: 'd', estado: 'realizada', inicio: 1000, fim: 1050 })
+    expect(blocosSeguintes([c, feito, b, a], 600).map((e) => e.id)).toEqual(['c'])
+    expect(blocosSeguintes([c, b], 0).map((e) => e.id)).toEqual(['c'])
+    expect(blocosSeguintes([], 0)).toEqual([])
   })
 })

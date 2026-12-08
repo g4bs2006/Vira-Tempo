@@ -29,6 +29,16 @@ export function valoresPadrao(grupo: Grupo, campos: Campo[], recentes: Entrada[]
 }
 
 /** Próximo bloco planejado do dia: o primeiro que ainda não começou, ou o mais antigo em aberto. */
+/** Os blocos em aberto que vêm depois do próximo, na ordem do dia. */
+export function blocosSeguintes(entradas: Entrada[], agora: number): Entrada[] {
+  const proximo = proximoBloco(entradas, agora)
+  if (!proximo) return []
+  const abertas = entradas
+    .filter((e) => e.estado === 'planejada' && !e.excluida)
+    .sort((a, b) => (a.inicio ?? 1440) - (b.inicio ?? 1440))
+  return abertas.slice(abertas.indexOf(proximo) + 1)
+}
+
 export function proximoBloco(entradas: Entrada[], agora: number): Entrada | undefined {
   const abertas = entradas
     .filter((e) => e.estado === 'planejada' && !e.excluida)

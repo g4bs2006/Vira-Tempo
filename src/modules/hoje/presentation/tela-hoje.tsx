@@ -20,6 +20,7 @@ import {
   SUAVE,
   DURACAO,
   FILHO_DA_CASCATA,
+  ITEM_DE_LISTA,
   ToggleGroup,
   ToggleGroupItem,
 } from '@/shared/design-system'
@@ -36,6 +37,8 @@ import { useConsulta } from '@/shared/lib/use-consulta'
 import { useEhCelular } from '@/shared/lib/use-eh-celular'
 import {
   BotoesFecharBloco,
+  blocosSeguintes,
+  classeDaCor,
   IconeGrupo,
   lerDia,
   lerMetasDoDia,
@@ -285,7 +288,9 @@ export function TelaHoje() {
 }
 
 function ProximoBloco({ dia }: { dia: DadosDoDia }) {
-  const bloco = proximoBloco(dia.entradas, minutosAgora())
+  const agora = minutosAgora()
+  const bloco = proximoBloco(dia.entradas, agora)
+  const seguintes = blocosSeguintes(dia.entradas, agora)
   const grupo = bloco && dia.repetiveis.find((g) => g.id === bloco.grupoId)
   const campos = grupo
     ? grupo.campoIds.map((id) => dia.campos.get(id)).filter((c): c is Campo => !!c)
@@ -306,8 +311,13 @@ function ProximoBloco({ dia }: { dia: DadosDoDia }) {
             data-testid="proximo-bloco"
           >
             <div className="flex items-start gap-3">
-              <span className="grid size-10 shrink-0 place-items-center rounded-lg bg-painel shadow-[0_0_0_1px_var(--linha)]">
-                <IconeGrupo icone={grupo.icone} className="text-texto-2" />
+              <span
+                className={cn(
+                  classeDaCor(grupo),
+                  'grid size-10 shrink-0 place-items-center rounded-lg bg-grupo-fundo',
+                )}
+              >
+                <IconeGrupo icone={grupo.icone} className="text-grupo-texto" />
               </span>
               <div className="flex min-w-0 flex-1 flex-col gap-1">
                 <p className="text-[15px]">{grupo.nome}</p>
@@ -351,6 +361,60 @@ function ProximoBloco({ dia }: { dia: DadosDoDia }) {
           </motion.p>
         )}
       </AnimatePresence>
+      {seguintes.length > 0 && (
+        <div className="flex flex-col gap-1 pt-1">
+          <h3 className="px-1 text-[13px] text-texto-4">
+            Depois, hoje <span className="numeros">({seguintes.length})</span>
+          </h3>
+          <ul
+            aria-label="Blocos seguintes"
+            className="flex flex-col overflow-hidden rounded-xl border border-linha bg-cartao"
+          >
+            <AnimatePresence initial={false}>
+              {seguintes.map((e) => {
+                const g = dia.repetiveis.find((x) => x.id === e.grupoId)
+                if (!g) return null
+                const detalhe = g.campoIds
+                  .map((id) => dia.campos.get(id))
+                  .flatMap((c) => {
+                    const v = c && e.planejado[c.id]
+                    if (!c || v == null) return []
+                    if (c.config.tipo === 'selecao') {
+                      const o = opcoesDoCampo(c.config).find((x) => x.id === v)
+                      return o ? [o.nome] : []
+                    }
+                    return c.config.tipo === 'texto' && typeof v === 'string' ? [v] : []
+                  })
+                  .join(' · ')
+                return (
+                  <motion.li
+                    key={e.id}
+                    layout="position"
+                    {...ITEM_DE_LISTA}
+                    className={cn(
+                      classeDaCor(g),
+                      'flex min-h-11 items-center gap-2.5 border-b border-linha px-3 py-2 last:border-b-0',
+                    )}
+                  >
+                    <span className="grid size-7 shrink-0 place-items-center rounded-md bg-grupo-fundo">
+                      <IconeGrupo icone={g.icone} className="size-3.5 text-grupo-texto" />
+                    </span>
+                    <span className="flex min-w-0 flex-1 flex-col">
+                      <span className="truncate text-sm">{g.nome}</span>
+                      {detalhe && (
+                        <span className="truncate text-[12px] text-texto-4">{detalhe}</span>
+                      )}
+                    </span>
+                    <span className="shrink-0 numeros text-[12px] text-texto-3">
+                      {textoHorario(e.inicio, e.fim) || 'sem horário'}
+                    </span>
+                  </motion.li>
+                )
+              })}
+            </AnimatePresence>
+          </ul>
+        </div>
+      )}
     </section>
   )
 }
