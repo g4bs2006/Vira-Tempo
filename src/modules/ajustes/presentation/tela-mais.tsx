@@ -13,6 +13,7 @@ import {
   LogOutIcon,
   PlusIcon,
   ChartColumnIcon,
+  TableIcon,
   NotebookTextIcon,
 } from 'lucide-react'
 import { armazenamento } from '@/shared/infra/armazenamento'
@@ -42,6 +43,12 @@ const TEMAS: { valor: Tema; rotulo: string; icone: React.ReactNode }[] = [
 ]
 
 const CONFIGURACOES = [
+  {
+    rotulo: 'Planilhas',
+    descricao: 'Um grupo inteiro como planilha, e importar a sua',
+    icone: TableIcon,
+    para: '/planilhas',
+  },
   {
     rotulo: 'Gráficos',
     descricao: 'Planejado × feito e o saldo de cada meta',

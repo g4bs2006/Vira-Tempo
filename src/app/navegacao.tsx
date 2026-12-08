@@ -9,6 +9,7 @@ import {
   PanelLeftOpenIcon,
   PlusIcon,
   SunMediumIcon,
+  TableIcon,
   type LucideIcon,
 } from 'lucide-react'
 import { NavLink, useLocation } from 'react-router'
@@ -30,6 +31,8 @@ interface Item {
   rotulo: string
   icone: LucideIcon
   ativo: (caminho: string) => boolean
+  /** Só na barra lateral; no celular fica em Mais. */
+  soComputador?: boolean
 }
 
 export const ITENS: Item[] = [
@@ -40,6 +43,13 @@ export const ITENS: Item[] = [
     rotulo: 'Agenda',
     icone: CalendarDaysIcon,
     ativo: (c) => c.startsWith('/agenda') || c.startsWith('/dia'),
+  },
+  {
+    para: '/planilhas',
+    rotulo: 'Planilhas',
+    icone: TableIcon,
+    ativo: (c) => c.startsWith('/planilhas'),
+    soComputador: true,
   },
   {
     para: '/tarefas',
@@ -203,7 +213,7 @@ export function BarraInferior() {
       className="fixed inset-x-0 bottom-0 z-40 border-t border-linha bg-painel/90 pb-seguro backdrop-blur-xl md:hidden"
     >
       <div className="mx-auto flex h-16 max-w-md items-stretch px-2">
-        {ITENS.map((item) => {
+        {ITENS.filter((i) => !i.soComputador).map((item) => {
           const ativo = item.ativo(pathname)
           return (
             <NavLink

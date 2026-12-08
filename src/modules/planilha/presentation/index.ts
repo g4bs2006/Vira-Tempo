@@ -16,3 +16,4 @@ export {
   EscolherCorDoGrupo,
   FraseDaMeta,
 } from './assistente'
+export { TelaPlanilhas } from './tela-planilhas'
