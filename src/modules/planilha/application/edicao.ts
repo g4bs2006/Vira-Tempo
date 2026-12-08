@@ -1,5 +1,5 @@
 import type { CorGrupo } from '@/shared/lib/cores'
-import { hoje as hojeSP, type Dia } from '@/shared/lib/datas'
+import { hoje as hojeSP, inicioDaSemana, type Dia } from '@/shared/lib/datas'
 import { novoId } from '@/shared/lib/id'
 import {
   adicionarOpcao,
@@ -229,8 +229,10 @@ export async function salvarMetaEditada(
   if (mudancas.frequencia) m.frequencia = mudancas.frequencia
   if (mudancas.politica) m.politica = mudancas.politica
   if (mudancas.sentido) m.sentido = mudancas.sentido
-  // o valor novo vale de hoje em diante; o passado continua com o antigo
-  if (mudancas.valor != null) m = mudarAlvo(m, hoje, mudancas.valor)
+  // o valor novo vale de hoje em diante (semanal: desde o domingo desta semana);
+  // o passado continua com o antigo
+  if (mudancas.valor != null)
+    m = mudarAlvo(m, m.frequencia === 'semana' ? inicioDaSemana(hoje) : hoje, mudancas.valor)
   await r.periodos.salvarMeta(m)
 }
 

@@ -294,7 +294,9 @@ export function FormularioMeta({
           </div>
           {meta && valorAntigo != null && valor != null && valor !== valorAntigo && (
             <p className="-mt-3 text-[12px] text-texto-4">
-              Vale a partir de hoje. Os dias anteriores continuam com{' '}
+              {frequencia === 'semana'
+                ? 'Vale a partir desta semana. As semanas anteriores continuam com '
+                : 'Vale a partir de hoje. Os dias anteriores continuam com '}
               <span className="numeros">{fmt(valorAntigo).replace(/\.$/, '')}</span>.
             </p>
           )}

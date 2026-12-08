@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest'
+import { inicioDaSemana } from '@/shared/lib/datas'
 import { criarRepositoriosPlanilhaExemplo } from '../infrastructure/repositorio-exemplo'
 import { lerDia, lerMetasDoDia, marcarFeito, reabrir, registrar } from './casos'
 import {
@@ -74,6 +75,14 @@ describe('editar no lugar', () => {
     expect(depois.meta.alvos.at(-1)).toEqual({ aPartirDe: HOJE, valor: 50 })
     // a dívida de ontem continua calculada com a meta antiga (30)
     expect(depois.divida).toBe(antes.divida)
+  })
+
+  it('mudar o valor de uma meta semanal vale para a semana inteira', async () => {
+    const r = criarRepositoriosPlanilhaExemplo(HOJE)
+    const meta = (await lerMetasDoDia(r, HOJE, HOJE))[0]!.meta
+    await salvarMetaEditada(r, { ...meta, frequencia: 'semana' }, { valor: 77 }, HOJE)
+    const salva = (await r.periodos.metas()).find((m) => m.id === meta.id)!
+    expect(salva.alvos.at(-1)).toEqual({ aPartirDe: inicioDaSemana(HOJE), valor: 77 })
   })
 
   it('cria meta nova no período do dia', async () => {
