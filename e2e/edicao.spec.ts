@@ -125,3 +125,13 @@ test('feito por engano: desmarcar no Hoje e Reabrir na planilha', async ({ page 
   await estudos.getByRole('button', { name: 'Reabrir' }).first().click()
   await expect(feitas).toHaveCount(n - 1)
 })
+
+test('trocar um grupo para "uma vez por dia" tira o horário', async ({ page }) => {
+  await page.goto('/dia')
+  await page.getByRole('button', { name: 'Editar Treino' }).click()
+  const folha = page.getByRole('dialog')
+  const tipo = folha.getByRole('radiogroup', { name: 'Tipo do grupo' })
+  await expect(tipo.getByRole('radio', { name: /Várias/ })).toHaveAttribute('aria-checked', 'true')
+  await tipo.getByRole('radio', { name: /Uma/ }).click()
+  await expect(tipo.getByRole('radio', { name: /Uma/ })).toHaveAttribute('aria-checked', 'true')
+})

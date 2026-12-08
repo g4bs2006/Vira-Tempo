@@ -43,6 +43,38 @@ function GradeDeIcones({ valor, aoMudar }: { valor: string; aoMudar: (i: string)
 }
 
 /** Criar um grupo: o que acompanhar, se é uma vez por dia ou várias, e o ícone. */
+/** "Várias" (sessões com horário) ou "Uma" (pergunta do dia, sem horário). */
+function EscolherTipo({ valor, aoMudar }: { valor: TipoGrupo; aoMudar: (t: TipoGrupo) => void }) {
+  return (
+    <div className="flex flex-col gap-2">
+      <Label>Quantas vezes por dia?</Label>
+      <div className="grid grid-cols-2 gap-1.5" role="radiogroup" aria-label="Tipo do grupo">
+        {(
+          [
+            ['repetivel', 'Várias', 'sessões com horário, como estudos e treino'],
+            ['ficha', 'Uma', 'uma pergunta do dia, sem horário, como sono e humor'],
+          ] as const
+        ).map(([v, titulo, desc]) => (
+          <button
+            key={v}
+            type="button"
+            role="radio"
+            aria-checked={valor === v}
+            onClick={() => aoMudar(v)}
+            className={cn(
+              'flex cursor-pointer flex-col gap-0.5 rounded-lg border p-3 text-left transition-colors duration-150',
+              valor === v ? 'border-acao bg-selecao' : 'border-linha hover:bg-hover',
+            )}
+          >
+            <span className="text-sm">{titulo}</span>
+            <span className="text-[12px] text-texto-4">{desc}</span>
+          </button>
+        ))}
+      </div>
+    </div>
+  )
+}
+
 export function NovoGrupo({ dia, aoCriar }: { dia: Dia; aoCriar: (g: Grupo) => void }) {
   const r = usePlanilha()
   const [nome, setNome] = useState('')
@@ -73,32 +105,7 @@ export function NovoGrupo({ dia, aoCriar }: { dia: Dia; aoCriar: (g: Grupo) => v
           autoComplete="off"
         />
       </div>
-      <div className="flex flex-col gap-2">
-        <Label>Quantas vezes por dia?</Label>
-        <div className="grid grid-cols-2 gap-1.5" role="radiogroup" aria-label="Tipo do grupo">
-          {(
-            [
-              ['repetivel', 'Várias', 'sessões com horário, como estudos e treino'],
-              ['ficha', 'Uma', 'uma pergunta do dia, como sono e humor'],
-            ] as const
-          ).map(([v, titulo, desc]) => (
-            <button
-              key={v}
-              type="button"
-              role="radio"
-              aria-checked={tipo === v}
-              onClick={() => setTipo(v)}
-              className={cn(
-                'flex cursor-pointer flex-col gap-0.5 rounded-lg border p-3 text-left transition-colors duration-150',
-                tipo === v ? 'border-acao bg-selecao' : 'border-linha hover:bg-hover',
-              )}
-            >
-              <span className="text-sm">{titulo}</span>
-              <span className="text-[12px] text-texto-4">{desc}</span>
-            </button>
-          ))}
-        </div>
-      </div>
+      <EscolherTipo valor={tipo} aoMudar={setTipo} />
       <div className="flex flex-col gap-2">
         <Label>Ícone</Label>
         <GradeDeIcones valor={icone} aoMudar={setIcone} />
@@ -165,6 +172,10 @@ export function EditarGrupo({
           aoMudar={(cor) => void editarGrupo(r, grupo, { cor })}
         />
       </div>
+      <EscolherTipo
+        valor={grupo.tipo}
+        aoMudar={(tipo) => tipo !== grupo.tipo && void editarGrupo(r, grupo, { tipo })}
+      />
       <div className="flex flex-col gap-2">
         <Label>Colunas</Label>
         <ul className="flex flex-col overflow-hidden rounded-lg border border-linha">

@@ -79,7 +79,7 @@ export async function criarGrupo(
 export async function editarGrupo(
   r: RepositoriosPlanilha,
   grupo: Grupo,
-  mudancas: Partial<Pick<Grupo, 'nome' | 'icone' | 'cor' | 'campoIds'>>,
+  mudancas: Partial<Pick<Grupo, 'nome' | 'icone' | 'cor' | 'tipo' | 'campoIds'>>,
 ) {
   await r.biblioteca.salvarGrupo({
     ...grupo,
