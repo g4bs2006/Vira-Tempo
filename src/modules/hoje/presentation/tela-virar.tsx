@@ -98,7 +98,7 @@ export function TelaVirar() {
   return (
     <div className="fixed inset-0 z-50 flex flex-col bg-pagina pt-seguro pb-seguro md:grid md:place-items-center md:bg-sobreposicao md:p-6">
       <motion.div
-        initial={{ opacity: 0, y: 16, scale: 0.98 }}
+        initial={{ opacity: 0, y: 8 }}
         animate={{ opacity: 1, y: 0, scale: 1, transition: SUAVE }}
         className="flex min-h-0 flex-1 flex-col md:max-h-[86vh] md:w-full md:max-w-lg md:flex-none md:rounded-xl md:border md:border-linha-2 md:bg-cartao md:shadow-[0_24px_60px_-12px_rgb(0_0_0/0.35)]"
       >
@@ -177,7 +177,7 @@ export function TelaVirar() {
               <motion.section
                 key={passo}
                 aria-label={PASSOS[passo]}
-                initial={{ opacity: 0, x: 32 * direcao }}
+                initial={{ opacity: 0, x: 12 * direcao }}
                 animate={{ opacity: 1, x: 0, transition: SUAVE }}
                 exit={{ opacity: 0, x: -32 * direcao, transition: { duration: DURACAO.saida } }}
                 className="flex flex-col gap-4 pb-4"

@@ -2,7 +2,15 @@ import { useEspacosOpcional } from '@/modules/espacos'
 import { AnimatePresence, motion } from 'motion/react'
 import { ChevronLeftIcon, ChevronRightIcon, PalmtreeIcon, PlusIcon } from 'lucide-react'
 import { useNavigate, useLocation } from 'react-router'
-import { Badge, Button, SeletorData, Skeleton, SUAVE, DURACAO } from '@/shared/design-system'
+import {
+  Badge,
+  Button,
+  SeletorData,
+  Skeleton,
+  SUAVE,
+  DURACAO,
+  ESQUELETO,
+} from '@/shared/design-system'
 import { cn } from '@/shared/lib/cn'
 import {
   diferencaEmDias,
@@ -156,18 +164,13 @@ export function TelaDia() {
 
       <AnimatePresence mode="wait" initial={false}>
         {carregando || !dados ? (
-          <motion.div
-            key="esqueleto"
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0, transition: { duration: DURACAO.saida } }}
-          >
+          <motion.div key="esqueleto" {...ESQUELETO}>
             {celular ? <EsqueletoCartoes /> : <EsqueletoPlanilha />}
           </motion.div>
         ) : (
           <motion.div
             key={dia}
-            initial={{ opacity: 0, x: 16 * direcao }}
+            initial={{ opacity: 0, x: 8 * direcao }}
             animate={{ opacity: 1, x: 0, transition: SUAVE }}
             exit={{ opacity: 0, transition: { duration: DURACAO.saida } }}
           >

@@ -1,7 +1,6 @@
 import { AnimatePresence, motion } from 'motion/react'
 import { useLocation, useNavigate, useOutlet } from 'react-router'
 import { useEffect, useState } from 'react'
-import { DURACAO, SUAVE } from '@/shared/design-system'
 import { BarraDoCronometro, usePlanilha } from '@/modules/planilha'
 import {
   BarraInferior,
@@ -54,9 +53,10 @@ export function Layout() {
           <AnimatePresence mode="wait" initial={false}>
             <motion.div
               key={chave}
-              initial={{ opacity: 0, y: 8 }}
-              animate={{ opacity: 1, y: 0, transition: SUAVE }}
-              exit={{ opacity: 0, y: -4, transition: { duration: DURACAO.saida } }}
+              // troca de tela: só um esmaecer curto; o movimento fica com o conteúdo
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1, transition: { duration: 0.16 } }}
+              exit={{ opacity: 0, transition: { duration: 0.07 } }}
             >
               <RotaCongelada />
             </motion.div>

@@ -592,7 +592,7 @@ export function Assistente({
       ) : (
         <motion.div
           key="proposta"
-          initial={{ opacity: 0, x: 20 }}
+          initial={{ opacity: 0, x: 10 }}
           animate={{ opacity: 1, x: 0, transition: SUAVE }}
           exit={{ opacity: 0, x: 20, transition: { duration: DURACAO.saida } }}
           className="flex flex-col gap-5"

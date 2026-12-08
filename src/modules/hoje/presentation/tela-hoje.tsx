@@ -23,6 +23,7 @@ import {
   ITEM_DE_LISTA,
   ToggleGroup,
   ToggleGroupItem,
+  ESQUELETO,
 } from '@/shared/design-system'
 import {
   diferencaEmDias,
@@ -191,10 +192,7 @@ export function TelaHoje() {
 
       <AnimatePresence mode="wait" initial={false}>
         {carregando || !dados ? (
-          <motion.div
-            key="esqueleto"
-            exit={{ opacity: 0, transition: { duration: DURACAO.saida } }}
-          >
+          <motion.div key="esqueleto" {...ESQUELETO}>
             <EsqueletoHoje />
           </motion.div>
         ) : (
@@ -304,7 +302,7 @@ function ProximoBloco({ dia }: { dia: DadosDoDia }) {
         {bloco && grupo ? (
           <motion.div
             key={bloco.id}
-            initial={{ opacity: 0, y: 10, scale: 0.98 }}
+            initial={{ opacity: 0, y: 6 }}
             animate={{ opacity: 1, y: 0, scale: 1, transition: SUAVE }}
             exit={{ opacity: 0, y: -8, transition: { duration: DURACAO.saida } }}
             className="flex flex-col gap-3 rounded-xl border border-dashed border-linha-2 bg-cartao p-4"

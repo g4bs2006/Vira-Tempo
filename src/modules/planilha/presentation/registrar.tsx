@@ -132,7 +132,7 @@ function FolhaRegistrar({
           ) : (
             <motion.div
               key={grupo.id}
-              initial={{ opacity: 0, x: 24 * direcao }}
+              initial={{ opacity: 0, x: 12 * direcao }}
               animate={{ opacity: 1, x: 0, transition: SUAVE }}
               exit={{ opacity: 0, x: 24, transition: { duration: DURACAO.saida } }}
             >

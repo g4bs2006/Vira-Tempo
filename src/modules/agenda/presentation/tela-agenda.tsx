@@ -18,6 +18,7 @@ import {
   DURACAO,
   MOLA,
   SUAVE,
+  ESQUELETO,
 } from '@/shared/design-system'
 import { cn } from '@/shared/lib/cn'
 import {
@@ -310,7 +311,7 @@ export function TelaAgenda() {
             {carregando || !dados ? (
               <motion.div
                 key="esqueleto"
-                exit={{ opacity: 0, transition: { duration: DURACAO.saida } }}
+                {...ESQUELETO}
                 className="flex flex-1 flex-col gap-2 rounded-xl border border-linha bg-cartao p-3"
                 aria-busy
               >
@@ -322,7 +323,7 @@ export function TelaAgenda() {
             ) : (
               <motion.div
                 key={chave}
-                initial={{ opacity: 0, x: 20 * navegacao.direcao }}
+                initial={{ opacity: 0, x: 8 * navegacao.direcao }}
                 animate={{ opacity: 1, x: 0, transition: SUAVE }}
                 exit={{ opacity: 0, transition: { duration: DURACAO.saida } }}
                 className="flex min-h-0 flex-1 flex-col"

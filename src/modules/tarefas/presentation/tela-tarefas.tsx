@@ -19,6 +19,7 @@ import {
   ITEM_DE_LISTA,
   SUAVE,
   useTransicao,
+  ESQUELETO,
 } from '@/shared/design-system'
 import { cn } from '@/shared/lib/cn'
 import {
@@ -94,10 +95,7 @@ export function TelaTarefas() {
 
       <AnimatePresence mode="wait" initial={false}>
         {carregando || !g ? (
-          <motion.div
-            key="esqueleto"
-            exit={{ opacity: 0, transition: { duration: DURACAO.saida } }}
-          >
+          <motion.div key="esqueleto" {...ESQUELETO}>
             <EsqueletoTarefas />
           </motion.div>
         ) : (

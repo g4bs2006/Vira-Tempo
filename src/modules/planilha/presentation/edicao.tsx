@@ -231,7 +231,7 @@ function FolhaDeEdicao({
         <AnimatePresence mode="popLayout" initial={false} custom={direcao}>
           <motion.div
             key={chave}
-            initial={{ opacity: 0, x: 24 * direcao }}
+            initial={{ opacity: 0, x: 12 * direcao }}
             animate={{ opacity: 1, x: 0, transition: SUAVE }}
             exit={{ opacity: 0, x: -24 * direcao, transition: { duration: DURACAO.saida } }}
           >

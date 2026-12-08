@@ -107,7 +107,7 @@ export function TelaBoasVindas() {
             <motion.section
               key={passo}
               aria-label={PASSOS[passo]}
-              initial={{ opacity: 0, x: 32 * direcao }}
+              initial={{ opacity: 0, x: 12 * direcao }}
               animate={{ opacity: 1, x: 0, transition: SUAVE }}
               exit={{ opacity: 0, x: -32 * direcao, transition: { duration: DURACAO.saida } }}
               className="flex flex-col gap-5 py-6"
