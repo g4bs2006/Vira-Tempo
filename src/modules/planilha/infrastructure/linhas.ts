@@ -98,6 +98,7 @@ export const metas = {
     diasDaSemana: ((l.dias_da_semana as number[] | null) ?? []).map(Number),
     politica: l.politica as Meta['politica'],
     pessoaId: s(l.pessoa_id),
+    sentido: l.sentido === 'maximo' ? 'maximo' : 'minimo',
     excluida: Boolean(l.excluida),
   }),
   paraLinha: (m: ComLapide<Meta>): Linha => ({
@@ -114,6 +115,7 @@ export const metas = {
     dias_da_semana: m.diasDaSemana,
     politica: m.politica,
     pessoa_id: m.pessoaId ?? null,
+    sentido: m.sentido ?? 'minimo',
     excluida: m.excluida,
   }),
 }

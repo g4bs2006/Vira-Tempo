@@ -14,7 +14,7 @@ export default defineConfig({
     trace: 'off',
   },
   projects: [
-    { name: 'computador', use: { viewport: { width: 1440, height: 900 } }, testMatch: /(jornada|edicao|cronometro|virar|agenda|boas-vindas|planejamento|graficos|lembretes|cores|espacos)\.spec\.ts/ },
+    { name: 'computador', use: { viewport: { width: 1440, height: 900 } }, testMatch: /(jornada|edicao|cronometro|virar|agenda|boas-vindas|planejamento|graficos|lembretes|cores|espacos|limite)\.spec\.ts/ },
     { name: 'celular', use: { ...devices['iPhone 15'], defaultBrowserType: 'chromium' }, testMatch: /celular\.spec\.ts/ },
     {
       name: 'nuvem',

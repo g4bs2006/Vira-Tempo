@@ -152,6 +152,7 @@ export function TelaGraficos() {
               titulo={`${atual.meta.nome}: planejado × feito`}
               pontos={atual.serie}
               semanal={atual.meta.frequencia === 'semana'}
+              limite={atual.meta.sentido === 'maximo'}
               formatar={(n) => formatarQuantidade(atual.campo, n, atual.meta.agregacao)}
             />
             <GraficoSaldo

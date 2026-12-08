@@ -138,6 +138,12 @@ export interface Meta {
   politica: PoliticaSaldo
   /** De quem é a meta (decisão 0013); sem pessoa, é da turma toda. */
   pessoaId?: Id | null
+  /**
+   * "pelo menos" (padrão) ou "no máximo" — limite (decisão 0014): vício,
+   * tempo de tela, gastos. Num limite, passar gera dívida (o próximo limite
+   * encolhe) e, no banco, o que sobra passa adiante.
+   */
+  sentido?: 'minimo' | 'maximo'
 }
 
 /** Folga: as metas não valem e não geram dívida. */

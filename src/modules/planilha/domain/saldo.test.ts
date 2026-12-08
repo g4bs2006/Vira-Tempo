@@ -211,3 +211,49 @@ describe('calcularSaldo', () => {
     })
   })
 })
+
+describe('calcularSaldo com limite (no máximo, decisão 0014)', () => {
+  const limite = (politica: PoliticaSaldo, valor = 100) =>
+    meta({ politica, sentido: 'maximo', alvos: [{ aPartirDe: '2026-01-01', valor }] })
+
+  it('passar do limite diminui o próximo; ficar abaixo não vira crédito na dívida', () => {
+    const r = calcularSaldo({
+      meta: limite({ tipo: 'divida' }),
+      desde: SEG,
+      ate: QUA,
+      hoje: QUI,
+      feitoNoDia: feitos({ [SEG]: 150, [TER]: 30, [QUA]: 100 }),
+      folgas: new Set(),
+    })
+    expect(r.map((o) => [o.metaDoDia, o.saldoDepois])).toEqual([
+      [100, -50],
+      [50, 0],
+      [100, 0],
+    ])
+  })
+
+  it('banco: o que sobra do limite soma no próximo', () => {
+    const r = calcularSaldo({
+      meta: limite({ tipo: 'banco' }),
+      desde: SEG,
+      ate: TER,
+      hoje: QUA,
+      feitoNoDia: feitos({ [SEG]: 40 }),
+      folgas: new Set(),
+    })
+    expect(r[0]!.saldoDepois).toBe(60)
+    expect(r[1]!.metaDoDia).toBe(160)
+  })
+
+  it('o limite nunca fica negativo, mesmo com muita dívida', () => {
+    const r = calcularSaldo({
+      meta: limite({ tipo: 'divida' }),
+      desde: SEG,
+      ate: TER,
+      hoje: QUA,
+      feitoNoDia: feitos({ [SEG]: 500 }),
+      folgas: new Set(),
+    })
+    expect(r[1]!.metaDoDia).toBe(0)
+  })
+})

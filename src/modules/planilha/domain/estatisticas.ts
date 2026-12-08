@@ -147,7 +147,9 @@ export function revisaoDaSemana(e: {
     metas.push({
       meta,
       ocorrencias: contadas.length,
-      cumpridas: contadas.filter((p) => p.feito >= p.meta && p.meta > 0).length,
+      cumpridas: contadas.filter((p) =>
+        meta.sentido === 'maximo' ? p.feito <= p.meta : p.feito >= p.meta && p.meta > 0,
+      ).length,
       feito: contadas.reduce((s, p) => s + p.feito, 0),
       pedido: contadas.reduce((s, p) => s + p.meta, 0),
       feitoAntes,

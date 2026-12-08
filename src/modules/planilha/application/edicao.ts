@@ -218,6 +218,7 @@ export async function salvarMetaEditada(
     politica?: Meta['politica']
     /** De quem é a meta; null = da turma (decisão 0013). */
     pessoaId?: Id | null
+    sentido?: Meta['sentido']
   },
   hoje: Dia = hojeSP(),
 ) {
@@ -227,6 +228,7 @@ export async function salvarMetaEditada(
   if (mudancas.diasDaSemana) m.diasDaSemana = [...mudancas.diasDaSemana].sort()
   if (mudancas.frequencia) m.frequencia = mudancas.frequencia
   if (mudancas.politica) m.politica = mudancas.politica
+  if (mudancas.sentido) m.sentido = mudancas.sentido
   // o valor novo vale de hoje em diante; o passado continua com o antigo
   if (mudancas.valor != null) m = mudarAlvo(m, hoje, mudancas.valor)
   await r.periodos.salvarMeta(m)

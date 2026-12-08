@@ -67,6 +67,8 @@ function ocorrenciasDoIntervalo(meta: Meta, desde: Dia, ate: Dia): { inicio: Dia
  */
 export function calcularSaldo(e: EntradaDoSaldo): Ocorrencia[] {
   const { meta, politica } = { meta: e.meta, politica: e.meta.politica }
+  // limite (decisão 0014): o saldo é o que sobrou do limite; dívida = passou dele
+  const limite = meta.sentido === 'maximo'
   const teto = politica.tipo === 'sem' ? 0 : (politica.tetoPorOcorrencia ?? Infinity)
   const dividaMaxima = politica.tipo === 'sem' ? 0 : (politica.dividaMaxima ?? Infinity)
 
@@ -81,10 +83,12 @@ export function calcularSaldo(e: EntradaDoSaldo): Ocorrencia[] {
     const terminada = fim < e.hoje
     const folga = meta.frequencia === 'dia' && e.folgas.has(inicio)
 
+    // meta mínima: dívida aumenta a meta, crédito diminui. Limite: o contrário.
     let ajuste = 0
     if (!folga && politica.tipo !== 'sem') {
-      if (saldo < 0) ajuste = Math.min(-saldo, teto)
-      else if (saldo > 0 && politica.tipo === 'banco') ajuste = -Math.min(saldo, teto, base)
+      if (saldo < 0) ajuste = limite ? -Math.min(-saldo, teto, base) : Math.min(-saldo, teto)
+      else if (saldo > 0 && politica.tipo === 'banco')
+        ajuste = limite ? Math.min(saldo, teto) : -Math.min(saldo, teto, base)
     }
     const metaDoDia = folga ? 0 : Math.max(0, base + ajuste)
 
@@ -92,7 +96,7 @@ export function calcularSaldo(e: EntradaDoSaldo): Ocorrencia[] {
     if (terminada && !folga) {
       if (politica.tipo === 'sem') saldo = 0
       else {
-        saldo = saldo + (feito - base)
+        saldo = saldo + (limite ? base - feito : feito - base)
         if (politica.tipo === 'divida') saldo = Math.min(saldo, 0)
         saldo = Math.max(saldo, -dividaMaxima)
       }

@@ -1,3 +1,4 @@
+/// <reference lib="dom" />
 import { expect, test } from '@playwright/test'
 
 const seletor = (page: import('@playwright/test').Page) =>
@@ -140,7 +141,7 @@ test('foto de perfil: pôr, aparecer no lugar das iniciais e tirar', async ({ pa
     const g = c.getContext('2d')!
     g.fillStyle = '#6a55d4'
     g.fillRect(0, 0, 40, 30)
-    const b = await new Promise<Blob>((ok) => c.toBlob((x) => ok(x!), 'image/png'))
+    const b = await new Promise<Blob>((ok) => c.toBlob((x: Blob | null) => ok(x!), 'image/png'))
     return Array.from(new Uint8Array(await b.arrayBuffer()))
   })
   await page.getByLabel('Escolher foto').setInputFiles({

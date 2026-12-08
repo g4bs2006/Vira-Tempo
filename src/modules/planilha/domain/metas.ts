@@ -76,12 +76,21 @@ export function planejadoNoDia(meta: Meta, entradas: Entrada[], dia: Dia): numbe
   return total
 }
 
+/** Cumpriu a meta? Pelo menos: chegou lá. Limite: não passou (decisão 0014). */
+export function cumpriu(meta: Pick<Meta, 'sentido'>, feito: number, alvo: number): boolean {
+  return meta.sentido === 'maximo' ? feito <= alvo : feito >= alvo
+}
+
 export interface ProgressoDaMeta {
   meta: Meta
   ocorrencia: Ocorrencia
   /** 0 a 1. */
   fracao: number
   atingida: boolean
+  /** Limite: já passou hoje. */
+  estourou: boolean
+  /** Ocorrências seguidas, já terminadas, com a meta cumprida (num limite zero: dias limpos). */
+  sequencia: number
   /** Parte da meta que é dívida de antes. */
   divida: number
   /** A ocorrência anterior (de onde veio a dívida). */
@@ -116,13 +125,29 @@ export function progressoDasMetas(e: {
     if (!ocorrencia || ocorrencia.folga) continue
     const anterior = [...ocorrencias].reverse().find((o) => o.fim < ocorrencia.inicio && !o.folga)
     // semana: o "feito" é da semana até o dia de referência
-    const fracao = ocorrencia.metaDoDia > 0 ? ocorrencia.feito / ocorrencia.metaDoDia : 1
+    const limite = meta.sentido === 'maximo'
+    const fracao =
+      ocorrencia.metaDoDia > 0
+        ? ocorrencia.feito / ocorrencia.metaDoDia
+        : limite
+          ? ocorrencia.feito > 0
+            ? 1
+            : 0
+          : 1
+    let sequencia = 0
+    for (const o of [...ocorrencias].reverse()) {
+      if (!o.terminada || o.folga) continue
+      if (!cumpriu(meta, o.feito, o.metaDoDia)) break
+      sequencia++
+    }
     resultado.push({
       meta,
       ocorrencia,
       fracao: Math.min(1, fracao),
-      atingida: ocorrencia.feito >= ocorrencia.metaDoDia,
-      divida: Math.max(0, ocorrencia.ajuste),
+      atingida: cumpriu(meta, ocorrencia.feito, ocorrencia.metaDoDia),
+      estourou: limite && ocorrencia.feito > ocorrencia.metaDoDia,
+      sequencia,
+      divida: Math.max(0, limite ? -ocorrencia.ajuste : ocorrencia.ajuste),
       anterior,
     })
   }

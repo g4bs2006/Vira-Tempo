@@ -125,6 +125,8 @@ export async function lerCobertura(
       hoje,
       inicioDoHistorico: inicio,
     })) {
+      // limite não se planeja: não há o que "faltar" (decisão 0014)
+      if (p.meta.sentido === 'maximo') continue
       if (p.meta.frequencia === 'dia') {
         // a dívida é cobrada uma vez, na próxima ocorrência (hoje); nos dias seguintes conta a base
         const pedido = dia === hoje ? p.ocorrencia.metaDoDia : p.ocorrencia.base

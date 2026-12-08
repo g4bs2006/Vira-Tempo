@@ -75,7 +75,8 @@ export function montarChecklist(e: {
       campos,
     })
   }
-  for (const m of e.metas)
+  // limite (no máximo) não é tarefa a cumprir: fica só no cartão da meta
+  for (const m of e.metas.filter((x) => x.meta.sentido !== 'maximo'))
     itens.push({ tipo: 'meta', id: m.meta.id, feito: m.atingida, ordem: 2000, meta: m })
   return itens.sort((a, b) => Number(a.feito) - Number(b.feito) || a.ordem - b.ordem)
 }

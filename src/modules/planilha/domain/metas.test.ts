@@ -122,3 +122,54 @@ describe('progressoDasMetas', () => {
     expect(r).toHaveLength(0)
   })
 })
+
+describe('progressoDasMetas com limite (decisão 0014)', () => {
+  const ZERO: Meta = {
+    ...META,
+    sentido: 'maximo',
+    alvos: [{ aPartirDe: '2026-01-01', valor: 0 }],
+    diasDaSemana: [0, 1, 2, 3, 4, 5, 6],
+    politica: { tipo: 'sem' },
+  }
+  const base = {
+    periodos: [PADRAO, FERIAS],
+    folgas: [],
+    dia: '2026-12-10',
+    hoje: '2026-12-10',
+    inicioDoHistorico: '2026-12-01',
+  }
+
+  it('conta os dias limpos seguidos e dá a meta como cumprida enquanto não passar', () => {
+    const r = progressoDasMetas({
+      ...base,
+      metas: [ZERO],
+      entradas: [entrada({ dia: '2026-12-06', realizado: { tempo: 1 } })],
+    })
+    expect(r[0]).toMatchObject({ atingida: true, estourou: false, sequencia: 3, divida: 0 })
+  })
+
+  it('passar do limite hoje estoura e zera a fração para cheia', () => {
+    const r = progressoDasMetas({
+      ...base,
+      metas: [ZERO],
+      entradas: [entrada({ dia: '2026-12-10', realizado: { tempo: 2 } })],
+    })
+    expect(r[0]).toMatchObject({ atingida: false, estourou: true })
+    expect(r[0]!.fracao).toBe(1)
+  })
+
+  it('o que passou ontem aparece como dívida que reduz o limite de hoje', () => {
+    const r = progressoDasMetas({
+      ...base,
+      metas: [
+        {
+          ...ZERO,
+          alvos: [{ aPartirDe: '2026-01-01', valor: 100 }],
+          politica: { tipo: 'divida' },
+        },
+      ],
+      entradas: [entrada({ dia: '2026-12-09', realizado: { tempo: 130 } })],
+    })
+    expect(r[0]).toMatchObject({ divida: 30, sequencia: 0, ocorrencia: { metaDoDia: 70 } })
+  })
+})

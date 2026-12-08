@@ -92,6 +92,9 @@ export function FormularioMeta({
   const [nome, setNome] = useState(meta?.nome ?? '')
   const [valor, setValor] = useState<number | null>(meta ? alvoAtual(meta, dia) : null)
   const [frequencia, setFrequencia] = useState<Meta['frequencia']>(meta?.frequencia ?? 'dia')
+  // "pelo menos" ou "no máximo" (limite, decisão 0014)
+  const [sentido, setSentido] = useState<'minimo' | 'maximo'>(meta?.sentido ?? 'minimo')
+  const limite = sentido === 'maximo'
   const [dias, setDias] = useState<number[]>(
     meta?.diasDaSemana.length ? meta.diasDaSemana : [0, 1, 2, 3, 4, 5, 6],
   )
@@ -106,7 +109,10 @@ export function FormularioMeta({
   const valorAntigo = meta ? alvoAtual(meta, dia) : null
 
   const pronto =
-    !!campo && valor != null && valor > 0 && (frequencia === 'semana' || dias.length > 0)
+    !!campo &&
+    valor != null &&
+    (limite ? valor >= 0 : valor > 0) &&
+    (frequencia === 'semana' || dias.length > 0)
 
   async function salvar() {
     if (!campo || valor == null) return
@@ -121,6 +127,7 @@ export function FormularioMeta({
           frequencia,
           diasDaSemana: frequencia === 'dia' ? dias : [],
           politica,
+          sentido,
           ...(espacos?.compartilhado ? { pessoaId: pessoa } : {}),
         },
         dia,
@@ -135,6 +142,7 @@ export function FormularioMeta({
         frequencia,
         diasDaSemana: frequencia === 'dia' ? dias : [],
         politica,
+        sentido,
         valor,
         dia,
       }
@@ -236,9 +244,32 @@ export function FormularioMeta({
 
       {campo && (
         <>
+          <div className="flex flex-col gap-2">
+            <Label>Tipo de meta</Label>
+            <ToggleGroup
+              type="single"
+              value={sentido}
+              onValueChange={(v) => v && setSentido(v as 'minimo' | 'maximo')}
+              className="w-full"
+              aria-label="Tipo de meta"
+            >
+              <ToggleGroupItem value="minimo" className="flex-1 data-[state=on]:bg-cartao">
+                Pelo menos
+              </ToggleGroupItem>
+              <ToggleGroupItem value="maximo" className="flex-1 data-[state=on]:bg-cartao">
+                No máximo
+              </ToggleGroupItem>
+            </ToggleGroup>
+            <p className="text-[12px] text-texto-4">
+              {limite
+                ? 'Um limite: gastar, fumar, tempo de tela. Zero vale para "nenhum".'
+                : 'Algo a alcançar: estudar, treinar, beber água.'}
+            </p>
+          </div>
+
           <div className="grid grid-cols-[1fr_auto] items-end gap-2">
             <div className="flex flex-col gap-2">
-              <Label htmlFor="valor-meta">Quanto</Label>
+              <Label htmlFor="valor-meta">{limite ? 'No máximo' : 'Quanto'}</Label>
               <CampoQuantidade
                 id="valor-meta"
                 campo={campo}
@@ -297,7 +328,7 @@ export function FormularioMeta({
           )}
 
           <div className="flex flex-col gap-2">
-            <Label>E se faltar?</Label>
+            <Label>{limite ? 'E se passar?' : 'E se faltar?'}</Label>
             <ToggleGroup
               type="single"
               value={politica.tipo}
@@ -316,8 +347,8 @@ export function FormularioMeta({
               {(
                 [
                   ['sem', 'Esquece'],
-                  ['divida', 'Volta depois'],
-                  ['banco', 'Banco de horas'],
+                  ['divida', limite ? 'Desconta depois' : 'Volta depois'],
+                  ['banco', limite ? 'Sobra acumula' : 'Banco de horas'],
                 ] as const
               ).map(([v, rotulo]) => (
                 <ToggleGroupItem key={v} value={v} className="flex-1 data-[state=on]:bg-cartao">
@@ -326,15 +357,24 @@ export function FormularioMeta({
               ))}
             </ToggleGroup>
             <p className="text-[12px] text-texto-4">
-              {politica.tipo === 'sem' && 'O que faltar não volta: cada dia começa do zero.'}
+              {politica.tipo === 'sem' &&
+                (limite
+                  ? 'O que passar não volta: cada vez começa do zero.'
+                  : 'O que faltar não volta: cada dia começa do zero.')}
               {politica.tipo === 'divida' &&
-                'O que faltar volta na próxima vez. Fazer a mais não vira crédito.'}
+                (limite
+                  ? 'O que passar sai do limite da próxima vez. Ficar abaixo não vira crédito.'
+                  : 'O que faltar volta na próxima vez. Fazer a mais não vira crédito.')}
               {politica.tipo === 'banco' &&
-                'O que faltar volta, e o que sobrar desconta da próxima vez.'}
+                (limite
+                  ? 'O que passar sai da próxima vez, e o que sobrar soma na próxima.'
+                  : 'O que faltar volta, e o que sobrar desconta da próxima vez.')}
             </p>
             {politica.tipo !== 'sem' && (
               <div className="flex items-center gap-2">
-                <span className="shrink-0 text-sm text-texto-3">Cobrar no máximo</span>
+                <span className="shrink-0 text-sm text-texto-3">
+                  {limite ? 'Levar no máximo' : 'Cobrar no máximo'}
+                </span>
                 <CampoQuantidade
                   campo={campo}
                   agregacao={agregacao}

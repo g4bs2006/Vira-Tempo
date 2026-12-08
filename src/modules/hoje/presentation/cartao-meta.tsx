@@ -1,4 +1,4 @@
-import { CheckIcon } from 'lucide-react'
+import { CheckIcon, FlameIcon, TriangleAlertIcon } from 'lucide-react'
 import { motion } from 'motion/react'
 import { AnelProgresso, NumeroAnimado, FILHO_DA_CASCATA } from '@/shared/design-system'
 import { cn } from '@/shared/lib/cn'
@@ -39,6 +39,10 @@ export function CartaoMeta({ meta: m, dia }: { meta: MetaDoDia; dia: Dia }) {
     </>
   )
   const semanal = meta.frequencia === 'semana'
+  // limite: "no máximo" (decisão 0014) — passar é o problema, ficar dentro é cumprir
+  const limite = meta.sentido === 'maximo'
+  const zero = limite && o.metaDoDia === 0
+  const tomAnel = m.estourou ? 'risco' : m.atingida && !limite ? 'ok' : 'grupo'
   const espacos = useEspacosOpcional()
   const dono = espacos?.compartilhado && meta.pessoaId ? espacos.membroDe(meta.pessoaId) : undefined
   const { editarMeta } = useEdicao()
@@ -56,8 +60,8 @@ export function CartaoMeta({ meta: m, dia }: { meta: MetaDoDia; dia: Dia }) {
         'flex cursor-pointer items-center gap-3.5 rounded-xl border border-linha bg-cartao p-3.5 text-left transition-colors duration-150 hover:border-grupo-marca',
       )}
     >
-      <AnelProgresso valor={m.fracao} tom={m.atingida ? 'ok' : 'grupo'} tamanho={46} espessura={4}>
-        {m.atingida ? (
+      <AnelProgresso valor={m.fracao} tom={tomAnel} tamanho={46} espessura={4}>
+        {m.atingida && !limite ? (
           <motion.span
             initial={{ scale: 0 }}
             animate={{ scale: 1 }}
@@ -84,21 +88,58 @@ export function CartaoMeta({ meta: m, dia }: { meta: MetaDoDia; dia: Dia }) {
             <NumeroAnimado
               valor={o.feito}
               formatar={fmt}
-              className={cn(m.atingida ? 'text-ok' : 'text-texto')}
+              className={cn(
+                m.estourou ? 'text-risco' : m.atingida && !limite ? 'text-ok' : 'text-texto',
+              )}
             />,
           )}
-          <span className="font-sans text-texto-4"> de </span>
+          <span className="font-sans text-texto-4">{limite ? ' de no máximo ' : ' de '}</span>
           {comUnidade(<NumeroAnimado valor={o.metaDoDia} formatar={fmt} />)}
         </p>
+        {m.estourou && (
+          <p className="flex items-center gap-1.5 text-[12px] text-risco" data-estourou>
+            <TriangleAlertIcon className="size-3.5" />
+            passou <span className="numeros">{fmt(o.feito - o.metaDoDia)}</span>
+            {unidade && ` ${unidade}`} do limite
+          </p>
+        )}
         {m.divida > 0 && (
           <p className="flex min-w-0 items-center gap-1.5 text-[12px]" data-divida>
             <span className="truncate rounded-md bg-divida-suave px-1.5 py-0.5 text-divida-suave-texto">
-              <span className="numeros">+{fmt(m.divida)}</span>
-              {unidade && ` ${unidade}`} que ficou {origemDaDivida(m, dia)}
+              {limite ? (
+                <>
+                  <span className="numeros">−{fmt(m.divida)}</span>
+                  {unidade && ` ${unidade}`} pelo que passou {origemDaDivida(m, dia)}
+                </>
+              ) : (
+                <>
+                  <span className="numeros">+{fmt(m.divida)}</span>
+                  {unidade && ` ${unidade}`} que ficou {origemDaDivida(m, dia)}
+                </>
+              )}
             </span>
           </p>
         )}
-        {m.atingida && m.divida === 0 && (
+        {limite && !m.estourou && m.sequencia > 0 && (
+          <p className="flex items-center gap-1.5 text-[12px]" data-sequencia>
+            <span className="flex items-center gap-1 rounded-md bg-ok-suave px-1.5 py-0.5 text-ok-suave-texto">
+              <FlameIcon className="size-3" />
+              <span className="numeros">{m.sequencia}</span>
+              {semanal
+                ? m.sequencia === 1
+                  ? ' semana dentro'
+                  : ' semanas seguidas dentro'
+                : zero
+                  ? m.sequencia === 1
+                    ? ' dia limpo'
+                    : ' dias limpos'
+                  : m.sequencia === 1
+                    ? ' dia dentro'
+                    : ' dias seguidos dentro'}
+            </span>
+          </p>
+        )}
+        {!limite && m.atingida && m.divida === 0 && (
           <p className="flex items-center gap-1.5 text-[12px]">
             <span className="flex items-center gap-1 rounded-md bg-ok-suave px-1.5 py-0.5 text-ok-suave-texto">
               <CheckIcon className="size-3" strokeWidth={2.5} /> cumprida

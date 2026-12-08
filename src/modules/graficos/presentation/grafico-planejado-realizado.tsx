@@ -22,8 +22,11 @@ export function GraficoPlanejadoRealizado({
   semanal,
   titulo,
   className,
+  limite = false,
 }: {
   className?: string
+  /** meta "no máximo" (decisão 0014): cumprir é não passar */
+  limite?: boolean
   pontos: PontoDaMeta[]
   formatar: (n: number) => string
   semanal: boolean
@@ -41,7 +44,8 @@ export function GraficoPlanejadoRealizado({
   const x = (i: number) => EIXO_Y + banda * i + banda / 2
   const cada = Math.max(1, Math.ceil(pontos.length / Math.max(1, Math.floor(larguraPlot / 44))))
   const cumpridas = pontos.filter(
-    (p) => p.terminada && !p.folga && p.feito >= p.meta && p.meta > 0,
+    (p) =>
+      p.terminada && !p.folga && (limite ? p.feito <= p.meta : p.feito >= p.meta && p.meta > 0),
   ).length
   const terminadas = pontos.filter((p) => p.terminada && !p.folga).length
 
@@ -51,7 +55,7 @@ export function GraficoPlanejadoRealizado({
       titulo={titulo}
       subtitulo={
         terminadas
-          ? `${cumpridas} de ${terminadas} ${semanal ? 'semanas' : 'dias'} com a meta cumprida`
+          ? `${cumpridas} de ${terminadas} ${semanal ? 'semanas' : 'dias'} ${limite ? 'dentro do limite' : 'com a meta cumprida'}`
           : undefined
       }
       legenda={
