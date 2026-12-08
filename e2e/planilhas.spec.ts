@@ -43,3 +43,24 @@ test('importar células coladas, com coluna e matéria novas, e desfazer', async
   await page.getByRole('button', { name: 'Desfazer' }).click()
   await expect(tabela.locator('tbody tr[data-dia]')).toHaveCount(antes)
 })
+
+test('editar a estrutura direto da planilha: coluna nova, coluna e grupo', async ({ page }) => {
+  await page.goto('/planilhas')
+  const tabela = page.getByRole('table', { name: 'Estudos' })
+  await expect(tabela).toBeVisible()
+
+  await tabela.getByRole('button', { name: 'Nova coluna em Estudos' }).click()
+  const folha = page.getByRole('dialog')
+  await folha.getByLabel('Nome da coluna').fill('Local')
+  await folha.getByRole('radio', { name: /Texto/ }).click()
+  await folha.getByRole('button', { name: 'Criar coluna' }).click()
+  await page.keyboard.press('Escape')
+  await expect(tabela.getByRole('button', { name: 'Editar coluna Local' })).toBeVisible()
+
+  await tabela.getByRole('button', { name: 'Editar coluna Matéria' }).click()
+  await expect(page.getByRole('dialog')).toBeVisible()
+  await page.keyboard.press('Escape')
+
+  await page.getByRole('button', { name: 'Editar grupo' }).click()
+  await expect(page.getByRole('dialog').getByLabel('Nome')).toHaveValue('Estudos')
+})

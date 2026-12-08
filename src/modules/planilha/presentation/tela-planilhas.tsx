@@ -1,6 +1,13 @@
 import { useMemo, useState } from 'react'
 import { AnimatePresence, motion } from 'motion/react'
-import { ChevronLeftIcon, ChevronRightIcon, FileUpIcon, PlusIcon, Trash2Icon } from 'lucide-react'
+import {
+  ChevronLeftIcon,
+  ChevronRightIcon,
+  FileUpIcon,
+  PlusIcon,
+  Settings2Icon,
+  Trash2Icon,
+} from 'lucide-react'
 import { useLocation, useNavigate } from 'react-router'
 import {
   Button,
@@ -40,6 +47,8 @@ import { BotoesFecharBloco, MarcadorEstado } from './estado-entrada'
 import { useFecharBloco } from './fechar-bloco'
 import { IconeTipoCampo, LadrilhoGrupo, classeDaCor } from './icones'
 import { ImportarPlanilha } from './importar-planilha'
+import { useEdicao } from './edicao'
+import { BotaoNovaColuna, CabecalhoColuna } from './planilha-do-dia'
 import { useRegistrar } from './registrar'
 
 type Modo = 'semana' | 'mes' | 'periodo' | 'tudo'
@@ -126,6 +135,7 @@ export function TelaPlanilhas() {
   const [modo, setModo] = useState<Modo>(lerModo)
   const [ref, setRef] = useState<Dia>(hoje)
   const [importando, setImportando] = useState(false)
+  const { editarGrupo, novoGrupo } = useEdicao()
 
   const { dados: base } = useConsulta(
     async () => {
@@ -174,6 +184,16 @@ export function TelaPlanilhas() {
             </h1>
           </div>
           <div className="flex gap-2">
+            {planilha && (
+              <Button
+                variant="outline"
+                className="gap-1.5"
+                onClick={() => editarGrupo(planilha.grupo.id, hoje)}
+              >
+                <Settings2Icon />
+                Editar grupo
+              </Button>
+            )}
             <Button variant="outline" className="gap-1.5" onClick={() => setImportando(true)}>
               <FileUpIcon />
               Importar
@@ -205,6 +225,14 @@ export function TelaPlanilhas() {
                 </button>
               )
             })}
+            <button
+              type="button"
+              onClick={() => novoGrupo(hoje)}
+              className="flex h-10 shrink-0 cursor-pointer items-center gap-1.5 rounded-lg border border-dashed border-linha-2 px-2.5 text-sm text-texto-3 transition-colors hover:bg-hover hover:text-texto"
+            >
+              <PlusIcon className="size-4" />
+              Novo grupo
+            </button>
           </nav>
         )}
         <div className="flex flex-wrap items-center gap-2">
@@ -348,13 +376,14 @@ function TabelaDaPlanilha({
                     key={c.id}
                     className="px-3 text-left text-[13px] font-normal whitespace-nowrap text-texto-3"
                   >
-                    <span className="flex min-w-0 items-center gap-1.5">
-                      <IconeTipoCampo tipo={c.config.tipo} />
-                      <span className="truncate">{c.nome}</span>
-                    </span>
+                    <CabecalhoColuna campo={c} dia={hojeSP()} />
                   </th>
                 ))}
-                <th />
+                <th className="pr-1">
+                  <div className="flex justify-end">
+                    <BotaoNovaColuna grupo={grupo} dia={hojeSP()} />
+                  </div>
+                </th>
               </tr>
             </thead>
             <tbody>
@@ -447,7 +476,7 @@ function TabelaDaPlanilha({
                                 size="icon-sm"
                                 aria-label="Excluir"
                                 onClick={() => excluir(e)}
-                                className="size-7 opacity-0 transition-opacity group-hover/linha:opacity-100 focus-visible:opacity-100"
+                                className="size-7 transition-opacity group-hover/linha:opacity-100 focus-visible:opacity-100 md:opacity-0"
                               >
                                 <Trash2Icon />
                               </Button>

@@ -54,7 +54,7 @@ function valorDaEntrada(e: Entrada, campoId: string) {
 }
 
 /** Cabeçalho da coluna: ícone do tipo + nome. Clicar edita a coluna (editar onde se vê). */
-function CabecalhoColuna({ campo, dia }: { campo: Campo; dia: string }) {
+export function CabecalhoColuna({ campo, dia }: { campo: Campo; dia: string }) {
   const { editarColuna } = useEdicao()
   return (
     <button
@@ -69,7 +69,7 @@ function CabecalhoColuna({ campo, dia }: { campo: Campo; dia: string }) {
   )
 }
 
-function BotaoNovaColuna({
+export function BotaoNovaColuna({
   grupo,
   dia,
   className,
