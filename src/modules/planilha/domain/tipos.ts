@@ -144,6 +144,8 @@ export interface Meta {
    * encolhe) e, no banco, o que sobra passa adiante.
    */
   sentido?: 'minimo' | 'maximo'
+  /** Posição no Hoje (menor primeiro); o usuário reorganiza. */
+  ordem?: number
 }
 
 /** Folga: as metas não valem e não geram dívida. */

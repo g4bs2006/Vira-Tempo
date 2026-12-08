@@ -20,3 +20,20 @@ test('criar uma meta de limite e ver o cartão contar os dias dentro', async ({ 
     page.getByRole('region', { name: 'Checklist do dia' }).getByText('Limite de teste'),
   ).toHaveCount(0)
 })
+
+test('reorganizar as metas do Hoje', async ({ page }) => {
+  await page.goto('/')
+  const cartoes = page.locator('[data-meta]')
+  await expect(cartoes.first()).toBeVisible()
+  const primeira = await cartoes.nth(0).getAttribute('data-meta')
+  const segunda = await cartoes.nth(1).getAttribute('data-meta')
+  await page.getByRole('button', { name: 'Organizar' }).click()
+  await page.getByRole('button', { name: `Descer ${primeira}` }).click()
+  await expect(page.locator('[data-ordem-meta]').first()).toHaveAttribute(
+    'data-ordem-meta',
+    segunda!,
+  )
+  await page.getByRole('button', { name: 'Pronto' }).click()
+  await expect(cartoes.nth(0)).toHaveAttribute('data-meta', segunda!)
+  await expect(cartoes.nth(1)).toHaveAttribute('data-meta', primeira!)
+})

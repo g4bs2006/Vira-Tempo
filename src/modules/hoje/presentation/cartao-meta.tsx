@@ -32,10 +32,27 @@ export function CartaoMeta({ meta: m, dia }: { meta: MetaDoDia; dia: Dia }) {
     meta.agregacao === 'soma' && campo.config.tipo === 'numero' ? campo.config.unidade : undefined
   const fmt = (n: number) =>
     unidade ? formatarNumero(n, 0) : formatarQuantidade(campo, n, meta.agregacao)
-  const comUnidade = (no: React.ReactNode) => (
+  // "R$" vem antes do número; "vezes" vira "vez" no singular
+  const antes = unidade === 'R$'
+  const nomeDa = (n: number) => (unidade === 'vezes' && n === 1 ? 'vez' : unidade)
+  const comUnidade = (no: React.ReactNode, n: number) => (
     <>
+      {antes && <span className="font-sans text-[0.92em] text-texto-3">{unidade} </span>}
       {no}
-      {unidade && <span className="font-sans text-[0.92em] text-texto-3"> {unidade}</span>}
+      {unidade && !antes && (
+        <span className="font-sans text-[0.92em] text-texto-3"> {nomeDa(n)}</span>
+      )}
+    </>
+  )
+  /** Quantidade em texto corrido (avisos de dívida e de limite). */
+  const qtd = (n: number, sinal = '') => (
+    <>
+      {antes && `${unidade} `}
+      <span className="numeros">
+        {sinal}
+        {fmt(n)}
+      </span>
+      {unidade && !antes && ` ${nomeDa(n)}`}
     </>
   )
   const semanal = meta.frequencia === 'semana'
@@ -92,15 +109,15 @@ export function CartaoMeta({ meta: m, dia }: { meta: MetaDoDia; dia: Dia }) {
                 m.estourou ? 'text-risco' : m.atingida && !limite ? 'text-ok' : 'text-texto',
               )}
             />,
+            o.feito,
           )}
           <span className="font-sans text-texto-4">{limite ? ' de no máximo ' : ' de '}</span>
-          {comUnidade(<NumeroAnimado valor={o.metaDoDia} formatar={fmt} />)}
+          {comUnidade(<NumeroAnimado valor={o.metaDoDia} formatar={fmt} />, o.metaDoDia)}
         </p>
         {m.estourou && (
           <p className="flex items-center gap-1.5 text-[12px] text-risco" data-estourou>
             <TriangleAlertIcon className="size-3.5" />
-            passou <span className="numeros">{fmt(o.feito - o.metaDoDia)}</span>
-            {unidade && ` ${unidade}`} do limite
+            passou {qtd(o.feito - o.metaDoDia)} do limite
           </p>
         )}
         {m.divida > 0 && (
@@ -108,13 +125,11 @@ export function CartaoMeta({ meta: m, dia }: { meta: MetaDoDia; dia: Dia }) {
             <span className="truncate rounded-md bg-divida-suave px-1.5 py-0.5 text-divida-suave-texto">
               {limite ? (
                 <>
-                  <span className="numeros">−{fmt(m.divida)}</span>
-                  {unidade && ` ${unidade}`} pelo que passou {origemDaDivida(m, dia)}
+                  {qtd(m.divida, '−')} pelo que passou {origemDaDivida(m, dia)}
                 </>
               ) : (
                 <>
-                  <span className="numeros">+{fmt(m.divida)}</span>
-                  {unidade && ` ${unidade}`} que ficou {origemDaDivida(m, dia)}
+                  {qtd(m.divida, '+')} que ficou {origemDaDivida(m, dia)}
                 </>
               )}
             </span>

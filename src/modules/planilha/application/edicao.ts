@@ -255,6 +255,15 @@ export async function criarMeta(
   return meta
 }
 
+/** Nova ordem das metas (as de `ids`, nessa sequência). Só grava as que mudaram. */
+export async function reordenarMetas(r: RepositoriosPlanilha, ids: Id[]) {
+  const metas = await r.periodos.metas()
+  for (const [i, id] of ids.entries()) {
+    const m = metas.find((x) => x.id === id)
+    if (m && m.ordem !== i) await r.periodos.salvarMeta({ ...m, ordem: i })
+  }
+}
+
 export async function excluirMeta(r: RepositoriosPlanilha, id: Id) {
   await r.periodos.excluirMeta(id)
 }

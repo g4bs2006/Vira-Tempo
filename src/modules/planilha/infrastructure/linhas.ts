@@ -99,6 +99,7 @@ export const metas = {
     politica: l.politica as Meta['politica'],
     pessoaId: s(l.pessoa_id),
     sentido: l.sentido === 'maximo' ? 'maximo' : 'minimo',
+    ordem: Number(l.ordem ?? 0),
     excluida: Boolean(l.excluida),
   }),
   paraLinha: (m: ComLapide<Meta>): Linha => ({
@@ -116,6 +117,7 @@ export const metas = {
     politica: m.politica,
     pessoa_id: m.pessoaId ?? null,
     sentido: m.sentido ?? 'minimo',
+    ordem: m.ordem ?? 0,
     excluida: m.excluida,
   }),
 }

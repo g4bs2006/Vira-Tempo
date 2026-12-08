@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react'
 import { AnimatePresence, motion } from 'motion/react'
 import {
   ArrowRightIcon,
+  ArrowUpDownIcon,
   CalendarClockIcon,
   ChartColumnIcon,
   PalmtreeIcon,
@@ -29,6 +30,7 @@ import {
   minutosAgora,
   primeiraMaiuscula,
 } from '@/shared/lib/datas'
+import { cn } from '@/shared/lib/cn'
 import { formatarHorario } from '@/shared/lib/horario'
 import { useConsulta } from '@/shared/lib/use-consulta'
 import { useEhCelular } from '@/shared/lib/use-eh-celular'
@@ -52,6 +54,7 @@ import { useRepositorioEventos, type Evento } from '@/modules/agenda'
 import { opcoesDoCampo } from '@/modules/planilha'
 import { CartaoMeta } from './cartao-meta'
 import { Checklist, montarChecklist } from './checklist'
+import { OrganizarMetas } from './organizar-metas'
 
 /** Tela Hoje (jornada 4.2): metas com a dívida, próximo bloco e checklist do dia. */
 export function TelaHoje() {
@@ -63,6 +66,7 @@ export function TelaHoje() {
   const celular = useEhCelular()
   const registrarNovo = useRegistrar()
   const { novaMeta } = useEdicao()
+  const [organizando, setOrganizando] = useState(false)
 
   const { dados, carregando } = useConsulta(
     async () => {
@@ -205,6 +209,18 @@ export function TelaHoje() {
                     Metas
                   </h2>
                   <div className="-mr-2 flex items-center">
+                    {vistos!.metas.length > 1 && (
+                      <Button
+                        variant="ghost"
+                        size="sm"
+                        className={cn('gap-1', organizando ? 'text-texto' : 'text-texto-3')}
+                        aria-pressed={organizando}
+                        onClick={() => setOrganizando((o) => !o)}
+                      >
+                        <ArrowUpDownIcon />
+                        {organizando ? 'Pronto' : 'Organizar'}
+                      </Button>
+                    )}
                     <Button variant="ghost" size="sm" className="gap-1 text-texto-3" asChild>
                       <Link to="/graficos" aria-label="Gráficos das metas">
                         <ChartColumnIcon />
@@ -229,6 +245,8 @@ export function TelaHoje() {
                       ? 'Hoje é folga: as metas não valem.'
                       : 'Nenhuma meta vale hoje.'}
                   </p>
+                ) : organizando ? (
+                  <OrganizarMetas metas={vistos!.metas} />
                 ) : (
                   <motion.div
                     variants={CASCATA}

@@ -116,8 +116,10 @@ export async function lerMetasDoDia(
     r.periodos.inicioDoHistorico(),
   ])
   const entradas = await r.entradas.entradas(inicio < dia ? inicio : dia, dia)
+  // na ordem que a pessoa escolheu (estável: empate fica como estava)
+  const ordenadas = [...metas].sort((a, b) => (a.ordem ?? 0) - (b.ordem ?? 0))
   return progressoDasMetas({
-    metas,
+    metas: ordenadas,
     periodos,
     entradas,
     folgas,
