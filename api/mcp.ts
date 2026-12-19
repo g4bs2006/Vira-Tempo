@@ -1,7 +1,8 @@
-// Servidor MCP do Vira-Tempo (decisão 0017): deixa o Claude registrar e ler os
-// gastos pelo grupo "Gastos" do espaço pessoal. Função da Vercel (Edge), no
-// mesmo deploy do app, em /api/mcp. Fala o transporte Streamable HTTP do MCP
-// sem estado: cada POST traz uma mensagem JSON-RPC e volta uma resposta JSON.
+// Servidor MCP do Vira-Tempo (decisão 0017): deixa o Claude ler e mexer no app
+// todo (planilhas, gastos, tarefas, agenda e metas) do espaço pessoal. Função
+// da Vercel (Edge), no mesmo deploy do app, em /api/mcp. Fala o transporte
+// Streamable HTTP do MCP sem estado: cada POST traz uma mensagem JSON-RPC e
+// volta uma resposta JSON.
 //
 // Segurança:
 // - O endpoint só responde a quem mandar o segredo VIRA_TEMPO_MCP_TOKEN, no
@@ -161,8 +162,7 @@ export function acharEstrutura(
     camposDe(g).some((c) => c.config.tipo === 'numero' && c.config.unidade === 'R$')
 
   const alvo = normalizar(nomeDoGrupo)
-  const grupo =
-    grupos.find((g) => normalizar(g.nome) === alvo) ?? grupos.find(temReais) ?? null
+  const grupo = grupos.find((g) => normalizar(g.nome) === alvo) ?? grupos.find(temReais) ?? null
   if (!grupo) {
     const nomes = grupos.map((g) => g.nome).join(', ') || 'nenhum'
     throw new ErroDaFerramenta(
@@ -338,7 +338,7 @@ interface Ferramenta {
   executar: (args: Objeto) => Promise<Objeto>
 }
 
-export const FERRAMENTAS: Ferramenta[] = [
+export const FERRAMENTAS_GASTOS: Ferramenta[] = [
   {
     name: 'ver_categorias',
     title: 'Ver categorias de gastos',
@@ -496,6 +496,679 @@ export const FERRAMENTAS: Ferramenta[] = [
   },
 ]
 
+// ——— App todo: planilhas, tarefas, agenda e metas ———
+
+interface GrupoCompleto extends Grupo {
+  campos: Campo[]
+}
+interface Biblioteca {
+  espacoId: string
+  grupos: GrupoCompleto[]
+}
+interface Linha {
+  id: string
+  [k: string]: unknown
+}
+
+const RE_UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
+const RE_HORA = /^([01]?\d|2[0-3]):([0-5]\d)$/
+
+function exigirId(v: unknown, nome = 'id'): string {
+  if (typeof v !== 'string' || !RE_UUID.test(v)) {
+    throw new ErroDaFerramenta(`"${nome}" precisa ser um id (uuid) que veio de uma listagem.`)
+  }
+  return v
+}
+
+function exigirConfirmacao(args: Objeto) {
+  if (args.confirmar !== true) {
+    throw new ErroDaFerramenta('Para excluir, mande "confirmar": true.')
+  }
+}
+
+export function horaParaMinutos(v: unknown, nome: string): number {
+  if (typeof v === 'number' && Number.isInteger(v) && v >= 0 && v <= 1439) return v
+  const m = typeof v === 'string' ? RE_HORA.exec(v.trim()) : null
+  if (!m) throw new ErroDaFerramenta(`"${nome}" precisa ser um horário HH:MM, ex.: 14:30.`)
+  return Number(m[1]) * 60 + Number(m[2])
+}
+
+export function minutosParaHora(v: unknown): string | null {
+  if (typeof v !== 'number') return null
+  const h = Math.floor(v / 60)
+  return `${String(h).padStart(2, '0')}:${String(v % 60).padStart(2, '0')}`
+}
+
+/** "1h30", "90min", "2h", "1:30" ou um número de minutos. */
+export function duracaoParaMinutos(v: unknown): number | null {
+  if (typeof v === 'number' && Number.isFinite(v) && v >= 0) return Math.round(v)
+  if (typeof v !== 'string') return null
+  const t = normalizar(v).replace(/\s+/g, '')
+  let m = /^(\d+):([0-5]\d)$/.exec(t)
+  if (m) return Number(m[1]) * 60 + Number(m[2])
+  m = /^(?:(\d+(?:[.,]\d+)?)h)?(?:(\d+)(?:min|m)?)?$/.exec(t)
+  if (m && (m[1] || m[2])) {
+    return Math.round(Number((m[1] ?? '0').replace(',', '.')) * 60 + Number(m[2] ?? 0))
+  }
+  return null
+}
+
+function minutosParaDuracao(v: number): string {
+  const h = Math.floor(v / 60)
+  const m = v % 60
+  return h ? (m ? `${h}h${String(m).padStart(2, '0')}` : `${h}h`) : `${m}min`
+}
+
+function acharOpcao(c: Campo, nome: unknown): Opcao {
+  const opcoes = c.config.opcoes ?? []
+  const achada =
+    typeof nome === 'string' ? opcoes.find((o) => normalizar(o.nome) === normalizar(nome)) : null
+  if (!achada) {
+    throw new ErroDaFerramenta(
+      `"${String(nome)}" não é uma opção de "${c.nome}". Opções: ${
+        opcoes.map((o) => o.nome).join(', ') || 'nenhuma'
+      }.`,
+    )
+  }
+  return achada
+}
+
+/** Converte o valor como a pessoa fala para o formato guardado no campo. */
+export function paraValorDoCampo(c: Campo, v: unknown): Json {
+  if (v === null) return null
+  const cfg = c.config as Campo['config'] & { minimo?: number; maximo?: number; escala?: number }
+  const falhou = (como: string) => new ErroDaFerramenta(`Valor inválido para "${c.nome}": ${como}.`)
+  switch (cfg.tipo) {
+    case 'simnao': {
+      if (typeof v === 'boolean') return v
+      const t = normalizar(String(v))
+      if (['sim', 's', 'true', 'feito'].includes(t)) return true
+      if (['nao', 'n', 'false'].includes(t)) return false
+      throw falhou('use true ou false')
+    }
+    case 'numero': {
+      const n = typeof v === 'number' ? v : Number(String(v).replace(',', '.'))
+      if (!Number.isFinite(n)) throw falhou('precisa ser um número')
+      if (cfg.minimo !== undefined && n < cfg.minimo) throw falhou(`o mínimo é ${cfg.minimo}`)
+      if (cfg.maximo !== undefined && n > cfg.maximo) throw falhou(`o máximo é ${cfg.maximo}`)
+      return arredondar(n, cfg.casas ?? 2)
+    }
+    case 'duracao': {
+      const n = duracaoParaMinutos(v)
+      if (n === null) throw falhou('use minutos ou algo como "1h30"')
+      return n
+    }
+    case 'selecao':
+      return acharOpcao(c, v).id
+    case 'multiselecao': {
+      const nomes = Array.isArray(v) ? v : String(v).split(',')
+      return nomes.map((n) => acharOpcao(c, String(n).trim()).id)
+    }
+    case 'texto':
+      return String(v).slice(0, 2000)
+    case 'avaliacao': {
+      const n = Number(v)
+      const escala = cfg.escala ?? 5
+      if (!Number.isInteger(n) || n < 1 || n > escala) throw falhou(`de 1 a ${escala}`)
+      return n
+    }
+    case 'horario':
+      return horaParaMinutos(v, c.nome)
+    default:
+      throw falhou(`tipo ${cfg.tipo} não suportado`)
+  }
+}
+
+/** O valor guardado, do jeito que se lê na tela. */
+export function exibirValorDoCampo(c: Campo, v: unknown): unknown {
+  if (v === null || v === undefined) return null
+  switch (c.config.tipo) {
+    case 'selecao':
+      return c.config.opcoes?.find((o) => o.id === v)?.nome ?? v
+    case 'multiselecao':
+      return Array.isArray(v)
+        ? v.map((id) => c.config.opcoes?.find((o) => o.id === id)?.nome ?? id)
+        : v
+    case 'duracao':
+      return typeof v === 'number' ? minutosParaDuracao(v) : v
+    case 'horario':
+      return minutosParaHora(v) ?? v
+    default:
+      return v
+  }
+}
+
+export function converterValores(g: GrupoCompleto, valores: unknown): Record<string, Json> {
+  if (valores === undefined) return {}
+  if (!valores || typeof valores !== 'object' || Array.isArray(valores)) {
+    throw new ErroDaFerramenta('"valores" precisa ser um objeto { "nome do campo": valor }.')
+  }
+  const saida: Record<string, Json> = {}
+  for (const [nome, v] of Object.entries(valores as Objeto)) {
+    const c = g.campos.find((x) => normalizar(x.nome) === normalizar(nome))
+    if (!c) {
+      throw new ErroDaFerramenta(
+        `O grupo "${g.nome}" não tem o campo "${nome}". Campos: ${g.campos.map((x) => x.nome).join(', ')}.`,
+      )
+    }
+    saida[c.id] = paraValorDoCampo(c, v)
+  }
+  return saida
+}
+
+function exibirValores(g: GrupoCompleto | undefined, valores: unknown): Record<string, unknown> {
+  const saida: Record<string, unknown> = {}
+  if (!valores || typeof valores !== 'object') return saida
+  for (const [id, v] of Object.entries(valores as Objeto)) {
+    const c = g?.campos.find((x) => x.id === id)
+    saida[c?.nome ?? id] = c ? exibirValorDoCampo(c, v) : v
+  }
+  return saida
+}
+
+export function somarDias(dia: string, n: number): string {
+  const [a, m, d] = dia.split('-').map(Number)
+  const t = new Date(Date.UTC(a!, m! - 1, d! + n))
+  return t.toISOString().slice(0, 10)
+}
+
+async function carregarBiblioteca(): Promise<Biblioteca> {
+  const espaco = await espacoId()
+  const q = `espaco_id=eq.${espaco}&excluida=is.false`
+  const [grupos, campos] = await Promise.all([
+    rest<Grupo[]>(`grupos?${q}&select=id,nome,tipo&order=ordem.asc`),
+    rest<(Campo & { grupo_id: string })[]>(
+      `campos?${q}&select=id,grupo_id,nome,ordem,config,obrigatorio&order=ordem.asc`,
+    ),
+  ])
+  return {
+    espacoId: espaco,
+    grupos: grupos.map((g) => ({ ...g, campos: campos.filter((c) => c.grupo_id === g.id) })),
+  }
+}
+
+function acharGrupo(b: Biblioteca, nome: unknown): GrupoCompleto {
+  const g =
+    typeof nome === 'string' ? b.grupos.find((x) => normalizar(x.nome) === normalizar(nome)) : null
+  if (!g) {
+    throw new ErroDaFerramenta(
+      `Não achei o grupo "${String(nome)}". Grupos: ${b.grupos.map((x) => x.nome).join(', ') || 'nenhum'}.`,
+    )
+  }
+  return g
+}
+
+/** Mudança parcial pela função de sincronizar do app (0010): mescla campo a campo. */
+async function sincronizar(tabela: string, id: string, valores: Record<string, Json>) {
+  await rest('rpc/sincronizar', {
+    method: 'POST',
+    body: { p_tabela: tabela, p_id: id, p_valores: valores },
+  })
+}
+
+async function umaLinha(tabela: string, id: string, select: string, espaco: string) {
+  const [l] = await rest<Linha[]>(`${tabela}?id=eq.${id}&espaco_id=eq.${espaco}&select=${select}`)
+  if (!l) throw new ErroDaFerramenta(`Não achei esse item em ${tabela}.`)
+  return l
+}
+
+function entradaParaSaida(e: Linha, b: Biblioteca) {
+  const g = b.grupos.find((x) => x.id === e.grupo_id)
+  return {
+    id: e.id,
+    dia: e.dia,
+    grupo: g?.nome ?? null,
+    estado: e.estado,
+    inicio: minutosParaHora(e.inicio),
+    fim: minutosParaHora(e.fim),
+    planejado: exibirValores(g, e.planejado),
+    realizado: exibirValores(g, e.realizado),
+  }
+}
+
+const ESTADOS = ['planejada', 'realizada', 'naofeita']
+const CONFIRMAR = {
+  type: 'boolean',
+  const: true,
+  description: 'Precisa ser true. Só exclua quando a pessoa pediu.',
+}
+const DIA = (d: string) => ({ type: 'string', description: `${d}, AAAA-MM-DD.` })
+const HORA = (d: string) => ({ type: 'string', description: `${d}, HH:MM.` })
+const ID = { type: 'string', description: 'Id que veio de uma listagem.' }
+const VALORES = {
+  type: 'object',
+  description:
+    'Valores por nome de campo, como na tela: { "Matéria": "Cálculo", "Tempo": "1h30", "Feito": true }. Seleção pelo nome da opção; duração em minutos ou "1h30"; horário HH:MM.',
+  additionalProperties: true,
+}
+const fechado = (properties: Objeto, required: string[] = []) => ({
+  type: 'object',
+  properties,
+  ...(required.length ? { required } : {}),
+  additionalProperties: false,
+})
+
+export const FERRAMENTAS_GERAIS: Ferramenta[] = [
+  {
+    name: 'ver_estrutura',
+    title: 'Ver grupos, campos e períodos',
+    description:
+      'Mostra o que o Vira-Tempo acompanha: grupos (ficha = uma linha por dia; repetivel = várias), seus campos com tipo e opções, e os períodos. Use antes de registrar ou editar entradas.',
+    inputSchema: fechado({}),
+    annotations: { readOnlyHint: true },
+    async executar() {
+      const b = await carregarBiblioteca()
+      const periodos = await rest<Linha[]>(
+        `periodos?espaco_id=eq.${b.espacoId}&excluida=is.false&select=nome,padrao,inicio,fim`,
+      )
+      return {
+        grupos: b.grupos.map((g) => ({
+          nome: g.nome,
+          tipo: g.tipo,
+          campos: g.campos.map((c) => {
+            const cfg = c.config as Campo['config'] & { escala?: number }
+            return {
+              nome: c.nome,
+              tipo: cfg.tipo,
+              ...(cfg.opcoes ? { opcoes: cfg.opcoes.map((o) => o.nome) } : {}),
+              ...(cfg.unidade ? { unidade: cfg.unidade } : {}),
+              ...(cfg.escala ? { escala: cfg.escala } : {}),
+            }
+          }),
+        })),
+        periodos: periodos as unknown as Json,
+      }
+    },
+  },
+  {
+    name: 'listar_entradas',
+    title: 'Listar entradas da planilha',
+    description:
+      'Lista as entradas (linhas da planilha de cada dia) num intervalo, com valores planejados e realizados por nome de campo. Padrão: hoje.',
+    inputSchema: fechado({
+      de: DIA('Primeiro dia. Padrão: hoje'),
+      ate: DIA('Último dia. Padrão: igual a "de"'),
+      grupo: { type: 'string', description: 'Só deste grupo.' },
+      estado: { type: 'string', enum: ESTADOS },
+    }),
+    annotations: { readOnlyHint: true },
+    async executar(args) {
+      const de = args.de === undefined ? hoje() : exigirDia(args.de, 'de')
+      const ate = args.ate === undefined ? de : exigirDia(args.ate, 'ate')
+      if (de > ate) throw new ErroDaFerramenta('"de" precisa vir antes de "ate".')
+      if (args.estado !== undefined && !ESTADOS.includes(String(args.estado))) {
+        throw new ErroDaFerramenta(`"estado" precisa ser ${ESTADOS.join(', ')}.`)
+      }
+      const b = await carregarBiblioteca()
+      const g = args.grupo === undefined ? null : acharGrupo(b, args.grupo)
+      const linhas = await rest<Linha[]>(
+        `entradas?espaco_id=eq.${b.espacoId}&excluida=is.false&dia=gte.${de}&dia=lte.${ate}` +
+          (g ? `&grupo_id=eq.${g.id}` : '') +
+          (args.estado ? `&estado=eq.${args.estado}` : '') +
+          `&select=id,dia,grupo_id,estado,inicio,fim,planejado,realizado` +
+          `&order=dia.asc,inicio.asc.nullslast,criado_em.asc&limit=500`,
+      )
+      return {
+        de,
+        ate,
+        quantidade: linhas.length,
+        entradas: linhas.map((e) => entradaParaSaida(e, b)) as unknown as Json,
+      }
+    },
+  },
+  {
+    name: 'registrar_entrada',
+    title: 'Registrar entrada na planilha',
+    description:
+      'Registra uma entrada num grupo (ex.: estudo, treino, sono). "realizada" guarda os valores como feito; "planejada" como plano. Num grupo do tipo ficha, junta na linha do dia se já existir.',
+    inputSchema: fechado(
+      {
+        grupo: { type: 'string', description: 'Nome do grupo (veja ver_estrutura).' },
+        dia: DIA('Dia. Padrão: hoje'),
+        estado: {
+          type: 'string',
+          enum: ['realizada', 'planejada'],
+          description: 'Padrão: realizada.',
+        },
+        valores: VALORES,
+        inicio: HORA('Começo do bloco na agenda, opcional'),
+        fim: HORA('Fim do bloco na agenda, opcional'),
+      },
+      ['grupo', 'valores'],
+    ),
+    async executar(args) {
+      const dia = args.dia === undefined ? hoje() : exigirDia(args.dia, 'dia')
+      const estado = args.estado === undefined ? 'realizada' : String(args.estado)
+      if (!['realizada', 'planejada'].includes(estado)) {
+        throw new ErroDaFerramenta('"estado" precisa ser realizada ou planejada.')
+      }
+      const b = await carregarBiblioteca()
+      const g = acharGrupo(b, args.grupo)
+      const valores = converterValores(g, args.valores)
+      const lado = estado === 'realizada' ? 'realizado' : 'planejado'
+      const inicio = args.inicio === undefined ? null : horaParaMinutos(args.inicio, 'inicio')
+      const fim = args.fim === undefined ? null : horaParaMinutos(args.fim, 'fim')
+      if (inicio !== null && fim !== null && fim < inicio) {
+        throw new ErroDaFerramenta('"fim" precisa ser depois de "inicio".')
+      }
+
+      if (g.tipo === 'ficha') {
+        const [existente] = await rest<Linha[]>(
+          `entradas?espaco_id=eq.${b.espacoId}&grupo_id=eq.${g.id}&dia=eq.${dia}&excluida=is.false&select=id&limit=1`,
+        )
+        if (existente) {
+          await sincronizar('entradas', existente.id, {
+            [lado]: valores,
+            ...(estado === 'realizada' ? { estado } : {}),
+            ...(inicio !== null ? { inicio } : {}),
+            ...(fim !== null ? { fim } : {}),
+          })
+          const l = await umaLinha('entradas', existente.id, '*', b.espacoId)
+          return { juntouNaLinhaDoDia: true, entrada: entradaParaSaida(l, b) as unknown as Json }
+        }
+      }
+      const [criada] = await rest<Linha[]>('entradas', {
+        method: 'POST',
+        prefer: 'return=representation',
+        body: {
+          id: crypto.randomUUID(),
+          espaco_id: b.espacoId,
+          grupo_id: g.id,
+          dia,
+          estado,
+          planejado: lado === 'planejado' ? valores : {},
+          realizado: lado === 'realizado' ? valores : {},
+          inicio,
+          fim,
+        },
+      })
+      return { entrada: entradaParaSaida(criada!, b) as unknown as Json }
+    },
+  },
+  {
+    name: 'atualizar_entrada',
+    title: 'Editar entrada',
+    description:
+      'Muda uma entrada: valores (só os campos mandados mudam; null apaga um campo), estado, dia ou horário.',
+    inputSchema: fechado(
+      {
+        id: ID,
+        realizado: VALORES,
+        planejado: VALORES,
+        estado: { type: 'string', enum: ESTADOS },
+        dia: DIA('Novo dia'),
+        inicio: HORA('Novo começo'),
+        fim: HORA('Novo fim'),
+      },
+      ['id'],
+    ),
+    async executar(args) {
+      const id = exigirId(args.id)
+      const b = await carregarBiblioteca()
+      const atual = await umaLinha('entradas', id, 'id,grupo_id', b.espacoId)
+      const g = b.grupos.find((x) => x.id === atual.grupo_id)
+      if (!g) throw new ErroDaFerramenta('O grupo dessa entrada foi excluído.')
+      const mudanca: Record<string, Json> = {}
+      if (args.realizado !== undefined) mudanca.realizado = converterValores(g, args.realizado)
+      if (args.planejado !== undefined) mudanca.planejado = converterValores(g, args.planejado)
+      if (args.estado !== undefined) {
+        if (!ESTADOS.includes(String(args.estado))) {
+          throw new ErroDaFerramenta(`"estado" precisa ser ${ESTADOS.join(', ')}.`)
+        }
+        mudanca.estado = String(args.estado)
+      }
+      if (args.dia !== undefined) mudanca.dia = exigirDia(args.dia, 'dia')
+      if (args.inicio !== undefined) mudanca.inicio = horaParaMinutos(args.inicio, 'inicio')
+      if (args.fim !== undefined) mudanca.fim = horaParaMinutos(args.fim, 'fim')
+      if (!Object.keys(mudanca).length) throw new ErroDaFerramenta('Nada para mudar.')
+      await sincronizar('entradas', id, mudanca)
+      return {
+        entrada: entradaParaSaida(
+          await umaLinha('entradas', id, '*', b.espacoId),
+          b,
+        ) as unknown as Json,
+      }
+    },
+  },
+  {
+    name: 'excluir_entrada',
+    title: 'Excluir entrada',
+    description:
+      'Exclui uma entrada (ou um gasto). Fica marcada como excluída no banco, como o Desfazer do app. Só use quando a pessoa pedir.',
+    inputSchema: fechado({ id: ID, confirmar: CONFIRMAR }, ['id', 'confirmar']),
+    annotations: { destructiveHint: true },
+    async executar(args) {
+      exigirConfirmacao(args)
+      const id = exigirId(args.id)
+      const espaco = await espacoId()
+      await umaLinha('entradas', id, 'id', espaco)
+      await sincronizar('entradas', id, { excluida: true })
+      return { excluida: true, id }
+    },
+  },
+  {
+    name: 'listar_tarefas',
+    title: 'Listar tarefas',
+    description: 'Lista as tarefas (com prazo e subitens). Padrão: só as que faltam fazer.',
+    inputSchema: fechado({
+      incluirFeitas: { type: 'boolean', description: 'Também as já feitas. Padrão: false.' },
+    }),
+    annotations: { readOnlyHint: true },
+    async executar(args) {
+      const espaco = await espacoId()
+      const tarefas = await rest<Linha[]>(
+        `tarefas?espaco_id=eq.${espaco}&excluida=is.false` +
+          (args.incluirFeitas === true ? '' : '&feita_em=is.null') +
+          `&select=id,titulo,prazo,feita_em,subitens&order=prazo.asc.nullslast,criado_em.asc&limit=500`,
+      )
+      return { quantidade: tarefas.length, tarefas: tarefas as unknown as Json }
+    },
+  },
+  {
+    name: 'criar_tarefa',
+    title: 'Criar tarefa',
+    description: 'Cria uma tarefa. Sem feito, ela passa para o dia seguinte até ser feita.',
+    inputSchema: fechado(
+      {
+        titulo: { type: 'string', description: 'O que fazer.' },
+        prazo: DIA('Prazo, opcional'),
+        subitens: { type: 'array', items: { type: 'string' }, description: 'Passos, opcional.' },
+      },
+      ['titulo'],
+    ),
+    async executar(args) {
+      const titulo = typeof args.titulo === 'string' ? args.titulo.trim() : ''
+      if (!titulo || titulo.length > 200) throw new ErroDaFerramenta('"titulo" de 1 a 200 letras.')
+      const prazo = args.prazo === undefined ? null : exigirDia(args.prazo, 'prazo')
+      const subitens = Array.isArray(args.subitens)
+        ? args.subitens.map((s) => ({
+            id: crypto.randomUUID(),
+            titulo: String(s).slice(0, 200),
+            feito: false,
+          }))
+        : []
+      const [criada] = await rest<Linha[]>('tarefas', {
+        method: 'POST',
+        prefer: 'return=representation',
+        body: { id: crypto.randomUUID(), espaco_id: await espacoId(), titulo, prazo, subitens },
+      })
+      return { tarefa: { id: criada?.id ?? null, titulo, prazo, subitens } as unknown as Json }
+    },
+  },
+  {
+    name: 'concluir_tarefa',
+    title: 'Marcar tarefa como feita',
+    description:
+      'Marca uma tarefa como feita (hoje, ou no dia dado). Com desfazer: true, volta a faltar.',
+    inputSchema: fechado(
+      { id: ID, dia: DIA('Dia em que foi feita. Padrão: hoje'), desfazer: { type: 'boolean' } },
+      ['id'],
+    ),
+    async executar(args) {
+      const id = exigirId(args.id)
+      const espaco = await espacoId()
+      await umaLinha('tarefas', id, 'id', espaco)
+      const feita =
+        args.desfazer === true ? null : args.dia === undefined ? hoje() : exigirDia(args.dia, 'dia')
+      await sincronizar('tarefas', id, { feita_em: feita })
+      return { id, feita_em: feita }
+    },
+  },
+  {
+    name: 'excluir_tarefa',
+    title: 'Excluir tarefa',
+    description:
+      'Exclui uma tarefa (fica marcada como excluída, como o Desfazer do app). Só quando a pessoa pedir.',
+    inputSchema: fechado({ id: ID, confirmar: CONFIRMAR }, ['id', 'confirmar']),
+    annotations: { destructiveHint: true },
+    async executar(args) {
+      exigirConfirmacao(args)
+      const id = exigirId(args.id)
+      const espaco = await espacoId()
+      await umaLinha('tarefas', id, 'id', espaco)
+      await sincronizar('tarefas', id, { excluida: true })
+      return { excluida: true, id }
+    },
+  },
+  {
+    name: 'listar_eventos',
+    title: 'Listar compromissos',
+    description: 'Lista os compromissos com horário da agenda. Padrão: de hoje até daqui a 7 dias.',
+    inputSchema: fechado({
+      de: DIA('Primeiro dia. Padrão: hoje'),
+      ate: DIA('Último dia. Padrão: de + 7'),
+    }),
+    annotations: { readOnlyHint: true },
+    async executar(args) {
+      const de = args.de === undefined ? hoje() : exigirDia(args.de, 'de')
+      const ate = args.ate === undefined ? somarDias(de, 7) : exigirDia(args.ate, 'ate')
+      if (de > ate) throw new ErroDaFerramenta('"de" precisa vir antes de "ate".')
+      const espaco = await espacoId()
+      const eventos = await rest<Linha[]>(
+        `eventos?espaco_id=eq.${espaco}&excluida=is.false&dia=gte.${de}&dia=lte.${ate}` +
+          `&select=id,titulo,dia,inicio,fim,local&order=dia.asc,inicio.asc&limit=500`,
+      )
+      return {
+        de,
+        ate,
+        eventos: eventos.map((e) => ({
+          ...e,
+          inicio: minutosParaHora(e.inicio),
+          fim: minutosParaHora(e.fim),
+        })) as unknown as Json,
+      }
+    },
+  },
+  {
+    name: 'criar_evento',
+    title: 'Criar compromisso',
+    description: 'Cria um compromisso com horário na agenda.',
+    inputSchema: fechado(
+      {
+        titulo: { type: 'string' },
+        dia: DIA('Dia'),
+        inicio: HORA('Começo'),
+        fim: HORA('Fim'),
+        local: { type: 'string' },
+      },
+      ['titulo', 'dia', 'inicio', 'fim'],
+    ),
+    async executar(args) {
+      const titulo = typeof args.titulo === 'string' ? args.titulo.trim() : ''
+      if (!titulo || titulo.length > 200) throw new ErroDaFerramenta('"titulo" de 1 a 200 letras.')
+      const dia = exigirDia(args.dia, 'dia')
+      const inicio = horaParaMinutos(args.inicio, 'inicio')
+      const fim = horaParaMinutos(args.fim, 'fim')
+      if (fim < inicio) throw new ErroDaFerramenta('"fim" precisa ser depois de "inicio".')
+      const local = typeof args.local === 'string' && args.local.trim() ? args.local.trim() : null
+      const [criado] = await rest<Linha[]>('eventos', {
+        method: 'POST',
+        prefer: 'return=representation',
+        body: {
+          id: crypto.randomUUID(),
+          espaco_id: await espacoId(),
+          titulo,
+          dia,
+          inicio,
+          fim,
+          local,
+        },
+      })
+      return {
+        evento: {
+          id: criado?.id ?? null,
+          titulo,
+          dia,
+          inicio: args.inicio,
+          fim: args.fim,
+          local,
+        } as unknown as Json,
+      }
+    },
+  },
+  {
+    name: 'excluir_evento',
+    title: 'Excluir compromisso',
+    description:
+      'Exclui um compromisso (fica marcado como excluído, como o Desfazer do app). Só quando a pessoa pedir.',
+    inputSchema: fechado({ id: ID, confirmar: CONFIRMAR }, ['id', 'confirmar']),
+    annotations: { destructiveHint: true },
+    async executar(args) {
+      exigirConfirmacao(args)
+      const id = exigirId(args.id)
+      const espaco = await espacoId()
+      await umaLinha('eventos', id, 'id', espaco)
+      await sincronizar('eventos', id, { excluida: true })
+      return { excluida: true, id }
+    },
+  },
+  {
+    name: 'listar_metas',
+    title: 'Listar metas',
+    description:
+      'Lista as metas de cada período: grupo, campo, "pelo menos" ou "no máximo", alvo que vale hoje, frequência e política do saldo. O saldo em si é calculado no app.',
+    inputSchema: fechado({}),
+    annotations: { readOnlyHint: true },
+    async executar() {
+      const b = await carregarBiblioteca()
+      const [metas, periodos] = await Promise.all([
+        rest<Linha[]>(
+          `metas?espaco_id=eq.${b.espacoId}&excluida=is.false` +
+            `&select=id,nome,periodo_id,grupo_id,campo_id,agregacao,sentido,alvos,frequencia,dias_da_semana,politica&order=ordem.asc`,
+        ),
+        rest<Linha[]>(`periodos?espaco_id=eq.${b.espacoId}&excluida=is.false&select=id,nome`),
+      ])
+      const dia = hoje()
+      return {
+        metas: metas.map((m) => {
+          const g = b.grupos.find((x) => x.id === m.grupo_id)
+          const c = g?.campos.find((x) => x.id === m.campo_id)
+          const alvos = (m.alvos as { aPartirDe: string; valor: number }[]) ?? []
+          const vigente = [...alvos].filter((a) => a.aPartirDe <= dia).pop() ?? alvos[0]
+          return {
+            id: m.id,
+            nome: m.nome,
+            periodo: periodos.find((p) => p.id === m.periodo_id)?.nome ?? null,
+            grupo: g?.nome ?? null,
+            campo: c?.nome ?? null,
+            agregacao: m.agregacao,
+            sentido: m.sentido === 'maximo' ? 'no máximo' : 'pelo menos',
+            alvoDeHoje:
+              vigente && c?.config.tipo === 'duracao'
+                ? minutosParaDuracao(vigente.valor)
+                : (vigente?.valor ?? null),
+            frequencia: m.frequencia,
+            diasDaSemana: m.dias_da_semana,
+            politica: m.politica,
+          }
+        }) as unknown as Json,
+      }
+    },
+  },
+]
+
+export const FERRAMENTAS: Ferramenta[] = [...FERRAMENTAS_GASTOS, ...FERRAMENTAS_GERAIS]
+
 // ——— Protocolo (JSON-RPC 2.0) ———
 
 interface Pedido {
@@ -525,9 +1198,9 @@ export async function atender(p: Pedido): Promise<Objeto | null> {
         result: {
           protocolVersion: VERSOES_DO_PROTOCOLO.includes(pedida) ? pedida : VERSOES_DO_PROTOCOLO[0],
           capabilities: { tools: { listChanged: false } },
-          serverInfo: { name: 'vira-tempo', title: 'Vira-Tempo: gastos', version: '0.1.0' },
+          serverInfo: { name: 'vira-tempo', title: 'Vira-Tempo', version: '0.2.0' },
           instructions:
-            'Registra e consulta os gastos do Gabriel no Vira-Tempo. Valores em reais; datas AAAA-MM-DD no fuso de São Paulo.',
+            'Lê e registra no Vira-Tempo do Gabriel: planilhas de cada dia (entradas por grupo), gastos, tarefas, compromissos e metas. Use ver_estrutura para conhecer grupos e campos. Datas AAAA-MM-DD e horários HH:MM no fuso de São Paulo. Exclusões só quando ele pedir.',
         },
       }
     }
@@ -621,9 +1294,7 @@ export default async function handler(req: Request): Promise<Response> {
   }
   const lote = Array.isArray(corpo)
   const pedidos = (lote ? corpo : [corpo]) as Pedido[]
-  const respostas = (await Promise.all(pedidos.map(atender))).filter(
-    (r): r is Objeto => r !== null,
-  )
+  const respostas = (await Promise.all(pedidos.map(atender))).filter((r): r is Objeto => r !== null)
   if (!respostas.length) return new Response(null, { status: 202 })
   return new Response(JSON.stringify(lote ? respostas : respostas[0]), {
     status: 200,

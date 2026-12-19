@@ -82,8 +82,8 @@ memória) e `presentation` (telas).
 
 ## Gastos pelo Claude (servidor MCP)
 
-`api/mcp.ts` é um servidor MCP remoto (decisão 0017) que deixa o Claude
-registrar e ler os gastos do grupo **Gastos**. Vai ao ar junto com o app, em
+`api/mcp.ts` é um servidor MCP remoto (decisão 0017) que deixa o Claude ler e
+mexer no app: planilhas, gastos, tarefas, agenda e metas. Vai ao ar junto com o app, em
 `https://<seu-domínio>/api/mcp`.
 
 **Variáveis de ambiente na Vercel** (Project → Settings → Environment Variables,
@@ -104,5 +104,14 @@ URL e chave publicável do Supabase vêm de `SUPABASE_URL` /
 personalizado, com a URL `https://<seu-domínio>/api/mcp?chave=<VIRA_TEMPO_MCP_TOKEN>`.
 Quem aceitar cabeçalho pode mandar `Authorization: Bearer <token>` no lugar.
 
-Ferramentas: `ver_categorias`, `registrar_gasto` (valor, dia, categoria,
-descrição), `listar_gastos` (de, até, categoria) e `resumo_do_mes` (mês).
+Ferramentas:
+
+- Gastos: `ver_categorias`, `registrar_gasto`, `listar_gastos`, `resumo_do_mes`
+- Planilhas: `ver_estrutura`, `listar_entradas`, `registrar_entrada`,
+  `atualizar_entrada`, `excluir_entrada`
+- Tarefas: `listar_tarefas`, `criar_tarefa`, `concluir_tarefa`, `excluir_tarefa`
+- Agenda: `listar_eventos`, `criar_evento`, `excluir_evento`
+- Metas: `listar_metas` (só leitura)
+
+As exclusões marcam o item como excluído (como o Desfazer do app) e pedem
+`confirmar: true`.
