@@ -79,3 +79,30 @@ src/shared/lib          datas (fuso de São Paulo), durações, horários, núme
 Cada módulo tem `domain` (regras puras), `application` (interfaces de
 repositório e casos de uso), `infrastructure` (adaptador de exemplo, em
 memória) e `presentation` (telas).
+
+## Gastos pelo Claude (servidor MCP)
+
+`api/mcp.ts` é um servidor MCP remoto (decisão 0017) que deixa o Claude
+registrar e ler os gastos do grupo **Gastos**. Vai ao ar junto com o app, em
+`https://<seu-domínio>/api/mcp`.
+
+**Variáveis de ambiente na Vercel** (Project → Settings → Environment Variables,
+ambiente Production; depois, um novo deploy):
+
+| Variável | O que é |
+| --- | --- |
+| `VIRA_TEMPO_MCP_TOKEN` | segredo do endpoint, com 24 caracteres ou mais (`openssl rand -hex 32`) |
+| `VIRA_TEMPO_EMAIL` | e-mail da sua conta no Vira-Tempo |
+| `VIRA_TEMPO_SENHA` | senha dessa conta |
+| `VIRA_TEMPO_GRUPO_GASTOS` | opcional: nome do grupo, padrão `Gastos` |
+| `VIRA_TEMPO_ESPACO_ID` | opcional: outro espaço que não o pessoal |
+
+URL e chave publicável do Supabase vêm de `SUPABASE_URL` /
+`SUPABASE_PUBLISHABLE_KEY` (ou das `VITE_*`), com o PequiDev como padrão.
+
+**Conectar no Claude:** Configurações → Conectores → Adicionar conector
+personalizado, com a URL `https://<seu-domínio>/api/mcp?chave=<VIRA_TEMPO_MCP_TOKEN>`.
+Quem aceitar cabeçalho pode mandar `Authorization: Bearer <token>` no lugar.
+
+Ferramentas: `ver_categorias`, `registrar_gasto` (valor, dia, categoria,
+descrição), `listar_gastos` (de, até, categoria) e `resumo_do_mes` (mês).
