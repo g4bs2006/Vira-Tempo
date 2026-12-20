@@ -18,7 +18,10 @@ function RotaCongelada() {
 
 /** Chave da animação entre telas. Os dias compartilham a mesma tela (a troca de dia anima por dentro). */
 function secao(caminho: string) {
-  return caminho.startsWith('/dia') ? '/dia' : caminho
+  if (caminho.startsWith('/dia')) return '/dia'
+  // trocar de mês nas finanças anima por dentro da tela
+  if (caminho.startsWith('/financas')) return '/financas'
+  return caminho
 }
 
 /** Espaço vazio (conta nova): vai para as boas-vindas. */

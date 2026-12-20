@@ -10,6 +10,7 @@ import {
   PlusIcon,
   SunMediumIcon,
   TableIcon,
+  WalletIcon,
   type LucideIcon,
 } from 'lucide-react'
 import { NavLink, useLocation } from 'react-router'
@@ -43,6 +44,12 @@ export const ITENS: Item[] = [
     rotulo: 'Agenda',
     icone: CalendarDaysIcon,
     ativo: (c) => c.startsWith('/agenda') || c.startsWith('/dia'),
+  },
+  {
+    para: '/financas',
+    rotulo: 'Finanças',
+    icone: WalletIcon,
+    ativo: (c) => c.startsWith('/financas'),
   },
   {
     para: '/planilhas',

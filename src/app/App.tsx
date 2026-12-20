@@ -27,6 +27,7 @@ import {
   type EspacoDoUsuario,
   type RepositorioEspacos,
 } from '@/modules/espacos'
+import { TelaFinancas } from '@/modules/financas'
 import { TelaGraficos, TelaRevisao } from '@/modules/graficos'
 import { LembretesProvider } from '@/modules/lembretes'
 import {
@@ -83,6 +84,7 @@ function Aplicativo({ repositorios }: { repositorios: Repositorios }) {
             { path: '/', element: <TelaHoje /> },
             { path: '/dia/:dia?', element: <TelaDia /> },
             { path: '/agenda', element: <TelaAgenda /> },
+            { path: '/financas/:mes?', element: <TelaFinancas /> },
             { path: '/planilhas/:grupoId?', element: <TelaPlanilhas /> },
             { path: '/virar', element: <TelaVirar /> },
             { path: '/boas-vindas', element: <TelaBoasVindas /> },
