@@ -44,6 +44,8 @@ interface Grupo {
 interface Entrada {
   id: string
   dia: string
+  estado?: string
+  planejado?: Record<string, unknown>
   realizado: Record<string, unknown>
   criado_em: string
 }
@@ -60,6 +62,8 @@ export interface EstruturaGastos {
 export interface Gasto {
   id: string
   dia: string
+  /** true quando ainda é só plano (parcela futura, receita esperada) */
+  planejado: boolean
   valor: number
   categoria: string | null
   descricao: string | null
@@ -155,6 +159,7 @@ export function acharEstrutura(
   grupos: Grupo[],
   campos: (Campo & { grupo_id: string })[],
   nomeDoGrupo: string,
+  comReserva = true,
 ): EstruturaGastos {
   const camposDe = (g: Grupo) =>
     campos.filter((c) => c.grupo_id === g.id).sort((a, b) => a.ordem - b.ordem)
@@ -162,7 +167,11 @@ export function acharEstrutura(
     camposDe(g).some((c) => c.config.tipo === 'numero' && c.config.unidade === 'R$')
 
   const alvo = normalizar(nomeDoGrupo)
-  const grupo = grupos.find((g) => normalizar(g.nome) === alvo) ?? grupos.find(temReais) ?? null
+  // sem o nome, vale o grupo com R$ (menos o de receitas, que também tem R$)
+  const reserva = comReserva
+    ? grupos.find((g) => temReais(g) && !normalizar(g.nome).startsWith('receita'))
+    : undefined
+  const grupo = grupos.find((g) => normalizar(g.nome) === alvo) ?? reserva ?? null
   if (!grupo) {
     const nomes = grupos.map((g) => g.nome).join(', ') || 'nenhum'
     throw new ErroDaFerramenta(
@@ -191,15 +200,23 @@ function nomeDaOpcao(campo: Campo | null, id: unknown): string | null {
 }
 
 export function paraGasto(e: Entrada, est: EstruturaGastos): Gasto | null {
-  const bruto = e.realizado?.[est.valor.id]
+  const planejado = e.estado === 'planejada'
+  // o plano guarda o que se espera; se faltar algo, vale o que já foi preenchido
+  const vals = {
+    ...(planejado ? {} : e.planejado),
+    ...e.realizado,
+    ...(planejado ? e.planejado : {}),
+  }
+  const bruto = vals[est.valor.id]
   const valor = typeof bruto === 'number' ? bruto : Number(bruto)
   if (bruto === null || bruto === undefined || !Number.isFinite(valor)) return null
-  const desc = est.descricao ? e.realizado?.[est.descricao.id] : null
+  const desc = est.descricao ? vals[est.descricao.id] : null
   return {
     id: e.id,
     dia: e.dia,
+    planejado,
     valor,
-    categoria: nomeDaOpcao(est.categoria, est.categoria ? e.realizado?.[est.categoria.id] : null),
+    categoria: nomeDaOpcao(est.categoria, est.categoria ? vals[est.categoria.id] : null),
     descricao: typeof desc === 'string' && desc ? desc : null,
   }
 }
@@ -240,6 +257,34 @@ export function resumir(gastos: Gasto[], mes: string, diaAtual: string) {
         percentual: total ? arredondar((v.total / total) * 100, 1) : 0,
       }))
       .sort((a, b) => b.total - a.total),
+  }
+}
+
+/** Receitas × gastos do mês: o que já aconteceu e o que se espera. */
+export function planejamento(gastos: Gasto[], receitas: Gasto[], temGrupoDeReceitas: boolean) {
+  const soma = (l: Gasto[]) =>
+    arredondar(
+      l.reduce((s, g) => s + g.valor, 0),
+      2,
+    )
+  const gastosFeitos = soma(gastos.filter((g) => !g.planejado))
+  const gastosPlanejados = soma(gastos.filter((g) => g.planejado))
+  const receitasRecebidas = soma(receitas.filter((g) => !g.planejado))
+  const receitasEsperadas = soma(receitas.filter((g) => g.planejado))
+  const saldoAteAgora = arredondar(receitasRecebidas - gastosFeitos, 2)
+  const saldoPrevisto = arredondar(
+    receitasRecebidas + receitasEsperadas - gastosFeitos - gastosPlanejados,
+    2,
+  )
+  return {
+    temGrupoDeReceitas,
+    gastosFeitos,
+    gastosPlanejados,
+    receitasRecebidas,
+    receitasEsperadas,
+    saldoAteAgora,
+    saldoPrevisto,
+    saldoPrevistoFormatado: reais(saldoPrevisto),
   }
 }
 
@@ -295,8 +340,8 @@ async function rest<T>(
       `O Supabase recusou a operação (status ${r.status}). ${detalhe.slice(0, 300)}`,
     )
   }
-  if (r.status === 204) return undefined as T
-  return (await r.json()) as T
+  const texto = r.status === 204 ? '' : await r.text()
+  return (texto ? JSON.parse(texto) : undefined) as T
 }
 
 async function espacoId(): Promise<string> {
@@ -306,7 +351,10 @@ async function espacoId(): Promise<string> {
   return e.id
 }
 
-async function carregarEstrutura(): Promise<EstruturaGastos> {
+async function carregarEstrutura(
+  nome = env('VIRA_TEMPO_GRUPO_GASTOS') ?? 'Gastos',
+  comReserva = true,
+): Promise<EstruturaGastos> {
   const espaco = await espacoId()
   const q = `espaco_id=eq.${espaco}&excluida=is.false`
   const [grupos, campos] = await Promise.all([
@@ -315,14 +363,30 @@ async function carregarEstrutura(): Promise<EstruturaGastos> {
       `campos?${q}&select=id,grupo_id,nome,ordem,config&order=ordem.asc`,
     ),
   ])
-  return acharEstrutura(espaco, grupos, campos, env('VIRA_TEMPO_GRUPO_GASTOS') ?? 'Gastos')
+  return acharEstrutura(espaco, grupos, campos, nome, comReserva)
 }
 
-async function buscarGastos(est: EstruturaGastos, de: string, ate: string): Promise<Gasto[]> {
+/** O grupo de receitas, se existir (VIRA_TEMPO_GRUPO_RECEITAS, padrão "Receitas"). */
+async function carregarReceitas(): Promise<EstruturaGastos | null> {
+  try {
+    return await carregarEstrutura(env('VIRA_TEMPO_GRUPO_RECEITAS') ?? 'Receitas', false)
+  } catch (e) {
+    if (e instanceof ErroDaFerramenta && e.message.startsWith('Não achei o grupo')) return null
+    throw e
+  }
+}
+
+async function buscarGastos(
+  est: EstruturaGastos,
+  de: string,
+  ate: string,
+  comPlanejados = false,
+): Promise<Gasto[]> {
+  const estados = comPlanejados ? 'estado=in.(realizada,planejada)' : 'estado=eq.realizada'
   const linhas = await rest<Entrada[]>(
     `entradas?espaco_id=eq.${est.espacoId}&grupo_id=eq.${est.grupo.id}` +
-      `&excluida=is.false&estado=eq.realizada&dia=gte.${de}&dia=lte.${ate}` +
-      `&select=id,dia,realizado,criado_em&order=dia.asc,criado_em.asc`,
+      `&excluida=is.false&${estados}&dia=gte.${de}&dia=lte.${ate}` +
+      `&select=id,dia,estado,planejado,realizado,criado_em&order=dia.asc,criado_em.asc`,
   )
   return linhas.map((e) => paraGasto(e, est)).filter((g): g is Gasto => g !== null)
 }
@@ -446,6 +510,10 @@ export const FERRAMENTAS_GASTOS: Ferramenta[] = [
         },
         ate: { type: 'string', description: 'Último dia, AAAA-MM-DD. Padrão: hoje.' },
         categoria: { type: 'string', description: 'Só gastos desta categoria.' },
+        incluirPlanejados: {
+          type: 'boolean',
+          description: 'Também os planejados (parcelas futuras etc.). Padrão: false.',
+        },
       },
       additionalProperties: false,
     },
@@ -456,7 +524,7 @@ export const FERRAMENTAS_GASTOS: Ferramenta[] = [
       const de = args.de === undefined ? `${ate.slice(0, 7)}-01` : exigirDia(args.de, 'de')
       if (de > ate) throw new ErroDaFerramenta('"de" precisa vir antes de "ate".')
       const est = await carregarEstrutura()
-      let gastos = await buscarGastos(est, de, ate)
+      let gastos = await buscarGastos(est, de, ate, args.incluirPlanejados === true)
       if (typeof args.categoria === 'string' && args.categoria.trim()) {
         const alvo = normalizar(args.categoria)
         gastos = gastos.filter((g) => normalizar(g.categoria ?? 'Sem categoria') === alvo)
@@ -479,7 +547,7 @@ export const FERRAMENTAS_GASTOS: Ferramenta[] = [
     name: 'resumo_do_mes',
     title: 'Resumo do mês',
     description:
-      'Resumo dos gastos de um mês: total, quantidade, média por dia, dia de maior gasto e total por categoria.',
+      'Resumo de um mês: gastos feitos (total, média por dia, maior dia, por categoria) e o planejamento: gastos planejados, receitas esperadas e recebidas, saldo até agora e saldo previsto do mês.',
     inputSchema: {
       type: 'object',
       properties: { mes: { type: 'string', description: 'Mês, AAAA-MM. Padrão: o mês atual.' } },
@@ -490,8 +558,19 @@ export const FERRAMENTAS_GASTOS: Ferramenta[] = [
       const agora = hoje()
       const mes = typeof args.mes === 'string' && args.mes ? args.mes : agora.slice(0, 7)
       const { de, ate } = limitesDoMes(mes)
-      const est = await carregarEstrutura()
-      return resumir(await buscarGastos(est, de, ate), mes, agora)
+      const [est, rec] = await Promise.all([carregarEstrutura(), carregarReceitas()])
+      const [gastos, receitas] = await Promise.all([
+        buscarGastos(est, de, ate, true),
+        rec ? buscarGastos(rec, de, ate, true) : Promise.resolve([]),
+      ])
+      return {
+        ...resumir(
+          gastos.filter((g) => !g.planejado),
+          mes,
+          agora,
+        ),
+        planejamento: planejamento(gastos, receitas, rec !== null),
+      }
     },
   },
 ]
@@ -747,6 +826,91 @@ const fechado = (properties: Objeto, required: string[] = []) => ({
   ...(required.length ? { required } : {}),
   additionalProperties: false,
 })
+
+const ICONES = [
+  'livro',
+  'haltere',
+  'marcador',
+  'salada',
+  'lua',
+  'copo',
+  'sorriso',
+  'corrida',
+  'bicicleta',
+  'coracao',
+  'remedio',
+  'cerebro',
+  'idioma',
+  'codigo',
+  'trabalho',
+  'dinheiro',
+  'casa',
+  'cafe',
+  'musica',
+  'arte',
+  'planta',
+  'pet',
+  'brilho',
+  'circulo',
+]
+const CORES_GRUPO = ['lavanda', 'azul', 'menta', 'salvia', 'amarelo', 'pessego', 'rosa', 'indigo']
+const CORES_OPCAO = ['azul', 'verde', 'amarelo', 'roxo', 'rosa', 'laranja', 'menta', 'cinza']
+const TIPOS_DE_CAMPO = [
+  'simnao',
+  'numero',
+  'duracao',
+  'selecao',
+  'multiselecao',
+  'texto',
+  'avaliacao',
+  'horario',
+]
+
+interface CampoNovo {
+  nome: string
+  obrigatorio: boolean
+  config: { tipo: string; opcoes?: { id: string; nome: string; cor: string }[] } & Objeto
+}
+
+/** As colunas de um grupo novo, no formato ConfigCampo do domínio. */
+export function paraCamposNovos(v: unknown): CampoNovo[] {
+  if (!Array.isArray(v) || !v.length) {
+    throw new ErroDaFerramenta('"campos" precisa ter pelo menos uma coluna.')
+  }
+  const vistos = new Set<string>()
+  return v.map((bruto) => {
+    const c = (bruto ?? {}) as Objeto
+    const nome = typeof c.nome === 'string' ? c.nome.trim() : ''
+    if (!nome || nome.length > 80) throw new ErroDaFerramenta('Cada coluna precisa de um nome.')
+    if (vistos.has(normalizar(nome))) throw new ErroDaFerramenta(`Coluna repetida: ${nome}.`)
+    vistos.add(normalizar(nome))
+    const tipo = String(c.tipo)
+    if (!TIPOS_DE_CAMPO.includes(tipo)) {
+      throw new ErroDaFerramenta(
+        `Tipo de coluna inválido: ${tipo}. Use ${TIPOS_DE_CAMPO.join(', ')}.`,
+      )
+    }
+    const config: CampoNovo['config'] = { tipo }
+    if (tipo === 'selecao' || tipo === 'multiselecao') {
+      const nomes = Array.isArray(c.opcoes)
+        ? c.opcoes.map((o) => String(o).trim()).filter(Boolean)
+        : []
+      if (!nomes.length) throw new ErroDaFerramenta(`A coluna ${nome} precisa de opções.`)
+      config.opcoes = nomes.map((n, i) => ({
+        id: crypto.randomUUID(),
+        nome: n.slice(0, 80),
+        cor: CORES_OPCAO[i % CORES_OPCAO.length]!,
+      }))
+    }
+    if (tipo === 'numero') {
+      config.minimo = 0
+      config.casas = typeof c.casas === 'number' ? c.casas : c.unidade === 'R$' ? 2 : 0
+      if (typeof c.unidade === 'string' && c.unidade.trim()) config.unidade = c.unidade.trim()
+    }
+    if (tipo === 'avaliacao') config.escala = c.escala === 10 ? 10 : 5
+    return { nome, obrigatorio: c.obrigatorio === true, config }
+  })
+}
 
 export const FERRAMENTAS_GERAIS: Ferramenta[] = [
   {
@@ -1120,6 +1284,125 @@ export const FERRAMENTAS_GERAIS: Ferramenta[] = [
       await umaLinha('eventos', id, 'id', espaco)
       await sincronizar('eventos', id, { excluida: true })
       return { excluida: true, id }
+    },
+  },
+  {
+    name: 'criar_grupo',
+    title: 'Criar grupo',
+    description:
+      'Cria um grupo novo (uma planilha do dia, como Receitas ou Leitura) com suas colunas e o liga em todos os períodos, como uma receita do app com "vale para sempre". Não mexe em grupos que já existem.',
+    inputSchema: fechado(
+      {
+        nome: { type: 'string', description: 'Nome do grupo, ex.: Receitas.' },
+        tipo: {
+          type: 'string',
+          enum: ['repetivel', 'ficha'],
+          description: 'repetivel = várias linhas por dia (padrão); ficha = uma por dia.',
+        },
+        icone: { type: 'string', enum: ICONES },
+        cor: { type: 'string', enum: CORES_GRUPO },
+        campos: {
+          type: 'array',
+          minItems: 1,
+          items: {
+            type: 'object',
+            properties: {
+              nome: { type: 'string' },
+              tipo: { type: 'string', enum: TIPOS_DE_CAMPO },
+              opcoes: { type: 'array', items: { type: 'string' }, description: 'Para seleção.' },
+              unidade: { type: 'string', description: 'Para número, ex.: R$.' },
+              casas: { type: 'integer', minimum: 0, maximum: 4 },
+              escala: { type: 'integer', enum: [5, 10] },
+              obrigatorio: { type: 'boolean' },
+            },
+            required: ['nome', 'tipo'],
+            additionalProperties: false,
+          },
+        },
+      },
+      ['nome', 'campos'],
+    ),
+    async executar(args) {
+      const nome = typeof args.nome === 'string' ? args.nome.trim() : ''
+      if (!nome || nome.length > 80) throw new ErroDaFerramenta('"nome" de 1 a 80 letras.')
+      const tipo = args.tipo === undefined ? 'repetivel' : String(args.tipo)
+      if (!['repetivel', 'ficha'].includes(tipo)) {
+        throw new ErroDaFerramenta('"tipo" precisa ser repetivel ou ficha.')
+      }
+      const icone = args.icone === undefined ? 'circulo' : String(args.icone)
+      if (!ICONES.includes(icone)) throw new ErroDaFerramenta(`Ícones: ${ICONES.join(', ')}.`)
+      const cor = args.cor === undefined ? null : String(args.cor)
+      if (cor !== null && !CORES_GRUPO.includes(cor)) {
+        throw new ErroDaFerramenta(`Cores: ${CORES_GRUPO.join(', ')}.`)
+      }
+      const campos = paraCamposNovos(args.campos)
+
+      const b = await carregarBiblioteca()
+      if (b.grupos.some((g) => normalizar(g.nome) === normalizar(nome))) {
+        throw new ErroDaFerramenta(`Já existe um grupo "${nome}".`)
+      }
+      const todos = await rest<{ ordem: number }[]>(
+        `grupos?espaco_id=eq.${b.espacoId}&select=ordem&order=ordem.desc&limit=1`,
+      )
+      const grupoId = crypto.randomUUID()
+      await rest('grupos', {
+        method: 'POST',
+        prefer: 'return=minimal',
+        body: {
+          id: grupoId,
+          espaco_id: b.espacoId,
+          nome,
+          icone,
+          tipo,
+          ...(cor ? { cor } : {}),
+          ordem: (todos[0]?.ordem ?? -1) + 1,
+        },
+      })
+      await rest('campos', {
+        method: 'POST',
+        prefer: 'return=minimal',
+        body: campos.map((c, i) => ({
+          id: crypto.randomUUID(),
+          espaco_id: b.espacoId,
+          grupo_id: grupoId,
+          nome: c.nome,
+          ordem: i,
+          config: c.config as unknown as Json,
+          obrigatorio: c.obrigatorio,
+        })),
+      })
+
+      // decisão 0003: o período escolhe os grupos; "para sempre" liga em todos
+      const periodos = await rest<{ id: string; padrao: boolean; grupo_ids: string[] }[]>(
+        `periodos?espaco_id=eq.${b.espacoId}&excluida=is.false&select=id,padrao,grupo_ids`,
+      )
+      if (!periodos.some((p) => p.padrao)) {
+        await rest('periodos', {
+          method: 'POST',
+          prefer: 'return=minimal',
+          body: {
+            id: crypto.randomUUID(),
+            espaco_id: b.espacoId,
+            nome: 'Padrão',
+            padrao: true,
+            grupo_ids: [grupoId],
+          },
+        })
+      }
+      for (const p of periodos) {
+        await sincronizar('periodos', p.id, { grupo_ids: [...(p.grupo_ids ?? []), grupoId] })
+      }
+      return {
+        criado: true,
+        grupo: nome,
+        tipo,
+        campos: campos.map((c) => ({
+          nome: c.nome,
+          tipo: c.config.tipo,
+          ...(c.config.opcoes ? { opcoes: c.config.opcoes.map((o) => o.nome) } : {}),
+        })) as unknown as Json,
+        periodos: periodos.length || 1,
+      }
     },
   },
   {

@@ -22,6 +22,12 @@ só tinha o Supabase (PostgREST) por trás do app.
   `excluir_entrada`; `listar_tarefas`, `criar_tarefa`, `concluir_tarefa`,
   `excluir_tarefa`; `listar_eventos`, `criar_evento`, `excluir_evento`;
   `listar_metas` (só leitura; o saldo continua calculado no app, 0002).
+- **Receitas e planejamento** (20/12/2026, pedido do Gabriel): `criar_grupo`
+  cria um grupo com colunas e o liga em todos os períodos, como uma receita
+  "para sempre" do app. Com ele nasceu o grupo **Receitas** (Valor em R$,
+  Categoria, Origem). `resumo_do_mes` passa a trazer o planejamento do mês
+  (gastos feitos e planejados, receitas esperadas e recebidas, saldo até agora
+  e previsto) e `listar_gastos` aceita `incluirPlanejados`.
   Valores vão por **nome de campo e de opção**, como na tela; duração aceita
   "1h30"; horário é HH:MM. Num grupo do tipo ficha, registrar junta na linha
   do dia.

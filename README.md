@@ -95,6 +95,7 @@ ambiente Production; depois, um novo deploy):
 | `VIRA_TEMPO_EMAIL` | e-mail da sua conta no Vira-Tempo |
 | `VIRA_TEMPO_SENHA` | senha dessa conta |
 | `VIRA_TEMPO_GRUPO_GASTOS` | opcional: nome do grupo, padrão `Gastos` |
+| `VIRA_TEMPO_GRUPO_RECEITAS` | opcional: nome do grupo de receitas, padrão `Receitas` |
 | `VIRA_TEMPO_ESPACO_ID` | opcional: outro espaço que não o pessoal |
 
 URL e chave publicável do Supabase vêm de `SUPABASE_URL` /
@@ -107,7 +108,7 @@ Quem aceitar cabeçalho pode mandar `Authorization: Bearer <token>` no lugar.
 Ferramentas:
 
 - Gastos: `ver_categorias`, `registrar_gasto`, `listar_gastos`, `resumo_do_mes`
-- Planilhas: `ver_estrutura`, `listar_entradas`, `registrar_entrada`,
+- Planilhas: `ver_estrutura`, `criar_grupo`, `listar_entradas`, `registrar_entrada`,
   `atualizar_entrada`, `excluir_entrada`
 - Tarefas: `listar_tarefas`, `criar_tarefa`, `concluir_tarefa`, `excluir_tarefa`
 - Agenda: `listar_eventos`, `criar_evento`, `excluir_evento`
